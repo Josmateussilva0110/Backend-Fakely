@@ -1,5 +1,8 @@
 from datetime import date, timedelta
 
+import httpx
+from pydantic import SecretStr
+
 from app.services.evidence_search_service import EvidenceSearchService, SearchProvider
 from tests.fakes import FakeSearchClient, FakeTagger, make_result
 
@@ -25,7 +28,21 @@ def with_extra_query(settings):
 def test_config_lists_search_providers(production_verification_config):
     # Só sites cujos robots.txt e termos de uso permitem a busca por programas (veja o README)
     keys = [s.key for s in production_verification_config.sources]
-    assert keys == ["folha", "veja", "boatos"]
+    assert keys == ["folha", "veja", "boatos", "google_fact_check"]
+
+
+def test_google_fact_check_is_disabled_without_api_key(settings, production_verification_config, rules):
+    without_key = settings.model_copy(update={"google_fact_check_api_key": None})
+    with httpx.Client() as http:
+        service = EvidenceSearchService.build(without_key, production_verification_config, rules.stopwords, http)
+    assert "Google Fact Check Tools" not in service.provider_names
+
+
+def test_google_fact_check_is_enabled_with_api_key(settings, production_verification_config, rules):
+    with_key = settings.model_copy(update={"google_fact_check_api_key": SecretStr("k")})
+    with httpx.Client() as http:
+        service = EvidenceSearchService.build(with_key, production_verification_config, rules.stopwords, http)
+    assert "Google Fact Check Tools" in service.provider_names
 
 
 def test_extract_keywords_prefers_specific_words(settings, verification_config, rules):
@@ -226,3 +243,14 @@ def test_extra_query_results_are_merged_without_duplicates(settings, verificatio
     outcome = service.search(USER_CLAIM, USER_TITLE)
     assert len(lupa.queries) >= 2
     assert len(outcome.results[0].results) == 1
+
+
+def test_sentence_provider_searches_the_whole_claim_once(settings, verification_config, rules):
+    google, folha = FakeSearchClient([]), FakeSearchClient([])
+    clients = {"google_fact_check": google, "folha": folha}
+    outcome = build_service(settings, verification_config, rules, clients).search(
+        USER_CLAIM, USER_TITLE, reference_date=date(2026, 8, 13)
+    )
+    # Só a afirmação, sem nova tentativa nem janela de data
+    assert google.queries == [USER_CLAIM]
+    assert folha.queries[0] == " ".join(outcome.keywords)

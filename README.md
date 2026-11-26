@@ -61,7 +61,8 @@ Linux/macOS: `cp .env.example .env` · Windows: `copy .env.example .env`
 
 No `.env`, defina:
 - `POSTGRES_PASSWORD`, usando a mesma senha dentro de `DATABASE_URL`;
-- `ADMIN_API_KEY`, gerada com `python -c "import secrets; print(secrets.token_urlsafe(32))"`.
+- `ADMIN_API_KEY`, gerada com `python -c "import secrets; print(secrets.token_urlsafe(32))"`;
+- `GOOGLE_FACT_CHECK_API_KEY` (opcional), para consultar as checagens da Google Fact Check Tools API. A API é gratuita e não precisa de conta de faturamento: no [Google Cloud Console](https://console.cloud.google.com/), crie um projeto, ative a "Fact Check Tools API" em *APIs e serviços → Biblioteca* e crie uma chave em *Credenciais*, restrita a essa API. Sem a chave, o provedor fica desativado.
 
 O `.env.example` já vem pronto para desenvolvimento: `RELOAD=true` (reinicia a API ao salvar um arquivo) e `DOCS_ENABLED=true` (libera o `/docs`).
 
@@ -234,11 +235,11 @@ Na listagem, cada item traz só `id`, `analyzed_at`, `news`, `claim` e o resumo 
 | Fontes confiáveis sustentam a afirmação | `likely_true` |
 | Fontes divergem, nenhuma evidência, fontes fora do ar ou texto curto | `inconclusive` |
 
-- **Fontes consultadas:** Boatos.org (checagem); Folha de S.Paulo e Veja (jornalismo). A lista fica em `app/data/verification_sources.json`. Só entram sites cujos `robots.txt` e termos de uso não proíbem a busca por programas. Ficam de fora até haver autorização: CNN Brasil e Projeto Comprova (o `robots.txt` veda a API de busca, `/wp-json/`) e Agência Lupa e Exame (os termos de uso proíbem coleta automatizada). Folha, Veja e Boatos.org reservam os direitos sobre o conteúdo; o sistema mostra só título, trecho curto e link para a matéria.
+- **Fontes consultadas:** Boatos.org (checagem); Folha de S.Paulo e Veja (jornalismo); e, com `GOOGLE_FACT_CHECK_API_KEY`, a [Google Fact Check Tools API](https://developers.google.com/fact-check/tools/api), API oficial que reúne as checagens que as agências publicam com a marcação ClaimReview (Aos Fatos, Agência Lupa, AFP Checamos, Estadão Verifica e outras). Dela vêm a alegação julgada, a classificação da agência ("Falso", "Enganoso") e o link para a checagem, sempre creditada à agência. A lista fica em `app/data/verification_sources.json`. Só entram sites cujos `robots.txt` e termos de uso não proíbem a busca por programas. Ficam de fora até haver autorização: CNN Brasil e Projeto Comprova (o `robots.txt` veda a API de busca, `/wp-json/`) e Agência Lupa e Exame (os termos de uso proíbem coleta automatizada). Folha, Veja e Boatos.org reservam os direitos sobre o conteúdo; o sistema mostra só título, trecho curto e link para a matéria.
 - **O que conta:** só evidências relevantes, de fontes cadastradas em `app/data/source_registry.json` e independentes entre si.
 - **Quando uma reportagem sustenta:** um modelo local de inferência textual ([mDeBERTa multilíngue](https://huggingface.co/MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7), licença MIT) estima se a manchete implica a afirmação, mesmo com outras palavras ("anunciado como piloto da Haas na F1" × "contratado para a Fórmula 1"). A manchete também precisa citar os nomes próprios da afirmação, e não pode desmentir o fato ("nega", "descarta").
 - **Data:** uma reportagem só sustenta se foi publicada até `EVIDENCE_SUPPORT_WINDOW_DAYS` (60) dias da data da notícia, ou da análise quando a notícia não tem data. Assim, a passagem anterior de um técnico não confirma que ele é "o novo técnico". As mais distantes aparecem como contexto.
-- **Quando contradiz:** só pelo veredito das agências de checagem ("é falso que...", "foi gerada por IA", "fora de contexto"). Manchete em forma de pergunta não conta como veredito. O veredito vale sem limite de data, porque boatos antigos voltam a circular. O modelo nunca conclui que algo é falso.
+- **Quando contradiz:** só pelo veredito das agências de checagem ("é falso que...", "foi gerada por IA", "fora de contexto"). Nas checagens da Google Fact Check, o veredito é a classificação da agência, desde que ela esteja cadastrada como agência de checagem e a classificação seja exatamente uma das listadas em `rating_patterns` (classificações como "Verdadeiro, mas..." ou "Sem contexto" não decidem). A alegação julgada também precisa citar ao menos `VERDICT_MIN_CLAIM_COVERAGE` (70%) das palavras da afirmação: "STF liberou a maconha" (falso) não desmente "O STF liberou o porte de maconha para uso pessoal". Manchete em forma de pergunta não conta como veredito. O veredito vale sem limite de data, porque boatos antigos voltam a circular. O modelo nunca conclui que algo é falso.
 - **Nível de confiança** (não é probabilidade):
 
   | Nível | Regra |

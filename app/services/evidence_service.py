@@ -57,6 +57,8 @@ PROPER_NOUN_CLASS = "PROPN"
 NEGATION_WORDS = frozenset({"nao", "nunca", "jamais"})
 NAME_CONNECTORS = frozenset({"da", "de", "do", "das", "dos"})
 _CLAUSE_END = re.compile(r"[,;:.!?]")
+# Pontuação ignorada ao comparar a classificação da agência ("Falso." vale como "Falso")
+_RATING_PUNCTUATION = re.compile(r"[^\w\s]")
 # Vírgula entre orações, não a decimal ("5,35 metros")
 _CLAUSE_SPLIT = re.compile(r"(?<!\d)\s*[,;]\s*|\s*[,;]\s*(?!\d)")
 FACT_CLAUSE_VERBS = frozenset({"VERB", "AUX"})
@@ -83,6 +85,8 @@ class EvidenceItem:
     entailment: float | None = None
     # Reportagem distante da data da notícia: serve só de contexto, não sustenta
     out_of_window: bool = False
+    # Classificação dada pela agência ("Falso", "Enganoso"), quando vem de uma API de checagem
+    rating: str | None = None
 
 
 @dataclass(frozen=True)
@@ -130,12 +134,14 @@ class Candidate:
     same_numbers: bool = True
     # O boato julgado e a afirmação dizem o fato no mesmo sentido (os dois com "não", ou nenhum)
     same_polarity: bool = True
+    # A alegação julgada (APIs de checagem) cita quase toda a afirmação, sem deixar de fora uma restrição dela
+    covers_claim: bool = True
 
     @property
     def is_same_fact(self) -> bool:
         # "Silvio Santos morreu aos 86 anos #boato" é um boato antigo, não a morte aos 93;
         # "Marília Mendonça não morreu e está bem #boato" desmente o contrário da morte, não a morte
-        return self.fact_in_title and self.same_numbers and self.same_polarity
+        return self.fact_in_title and self.same_numbers and self.same_polarity and self.covers_claim
 
     @property
     def category(self) -> "EvidenceCategory":
@@ -155,6 +161,7 @@ class EvidenceService:
     ):
         self.settings = settings
         self.verdict_patterns: VerdictPatterns = config.verdict_patterns
+        self.rating_patterns: VerdictPatterns = config.rating_patterns
         self.denial_terms = config.denial_terms
         self.roundup_terms = config.roundup_terms
         self.rumor_markers = config.rumor_markers
@@ -267,7 +274,7 @@ class EvidenceService:
                 registered = self.registry.find(result.url)
                 category: EvidenceCategory = registered.category if registered else "unknown"
                 verdict = self.detect_verdict(source_results.source, result, category)
-                rumor = self.rumor(result.title, verdict) if verdict is not None else None
+                rumor = self.judged_claim(result, verdict) if verdict is not None else None
                 candidates.append(
                     Candidate(
                         source_results.source,
@@ -281,7 +288,10 @@ class EvidenceService:
                         same_numbers=not quantities_conflict(
                             quantities, extract_quantities(normalize_text(result.title))
                         ),
-                        same_polarity=self.same_polarity(result.title, rumor, claim_negated),
+                        same_polarity=self.same_polarity(
+                            result.title, rumor, claim_negated, known=result.rating is not None
+                        ),
+                        covers_claim=result.rating is None or self.covers_claim(result.title, claim_stems),
                     )
                 )
         return candidates
@@ -349,7 +359,7 @@ class EvidenceService:
         morreu, mas não desmente a morte. A manchete inteira também não serve: "É falso que X" nega X
         e o modelo dá nota baixa justamente quando a checagem é sobre a afirmação.
         """
-        rumors = [self.rumor(c.result.title, c.verdict) for c in candidates]
+        rumors = [self.judged_claim(c.result, c.verdict) for c in candidates]
         # Vale a menor das duas direções: o modelo viu 0,92 de "OMS declarou emergência por causa da
         # mpox" para "OMS decretou lockdown por causa de Mpox", mas o lockdown não implica a emergência.
         # Só uma checagem que diz o mesmo que a afirmação pode desmenti-la
@@ -357,6 +367,12 @@ class EvidenceService:
             round(min(self.run_model([hypothesis], rumor)[0], self.run_model([rumor], hypothesis)[0]), 3)
             for rumor in rumors
         ]
+
+    def judged_claim(self, result: SearchResult, verdict: Verdict | None) -> str:
+        """Afirmação julgada pela checagem. Nas APIs de checagem ela vem pronta no título (ClaimReview)."""
+        if result.rating is not None:
+            return " ".join(result.title.split())
+        return self.rumor(result.title, verdict)
 
     def rumor(self, title: str, verdict: Verdict | None) -> str:
         """Afirmação julgada pela checagem: "É falso que X" vira "X"; "X não Y" (desmentido) vira "X Y"."""
@@ -387,13 +403,25 @@ class EvidenceService:
         """
         return candidate.names_covered or candidate.relevance >= self.settings.evidence_identical_relevance
 
-    def same_polarity(self, title: str, rumor: str | None, claim_negated: bool) -> bool:
+    def covers_claim(self, judged_claim: str, claim_stems: set[str]) -> bool:
+        """A alegação julgada cita a maior parte da afirmação.
+
+        O modelo viu equivalência entre "STF liberou a maconha no Brasil" (falso) e "O STF liberou o porte
+        de maconha para uso pessoal", que é verdadeira: o boato amplo é falso, a afirmação restrita não.
+        """
+        if not claim_stems:
+            return True
+        covered = len(self.stems(judged_claim) & claim_stems) / len(claim_stems)
+        return covered >= self.settings.verdict_min_claim_coverage
+
+    def same_polarity(self, title: str, rumor: str | None, claim_negated: bool, known: bool = False) -> bool:
         """O boato julgado diz o fato no mesmo sentido da afirmação; só se sabe quando a manchete o apresenta.
 
         "Marília Mendonça não morreu e está bem #boato" julga o "não morreu". Já em "Receita não está
         taxando o Pix; cobrança é golpe" o "não" é da agência, e o boato é a taxação.
+        known: o boato veio pronto de uma API de checagem, então o "não" dele é sempre do boato.
         """
-        if rumor is None or not find_terms(normalize_text(title), self.rumor_markers):
+        if rumor is None or not (known or find_terms(normalize_text(title), self.rumor_markers)):
             return True
         return is_negated(normalize_text(rumor)) == claim_negated
 
@@ -451,7 +479,7 @@ class EvidenceService:
         registered, category, verdict = candidate.registered, candidate.category, candidate.verdict
         return EvidenceItem(
             position=0,
-            source_name=registered.name if registered else provider.name,
+            source_name=registered.name if registered else (result.publisher_name or provider.name),
             organization=registered.key if registered else (urlparse(result.url).hostname or "").removeprefix("www."),
             category=category,
             retrieved_via=provider.name,
@@ -474,6 +502,7 @@ class EvidenceService:
             independent=True,
             entailment=entailment,
             out_of_window=out_of_window,
+            rating=result.rating,
         )
 
     def is_within_window(self, published_at: date | None, reference: date) -> bool:
@@ -504,11 +533,28 @@ class EvidenceService:
     def detect_verdict(
         self, provider: VerificationSourceConfig, result: SearchResult, category: EvidenceCategory
     ) -> Verdict | None:
+        # Só agências de checagem cadastradas dão veredito, inclusive as que chegam pela API do Google
+        if category != "fact_checker":
+            return None
+        if result.rating is not None:
+            # O título é a alegação julgada, não a manchete: o veredito é a classificação da agência
+            return self.match_rating(result.rating)
         # Manchete em forma de pergunta ("É verdade que...?") ou que reúne várias checagens não traz veredito
-        if category != "fact_checker" or "?" in result.title or self.is_roundup(result.title):
+        if "?" in result.title or self.is_roundup(result.title):
             return None
         content = normalize_text(f"{result.title} {result.excerpt[:VERDICT_SCAN_LENGTH]}")
         return self._match_verdict(content, self.verdict_patterns) or provider.default_verdict
+
+    def match_rating(self, rating: str) -> Verdict | None:
+        """Classificação inteira igual a um dos padrões: "Verdadeiro, mas..." e "Sem contexto" não decidem.
+
+        Algumas agências escrevem o rótulo seguido da explicação ("ENGANOSO: Publicação não menciona..."):
+        vale só o rótulo, antes dos dois-pontos.
+        """
+        label = " ".join(_RATING_PUNCTUATION.sub(" ", normalize_text(rating.split(":", 1)[0])).split())
+        if label in self.rating_patterns.false:
+            return "false"
+        return "true" if label in self.rating_patterns.true else None
 
     def is_roundup(self, title: str) -> bool:
         return bool(find_terms(normalize_text(title), self.roundup_terms))

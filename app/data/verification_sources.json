@@ -23,6 +23,15 @@
       "search_url": "https://www.boatos.org/wp-json/wp/v2/posts",
       "allowed_domains": ["boatos.org"],
       "default_verdict": null
+    },
+    {
+      "key": "google_fact_check",
+      "name": "Google Fact Check Tools",
+      "client": "google_fact_check",
+      "search_url": "https://factchecktools.googleapis.com/v1alpha1/claims:search",
+      "allowed_domains": ["factchecktools.googleapis.com"],
+      "default_verdict": null,
+      "query": "sentence"
     }
   ],
   "verdict_patterns": {
@@ -38,6 +47,14 @@
     "true": [
       "é verdade que", "é verdadeiro", "verdadeiro:", "#verdadeiro", "é verdadeira"
     ]
+  },
+  "rating_patterns": {
+    "false": [
+      "falso", "falsa", "enganoso", "enganosa", "fake", "montagem", "boato", "mentira", "golpe",
+      "não é verdade", "sem evidências", "sem provas", "fora de contexto", "distorcido", "distorcida",
+      "false", "misleading", "pants on fire"
+    ],
+    "true": ["verdadeiro", "verdadeira", "verdade", "comprovado", "correto", "correta", "true", "correct"]
   },
   "denial_terms": [
     "nega", "negou", "negam", "desmente", "desmentiu", "descarta", "descartou",

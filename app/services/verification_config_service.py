@@ -10,7 +10,9 @@ from pydantic import BaseModel, ConfigDict, HttpUrl, field_validator
 from app.services.text_processing_service import normalize_text
 
 Verdict = Literal["false", "true"]
-SearchClientType = Literal["wordpress", "folha"]
+SearchClientType = Literal["wordpress", "folha", "google_fact_check"]
+# keywords: palavras-chave (busca dos sites exige todas); sentence: a afirmação inteira (busca por semelhança)
+QueryMode = Literal["keywords", "sentence"]
 
 
 class VerificationSourceConfig(BaseModel):
@@ -22,6 +24,7 @@ class VerificationSourceConfig(BaseModel):
     search_url: HttpUrl
     allowed_domains: tuple[str, ...]
     default_verdict: Verdict | None = None
+    query: QueryMode = "keywords"
 
 
 class VerdictPatterns(BaseModel):
@@ -43,6 +46,8 @@ class VerificationConfig(BaseModel):
     sources: tuple[VerificationSourceConfig, ...]
     # Frases de veredito no título/resumo das checagens ("é falso que...")
     verdict_patterns: VerdictPatterns
+    # Classificações das APIs de checagem ("Falso", "Enganoso"), comparadas com a classificação inteira
+    rating_patterns: VerdictPatterns
     # Termos que, no título de uma reportagem, indicam desmentido ("clube nega que...")
     denial_terms: frozenset[str]
     # Páginas que reúnem várias checagens ("veja o que já checamos sobre a COP30"): não julgam uma

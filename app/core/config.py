@@ -2,7 +2,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import SecretStr
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BASE_DIR = Path(__file__).resolve().parents[2]
@@ -38,7 +38,7 @@ class Settings(BaseSettings):
     analysis_rules_path: Path = BASE_DIR / "app" / "data" / "analysis_rules.json"
     source_registry_path: Path = BASE_DIR / "app" / "data" / "source_registry.json"
     # Identifica a versão das regras de decisão gravada em cada análise (auditoria)
-    analysis_version: str = "evidence-rules-3"
+    analysis_version: str = "evidence-rules-4"
     max_text_length: int = 100_000
     # Abaixo deste número de palavras não há afirmação verificável (RN07)
     min_words: int = 5
@@ -55,6 +55,9 @@ class Settings(BaseSettings):
     verification_max_results: int = 5
     verification_max_keywords: int = 4
     verification_min_keywords: int = 2
+    # Google Fact Check Tools API (gratuita); sem chave, o provedor fica desativado
+    google_fact_check_api_key: SecretStr | None = None
+    google_fact_check_language_code: str = "pt-BR"
     # Consulta extra com a palavra principal e as N seguintes que não couberam na principal; 0 desliga.
     # Desligada: com 3, a busca subiu (validação sem data 71% -> 75%), mas veio 1 erro grave a mais na
     # validação e cada site passa a fazer até 4 consultas em sequência dentro do limite de tempo
@@ -74,6 +77,9 @@ class Settings(BaseSettings):
     # Veredito de checagem ligado pelo modelo NLI ainda exige palavras em comum: abaixo disso as
     # checagens eram de outro assunto (cloroquina ligada a "Médicos por la Verdad...", 0,19 a 0,30)
     verdict_min_relevance: float = 0.4
+    # Checagem das APIs (alegação julgada pronta): fração mínima das palavras da afirmação que a alegação
+    # precisa citar. "STF liberou a maconha" (falso) não desmente "STF liberou o porte de maconha para uso pessoal"
+    verdict_min_claim_coverage: float = 0.7
     # Manchete praticamente igual à afirmação: sustenta mesmo quando o modelo NLI discorda
     # (ele deu 0,48 para "Vini Jr faz hat-trick e Brasil encerra 2026 com 7 a 0 sobre Singapura" contra ela mesma)
     evidence_identical_relevance: float = 0.95
@@ -112,6 +118,14 @@ class Settings(BaseSettings):
 
     analysis_cache_ttl_seconds: int = 3600
     analysis_cache_max_entries: int = 1024
+
+    @field_validator("admin_api_key", "google_fact_check_api_key", mode="before")
+    @classmethod
+    def blank_secret_is_none(cls, value: object) -> object:
+        # "CHAVE=" em branco no .env vira None: senão a chave vazia valeria como configurada
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
 
 
 @lru_cache(maxsize=1)

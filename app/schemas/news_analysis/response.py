@@ -79,6 +79,8 @@ class EvidenceResponse(BaseModel):
     published_at: date | None
     accessed_at: datetime
     verdict: Verdict | None
+    # Classificação da agência, como ela publicou ("Falso", "Enganoso"); None fora das APIs de checagem
+    rating: str | None
     # Falso quando é republicação ou outra publicação da mesma organização
     independent: bool
     scores: EvidenceScoresResponse

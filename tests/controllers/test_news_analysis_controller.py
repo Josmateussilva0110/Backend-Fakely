@@ -80,6 +80,19 @@ def test_create_returns_report_with_evidences(client, with_search):
     assert stored["news"]["id"] == body["news"]["id"]
 
 
+def test_fact_check_api_rating_is_returned_stored_and_cited(client, with_search):
+    with_search({"google_fact_check": [make_result(
+        TITLE, "https://www.aosfatos.org/noticias/x/", rating="Falso", publisher_name="Aos Fatos",
+    )]})
+    body = client.post(URL, json={"text": NEUTRAL_TEXT, "title": TITLE}).json()
+    assert body["result"]["classification"] == "likely_false"
+    evidence = body["evidences"]["contradicting"][0]
+    assert evidence["source_name"] == "Aos Fatos"
+    assert evidence["rating"] == "Falso"
+    assert 'classificada como "Falso"' in body["result"]["justification"]
+    assert client.get(f"{URL}/{body['id']}").json()["evidences"] == body["evidences"]
+
+
 def test_without_evidence_result_is_inconclusive(client, with_search):
     with_search({"lupa": []})
     body = create(client).json()

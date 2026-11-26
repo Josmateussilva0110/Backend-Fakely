@@ -9,6 +9,7 @@ import httpx
 
 from app.core.config import Settings
 from app.integrations.folha_search_client import FolhaSearchClient
+from app.integrations.google_fact_check_client import GoogleFactCheckClient
 from app.integrations.search_client import HttpFetcher, Period, SearchClient, SearchError, SearchResult
 from app.integrations.wordpress_search_client import WordpressSearchClient
 from app.ml.part_of_speech_tagger import WordTagger
@@ -86,15 +87,28 @@ class EvidenceSearchService:
         fact_verb_stems: frozenset[str] = frozenset(),
     ) -> "EvidenceSearchService":
         fetcher = HttpFetcher(http_client, settings.verification_max_response_bytes)
-        providers = [SearchProvider(source, cls._build_client(source, fetcher)) for source in config.sources]
+        providers = []
+        for source in config.sources:
+            client = cls._build_client(settings, source, fetcher)
+            if client is not None:
+                providers.append(SearchProvider(source, client))
         return cls(settings, stopwords, providers, acronyms, tagger, generic_terms, fact_verb_stems)
 
     @staticmethod
-    def _build_client(source: VerificationSourceConfig, fetcher: HttpFetcher) -> SearchClient:
+    def _build_client(
+        settings: Settings, source: VerificationSourceConfig, fetcher: HttpFetcher
+    ) -> SearchClient | None:
         url, domains = str(source.search_url), source.allowed_domains
         if source.client == "wordpress":
             return WordpressSearchClient(fetcher, url, domains)
-        return FolhaSearchClient(fetcher, url, domains)
+        if source.client == "folha":
+            return FolhaSearchClient(fetcher, url, domains)
+        # Google Fact Check só é usado quando há chave configurada
+        if settings.google_fact_check_api_key is None:
+            return None
+        return GoogleFactCheckClient(
+            fetcher, url, domains, settings.google_fact_check_api_key, settings.google_fact_check_language_code
+        )
 
     @property
     def provider_names(self) -> tuple[str, ...]:
@@ -111,7 +125,9 @@ class EvidenceSearchService:
 
         period = self.period_around(reference_date) if reference_date else None
         extra = self.extra_query(claim, title, keywords)
-        futures = {self.executor.submit(self._search_provider, p, keywords, period, extra): p for p in self.providers}
+        futures = {
+            self.executor.submit(self._search_provider, p, keywords, period, extra, claim): p for p in self.providers
+        }
         done, _ = wait(futures, timeout=self.settings.verification_total_timeout_seconds)
 
         results, checked, failed = [], [], []
@@ -260,7 +276,12 @@ class EvidenceSearchService:
         keywords: list[str],
         period: Period | None = None,
         extra: list[str] | None = None,
+        claim: str | None = None,
     ) -> list[SearchResult]:
+        # A Google Fact Check compara a frase com as alegações julgadas: com só as palavras-chave
+        # ("pix receita federal taxado") a checagem exata do boato do Pix ficava de fora
+        if provider.config.query == "sentence" and claim:
+            return provider.client.search(claim, self.settings.verification_max_results)
         results = self._search_keywords(provider, keywords)
         if extra:
             known = {r.url for r in results}

@@ -21,6 +21,10 @@ class SearchResult:
     url: str
     excerpt: str
     published_at: date | None
+    # Preenchidos pelas APIs de checagem (ClaimReview): o título é a alegação julgada, a classificação
+    # é a da agência ("Falso", "Enganoso") e o publicador é quem fez a checagem
+    rating: str | None = None
+    publisher_name: str | None = None
 
 
 # Primeiro e último dia aceitos na publicação
@@ -54,9 +58,11 @@ class HttpFetcher:
         self.client = client
         self.max_response_bytes = max_response_bytes
 
-    def get_text(self, url: str, params: dict, allowed_domains: tuple[str, ...]) -> str:
+    def get_text(
+        self, url: str, params: dict, allowed_domains: tuple[str, ...], headers: dict[str, str] | None = None
+    ) -> str:
         try:
-            with self.client.stream("GET", url, params=params) as response:
+            with self.client.stream("GET", url, params=params, headers=headers) as response:
                 if response.status_code != 200:
                     raise SearchError(f"HTTP {response.status_code} em {url}")
                 # Redirecionamento para outro domínio é rejeitado

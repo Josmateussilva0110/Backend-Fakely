@@ -193,12 +193,22 @@ class RecordingSearchClient:
 
 def result_to_dict(result: SearchResult) -> dict:
     published = result.published_at.isoformat() if result.published_at else None
-    return {"title": result.title, "url": result.url, "excerpt": result.excerpt, "published_at": published}
+    return {
+        "title": result.title,
+        "url": result.url,
+        "excerpt": result.excerpt,
+        "published_at": published,
+        "rating": result.rating,
+        "publisher_name": result.publisher_name,
+    }
 
 
 def result_from_dict(item: dict) -> SearchResult:
     published = date.fromisoformat(item["published_at"]) if item["published_at"] else None
-    return SearchResult(item["title"], item["url"], item["excerpt"], published)
+    # Buscas gravadas antes da API de checagem não têm classificação nem publicador
+    return SearchResult(
+        item["title"], item["url"], item["excerpt"], published, item.get("rating"), item.get("publisher_name")
+    )
 
 
 def parse_event_date(event: str) -> date | None:

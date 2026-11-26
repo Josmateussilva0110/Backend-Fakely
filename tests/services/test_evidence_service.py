@@ -549,3 +549,85 @@ def test_question_headline_does_not_support(settings, verification_config, regis
         "veja": [make_result(headline, "https://veja.abril.com.br/economia/pix")],
     })
     assert all(e.stance != "supports" for e in evidences)
+
+
+def test_rating_from_fact_check_api_defines_verdict(evidence_service, verification_config):
+    evidences = build(evidence_service, verification_config, {"google_fact_check": [
+        make_result(CLAIM, "https://www.aosfatos.org/noticias/x/", rating="Falso", publisher_name="Aos Fatos"),
+        make_result(CLAIM, "https://checamos.afp.com/y",
+                    rating="Sem contexto", publisher_name="AFP Checamos"),
+    ]})
+    by_source = {e.source_name: e for e in evidences}
+    assert by_source["Aos Fatos"].stance == "contradicts"
+    assert by_source["Aos Fatos"].rating == "Falso"
+    assert by_source["Aos Fatos"].retrieved_via == "Google Fact Check Tools"
+    assert by_source["AFP Checamos"].stance == "neutral"
+    assert by_source["AFP Checamos"].verdict is None
+    # Checagens de agências diferentes sobre a mesma alegação são independentes
+    assert all(e.independent for e in evidences)
+
+
+@pytest.mark.parametrize("rating, verdict", [
+    ("Falso", "false"), ("FALSO.", "false"), ("Enganoso", "false"), ("Fora de contexto", "false"),
+    ("Verdadeiro", "true"), ("Verdadeiro, mas", None), ("Sem contexto", None), ("Exagerado", None),
+    ("ENGANOSO: Publicação não menciona que a OMS não recomenda o remédio", "false"),
+    ("Comprovado: o texto não é falso", "true"),
+])
+def test_rating_must_match_a_whole_label(evidence_service, rating, verdict):
+    assert evidence_service.match_rating(rating) == verdict
+
+
+def test_rating_from_unregistered_publisher_has_no_verdict(evidence_service, verification_config):
+    # Só agências cadastradas dão veredito, mesmo que a API traga a checagem
+    evidences = build(evidence_service, verification_config, {"google_fact_check": [
+        make_result("Ivermectina tem 70% de eficácia contra a Covid", "https://checador-desconhecido.net/x",
+                    rating="Falso", publisher_name="Checador Desconhecido"),
+    ]})
+    assert evidences[0].category == "unknown"
+    assert evidences[0].verdict is None
+    assert evidences[0].stance == "neutral"
+    assert evidences[0].source_name == "Checador Desconhecido"
+
+
+def test_claim_from_fact_check_api_is_the_rumor_itself(evidence_service, verification_config):
+    # A API traz a alegação julgada pronta: o "não" é do boato, não da agência
+    claim = "A cantora Marília Mendonça morreu na queda do avião"
+    evidences = build_for(evidence_service, verification_config, claim, {"google_fact_check": [
+        make_result("Marília Mendonça não morreu na queda do avião", "https://www.aosfatos.org/m",
+                    rating="Falso", publisher_name="Aos Fatos"),
+    ]})
+    assert all(e.stance != "contradicts" for e in evidences)
+    result = make_result("Marília Mendonça não morreu", "https://www.aosfatos.org/m", rating="Falso")
+    assert evidence_service.judged_claim(result, "false") == "Marília Mendonça não morreu"
+
+
+def test_same_page_from_fact_check_api_and_agency_is_deduplicated(evidence_service, verification_config):
+    evidences = build(evidence_service, verification_config, {
+        "lupa": [make_result("Ivermectina tem 70% de eficácia contra Covid, diz estudo",
+                             "https://www.agencialupa.org/checagem/x")],
+        "google_fact_check": [make_result("Ivermectina tem 70% de eficácia contra a Covid",
+                                          "https://agencialupa.org/checagem/x/", rating="Falso")],
+    })
+    assert len(evidences) == 1
+    # Fica a que tem veredito
+    assert evidences[0].verdict == "false"
+
+
+def test_broader_rumor_from_fact_check_api_does_not_contradict_narrower_claim(
+    settings, verification_config, registry, rules
+):
+    # "STF liberou a maconha" é falso; liberar o porte para uso pessoal, não. O modelo os viu como iguais
+    claim = "O STF liberou o porte de maconha para uso pessoal"
+    rumor = "STF liberou a maconha no Brasil"
+    model = FakeEntailmentModel({rumor: 0.95, (claim, rumor): 0.95})
+    service = EvidenceService(settings, verification_config, registry, rules.stopwords, entailment_model=model)
+    evidences = build_for(service, verification_config, claim, {"google_fact_check": [
+        make_result(rumor, "https://www.aosfatos.org/stf-maconha/", rating="Falso", publisher_name="Aos Fatos"),
+    ]})
+    assert all(e.stance != "contradicts" for e in evidences)
+
+
+def test_judged_claim_must_cover_most_of_the_claim(evidence_service):
+    claim_stems = evidence_service.stems("Pix acima de R$ 5 mil será taxado pela Receita Federal")
+    assert evidence_service.covers_claim("Pix acima de R$ 5.000 será taxado pela Receita Federal", claim_stems)
+    assert not evidence_service.covers_claim("Pix será taxado", claim_stems)
