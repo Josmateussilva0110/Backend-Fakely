@@ -40,15 +40,14 @@ def test_yes_no_question_keeps_the_claim(rules, claim_service, text):
     assert result.claim
 
 
-def test_short_question_at_the_start_does_not_make_a_question(rules, claim_service):
-    text = "Vocês sabiam? A Marielle Franco era casada com o Marcinho VP e a mídia está escondendo isso."
-    assert detect(rules, claim_service, text).intent != Intent.YES_NO_QUESTION
-
-
-def test_opinion(rules, claim_service):
-    assert detect(rules, claim_service, "Na minha opinião o Botafogo merecia ganhar mais títulos.").intent == (
-        Intent.OPINION
-    )
+@pytest.mark.parametrize(("text", "intent"), [
+    ("Na minha opinião o Botafogo merecia ganhar mais títulos.", Intent.OPINION),
+    ("O papa Francisco morreu nesta segunda-feira no Vaticano.", Intent.CLAIM),
+    # Pergunta curta no começo não faz do texto uma pergunta
+    ("Vocês sabiam? A Marielle Franco era casada com o Marcinho VP e a mídia está escondendo isso.", Intent.CLAIM),
+])
+def test_detect_intent(rules, claim_service, text, intent):
+    assert detect(rules, claim_service, text).intent == intent
 
 
 def test_future_claim_is_a_possible_prediction(rules, claim_service):
@@ -56,12 +55,6 @@ def test_future_claim_is_a_possible_prediction(rules, claim_service):
     assert result.intent == Intent.PREDICTION
     # A previsão continua com a frase: ela ainda é verificada (pode ser boato já desmentido)
     assert result.claim
-
-
-def test_past_claim_is_a_claim(rules, claim_service):
-    assert detect(rules, claim_service, "O papa Francisco morreu nesta segunda-feira no Vaticano.").intent == (
-        Intent.CLAIM
-    )
 
 
 CHIP_TEXT = "A vacina tem chip, o sinal espalha o vírus e a máscara causa falta de oxigênio."
@@ -75,25 +68,17 @@ def test_three_independent_claims_are_multiple_claims(rules, claim_service):
     assert result.claim == claim_service.extract(CHIP_TEXT)
 
 
-def test_two_clauses_are_not_enough(rules, claim_service):
-    text = "O Banco Central lançou o Pix e as transferências entre pessoas são gratuitas."
-    tags = {"lançou": "VERB", "são": "AUX", "e": "CCONJ", "O": "DET", "as": "DET"}
-    assert detect(rules, claim_service, text, FakeTagger(tags)).intent == Intent.CLAIM
-
-
-def test_dependent_clause_does_not_start_a_new_claim(rules, claim_service):
-    text = "Lula passou por uma cirurgia em São Paulo, para drenar uma hemorragia, e teve alta, depois voltou."
-    tags = {
-        "passou": "VERB",
-        "para": "ADP",
-        "drenar": "VERB",
-        "e": "CCONJ",
-        "teve": "VERB",
-        "depois": "ADV",
-        "voltou": "VERB",
-    }
-    assert detect(rules, claim_service, text, FakeTagger(tags)).intent != Intent.MULTIPLE_CLAIMS
-
-
-def test_without_tagger_there_is_no_multiple_claims(rules, claim_service):
-    assert detect(rules, claim_service, CHIP_TEXT).intent == Intent.CLAIM
+@pytest.mark.parametrize(("text", "tags"), [
+    # Duas orações não bastam
+    ("O Banco Central lançou o Pix e as transferências entre pessoas são gratuitas.",
+     {"lançou": "VERB", "são": "AUX", "e": "CCONJ", "O": "DET", "as": "DET"}),
+    # Oração dependente ("para drenar") não começa outra afirmação
+    ("Lula passou por uma cirurgia em São Paulo, para drenar uma hemorragia, e teve alta, depois voltou.",
+     {"passou": "VERB", "para": "ADP", "drenar": "VERB", "e": "CCONJ", "teve": "VERB", "depois": "ADV",
+      "voltou": "VERB"}),
+    # Sem classe gramatical não há como separar as orações
+    (CHIP_TEXT, None),
+])
+def test_not_multiple_claims(rules, claim_service, text, tags):
+    tagger = FakeTagger(tags) if tags is not None else None
+    assert detect(rules, claim_service, text, tagger).intent == Intent.CLAIM

@@ -248,15 +248,12 @@ def test_search_funnel_counts_lucky_hits():
     assert total == ["total", "3", "67%", "33%", "67%", "1"]
 
 
-def test_right_result_accepts_keyword_alternatives():
-    title = make_result("Lula foi operado por hemorragia intracraniana", "https://cnn.org/3")
-    assert is_right_result(title, ("lula", "cirurgia|operado", "hemorragia"), stems)
-    assert not is_right_result(title, ("lula", "cirurgia", "hemorragia"), stems)
-
-
-def test_short_alternative_matches_the_whole_word():
+@pytest.mark.parametrize(("title", "expected_keywords", "right"), [
+    ("Lula foi operado por hemorragia intracraniana", ("lula", "cirurgia|operado", "hemorragia"), True),
+    ("Lula foi operado por hemorragia intracraniana", ("lula", "cirurgia", "hemorragia"), False),
     # "5g" não tem radical (menos de 3 letras): sem a palavra inteira, casaria com qualquer manchete
-    title = make_result("Tecnologia 5G está ligada ao surgimento do novo coronavírus", "https://boatos.org/4")
-    assert is_right_result(title, ("antenas|5g", "coronavirus"), stems)
-    other = make_result("Novo coronavírus chega ao Brasil", "https://boatos.org/5")
-    assert not is_right_result(other, ("antenas|5g", "coronavirus"), stems)
+    ("Tecnologia 5G está ligada ao surgimento do novo coronavírus", ("antenas|5g", "coronavirus"), True),
+    ("Novo coronavírus chega ao Brasil", ("antenas|5g", "coronavirus"), False),
+])
+def test_right_result_accepts_keyword_alternatives(title, expected_keywords, right):
+    assert is_right_result(make_result(title, "https://boatos.org/4"), expected_keywords, stems) == right

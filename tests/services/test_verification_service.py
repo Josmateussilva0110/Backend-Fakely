@@ -1,5 +1,7 @@
 from datetime import date
 
+import pytest
+
 from app.models.news_analysis_model import Classification, Intent, VerificationStatus
 from app.services.verification_service import VERIFICATION_DISABLED_NOTICE
 from tests.conftest import NEUTRAL_TEXT, SENSATIONAL_TEXT
@@ -85,25 +87,6 @@ def test_outdated_evidence_is_flagged(make_verification_service, verification_co
     assert any("desatualizadas" in item for item in report.limitations)
 
 
-def test_short_text_is_inconclusive_without_search(make_verification_service, verification_config):
-    search = FakeSearchService(make_outcome(verification_config, {"lupa": [LUPA_FALSE]}))
-    report = make_verification_service(search).verify("Isso é falso")
-    assert report.classification == Classification.INCONCLUSIVE
-    assert report.claim is None
-    assert report.verification_status == VerificationStatus.SKIPPED
-    assert search.calls == 0
-
-
-def test_opinion_is_inconclusive_without_search(make_verification_service, verification_config):
-    search = FakeSearchService(make_outcome(verification_config, {"lupa": [LUPA_FALSE]}))
-    report = make_verification_service(search).verify("Na minha opinião a taxa das blusinhas prejudica os mais pobres.")
-    assert report.classification == Classification.INCONCLUSIVE
-    assert report.claim is None
-    assert report.verification_status == VerificationStatus.SKIPPED
-    assert "opinião" in report.justification
-    assert search.calls == 0
-
-
 def test_search_disabled_is_inconclusive(make_verification_service):
     report = make_verification_service().verify(TEXT, title=TITLE)
     assert report.classification == Classification.INCONCLUSIVE
@@ -117,16 +100,6 @@ def test_result_is_cached_and_refresh_bypasses_cache(make_verification_service, 
     assert service.verify(TEXT, title=TITLE) is first
     service.verify(TEXT, title=TITLE, refresh=True)
     assert search.calls == 2
-
-
-def test_open_question_is_answered_without_search(make_verification_service, verification_config):
-    search = FakeSearchService(make_outcome(verification_config, {"lupa": [LUPA_FALSE]}))
-    report = make_verification_service(search).verify("Quem ganhou a eleição para presidente em 2022?")
-    assert report.intent == Intent.OPEN_QUESTION
-    assert report.classification == Classification.INCONCLUSIVE
-    assert report.claim is None
-    assert "pergunta aberta" in report.justification
-    assert search.calls == 0
 
 
 def test_prediction_without_evidence_explains_why(make_verification_service, verification_config):
@@ -148,3 +121,22 @@ def test_future_rumor_debunked_by_fact_checker_is_a_claim(make_verification_serv
     assert report.classification == Classification.LIKELY_FALSE
     assert report.intent == Intent.CLAIM
     assert not any("previsão" in limitation for limitation in report.limitations)
+
+
+@pytest.mark.parametrize(("text", "intent", "explanation"), [
+    # Texto curto não tem afirmação verificável (RN07)
+    ("Isso é falso", Intent.CLAIM, None),
+    ("Na minha opinião a taxa das blusinhas prejudica os mais pobres.", Intent.OPINION, "opinião"),
+    ("Quem ganhou a eleição para presidente em 2022?", Intent.OPEN_QUESTION, "pergunta aberta"),
+])
+def test_text_without_claim_is_inconclusive_without_search(make_verification_service, verification_config, text,
+                                                           intent, explanation):
+    search = FakeSearchService(make_outcome(verification_config, {"lupa": [LUPA_FALSE]}))
+    report = make_verification_service(search).verify(text)
+    assert report.classification == Classification.INCONCLUSIVE
+    assert report.claim is None
+    assert report.intent == intent
+    assert report.verification_status == VerificationStatus.SKIPPED
+    if explanation:
+        assert explanation in report.justification
+    assert search.calls == 0

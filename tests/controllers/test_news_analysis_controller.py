@@ -141,35 +141,25 @@ def test_url_that_cannot_be_read_returns_422(client):
     assert client.get(URL).json()["total"] == 0
 
 
-def test_create_requires_text_or_url(client):
-    response = client.post(URL, json={"title": "Só título"})
+@pytest.mark.parametrize(("payload", "field", "message"), [
+    ({"title": "Só título"}, None, "Informe o texto ou a URL da notícia."),
+    ({"text": ""}, "text", None),
+    ({"text": "    "}, "text", None),
+    # O cliente nunca define o resultado
+    ({"text": SENSATIONAL_TEXT, "classification": "likely_true"}, "classification", "Campo não permitido."),
+    # Mensagens em português
+    ({"text": "texto", "url": "nao-e-url"}, "url", "URL inválida."),
+    ({"text": SENSATIONAL_TEXT, "published_at": "2999-01-01"}, None, None),
+])
+def test_create_rejects_invalid_payload(client, payload, field, message):
+    response = client.post(URL, json=payload)
     assert response.status_code == 422
-    assert response.json()["errors"][0]["message"] == "Informe o texto ou a URL da notícia."
-
-
-def test_create_rejects_blank_text(client):
-    for text in ["", "    "]:
-        response = client.post(URL, json={"text": text})
-        assert response.status_code == 422
-        assert response.json()["errors"][0]["field"] == "text"
+    errors = response.json()["errors"]
+    if field:
+        assert field in {e["field"] for e in errors}
+    if message:
+        assert message in {e["message"] for e in errors}
     assert client.get(URL).json()["total"] == 0  # RN08: nada foi analisado/salvo
-
-
-def test_create_rejects_client_controlled_fields(client):
-    response = client.post(URL, json={"text": SENSATIONAL_TEXT, "classification": "likely_true"})
-    assert response.status_code == 422
-    assert response.json()["errors"] == [{"field": "classification", "message": "Campo não permitido."}]
-
-
-def test_validation_messages_are_in_portuguese(client):
-    errors = client.post(URL, json={"text": "texto", "url": "nao-e-url"}).json()["errors"]
-    assert {e["field"]: e["message"] for e in errors}["url"] == "URL inválida."
-    errors = client.get(URL, params={"page_size": 1000}).json()["errors"]
-    assert errors[0]["message"] == "Deve ser menor ou igual a 100."
-
-
-def test_create_rejects_future_date(client):
-    assert create(client, published_at="2999-01-01").status_code == 422
 
 
 def test_list_paginates_and_filters(client, with_search):
@@ -188,10 +178,17 @@ def test_list_paginates_and_filters(client, with_search):
     assert page["items"][0]["news"]["title"] == TITLE
 
 
-def test_list_rejects_invalid_params(client):
-    assert client.get(URL, params={"page_size": 1000}).status_code == 422
-    assert client.get(URL, params={"order_by": "classification"}).status_code == 422
-    assert client.get(URL, params={"unknown": "x"}).status_code == 422
+@pytest.mark.parametrize(("params", "message"), [
+    ({"page_size": 1000}, "Deve ser menor ou igual a 100."),
+    # Ordenação só pela lista branca; parâmetros desconhecidos são rejeitados
+    ({"order_by": "classification"}, None),
+    ({"unknown": "x"}, None),
+])
+def test_list_rejects_invalid_params(client, params, message):
+    response = client.get(URL, params=params)
+    assert response.status_code == 422
+    if message:
+        assert response.json()["errors"][0]["message"] == message
 
 
 def test_get_missing_returns_404(client):
