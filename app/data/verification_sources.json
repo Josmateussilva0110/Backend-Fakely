@@ -25,6 +25,22 @@
       "default_verdict": null
     },
     {
+      "key": "e_farsas",
+      "name": "E-farsas",
+      "client": "wordpress",
+      "search_url": "https://www.e-farsas.com/wp-json/wp/v2/posts",
+      "allowed_domains": ["e-farsas.com"],
+      "default_verdict": null
+    },
+    {
+      "key": "agencia_publica",
+      "name": "Agência Pública",
+      "client": "wordpress",
+      "search_url": "https://apublica.org/wp-json/wp/v2/posts",
+      "allowed_domains": ["apublica.org"],
+      "default_verdict": null
+    },
+    {
       "key": "google_fact_check",
       "name": "Google Fact Check Tools",
       "client": "google_fact_check",

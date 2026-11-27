@@ -103,5 +103,5 @@ def test_best_and_history_are_saved(tmp_path):
 
 
 def test_env_lines_only_list_changed_values(settings):
-    params = {"nli_min_entailment": 0.5, "decision_min_relevance": settings.decision_min_relevance}
-    assert env_lines(params, settings) == ["NLI_MIN_ENTAILMENT=0.5"]
+    params = {"nli_min_entailment": 0.42, "decision_min_relevance": settings.decision_min_relevance}
+    assert env_lines(params, settings) == ["NLI_MIN_ENTAILMENT=0.42"]

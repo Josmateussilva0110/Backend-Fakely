@@ -27,9 +27,11 @@ def with_extra_query(settings):
 
 
 def test_config_lists_search_providers(production_verification_config):
-    # Só sites cujos robots.txt e termos de uso permitem a busca por programas (veja o README)
+    # Só sites cujos robots.txt e termos de uso permitem a busca por programas. Fora: CNN Brasil e Comprova
+    # (robots.txt veda /wp-json/), Lupa e Exame (termos proíbem coleta), InfoMoney (sem termos públicos)
+    # e Poder360 (API leva ~20 s, acima do limite de tempo)
     keys = [s.key for s in production_verification_config.sources]
-    assert keys == ["folha", "veja", "boatos", "google_fact_check"]
+    assert keys == ["folha", "veja", "boatos", "e_farsas", "agencia_publica", "google_fact_check"]
 
 
 @pytest.mark.parametrize(("api_key", "enabled"), [(None, False), (SecretStr("k"), True)])

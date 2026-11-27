@@ -318,8 +318,8 @@ def test_busy_model_returns_service_unavailable(settings, verification_config, r
 
 
 @pytest.mark.parametrize(("published_at", "reference_date", "stance", "out_of_window"), [
-    # Análise em 06/10/2026: matéria de 2 anos antes é só contexto
-    (date(2024, 10, 6), None, "neutral", True),
+    # Análise em 06/10/2026: matéria de 4 anos antes é só contexto
+    (date(2022, 10, 6), None, "neutral", True),
     # Perto da data da notícia, sustenta
     (date(2024, 10, 6), date(2024, 10, 1), "supports", False),
 ])

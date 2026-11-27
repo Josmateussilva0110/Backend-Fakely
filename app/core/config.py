@@ -38,7 +38,7 @@ class Settings(BaseSettings):
     analysis_rules_path: Path = BASE_DIR / "app" / "data" / "analysis_rules.json"
     source_registry_path: Path = BASE_DIR / "app" / "data" / "source_registry.json"
     # Identifica a versão das regras de decisão gravada em cada análise (auditoria)
-    analysis_version: str = "evidence-rules-4"
+    analysis_version: str = "evidence-rules-5"
     max_text_length: int = 100_000
     # Abaixo deste número de palavras não há afirmação verificável (RN07)
     min_words: int = 5
@@ -71,8 +71,9 @@ class Settings(BaseSettings):
     evidence_excerpt_max_length: int = 300
     evidence_outdated_after_days: int = 730
     # Reportagem só sustenta se publicada até N dias da data da notícia (ou da análise, sem data):
-    # evita que "X é o novo técnico" seja confirmado pela passagem anterior do mesmo técnico
-    evidence_support_window_days: int = 60
+    # evita que "X é o novo técnico" seja confirmado pela passagem anterior do mesmo técnico.
+    # 730 vem do ajuste (training/tuning/best_params.json): sem data, 60 dias barrava fatos de meses atrás
+    evidence_support_window_days: int = 730
     decision_min_relevance: float = 0.7
     # Veredito de checagem ligado pelo modelo NLI ainda exige palavras em comum: abaixo disso as
     # checagens eram de outro assunto (cloroquina ligada a "Médicos por la Verdad...", 0,19 a 0,30)
@@ -97,7 +98,8 @@ class Settings(BaseSettings):
     nli_model_file: str = "onnx/model.onnx"
     nli_cache_dir: Path = BASE_DIR / ".models"
     nli_max_tokens: int = 256
-    nli_min_entailment: float = 0.6
+    # 0,5 vem do ajuste (training/tuning/best_params.json), sem erro grave a mais na validação
+    nli_min_entailment: float = 0.5
     # O modelo usa todos os núcleos da CPU: inferências em paralelo só disputariam o processador
     nli_max_concurrent: int = 1
     nli_queue_timeout_seconds: float = 30.0
