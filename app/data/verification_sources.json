@@ -80,6 +80,8 @@
     "o que já checamos", "o que checamos", "o que já desmentimos", "o que desmentimos",
     "checamos em tempo real", "checamos declarações", "checamos entrevistas", "checamos discursos"
   ],
+  "excerpt_rumor_markers": ["Boato"],
+  "excerpt_rumor_ends": ["Análise"],
   "rumor_markers": [
     "é falso que", "falso:", "#falso", "não é verdade que", "é mentira que", "é fake que", "boato"
   ]

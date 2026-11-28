@@ -56,6 +56,10 @@ class VerificationConfig(BaseModel):
     # Marcas que apresentam o boato como ele circulou ("É falso que X", "X #boato"): o resto da manchete
     # é o boato, com o "não" que ele tiver. Outras marcas ("é golpe") vêm na voz da agência
     rumor_markers: frozenset[str] = frozenset()
+    # Resumo que traz a alegação pronta, entre uma marca e um fim ("Boato – X. Análise ..."): é o boato
+    # como circulou, mais completo que o título ("Agora teremos casos de aids sem HIV... #boato")
+    excerpt_rumor_markers: tuple[str, ...] = ()
+    excerpt_rumor_ends: tuple[str, ...] = ()
 
     @field_validator("denial_terms", "roundup_terms", "rumor_markers", mode="before")
     @classmethod

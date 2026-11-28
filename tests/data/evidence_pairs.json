@@ -1,0 +1,2939 @@
+{
+ "description": "Pares (caso de treinamento, publicação) rotulados à mão: label=true quando a checagem julga a mesma alegação da frase (mesmo sujeito e mesma ação; detalhe a mais não impede, desmentido só do detalhe sim) ou quando a reportagem afirma o fato da frase com detalhes compatíveis. Previsões (not_checkable) ficam sempre false. Títulos e trechos não ficam aqui: vêm do cache local (veja training/evidence_pairs.py).",
+ "pairs": [
+  {
+   "case_id": "news-bolsonaro-condenado-stf",
+   "kind": "report",
+   "url": "https://www1.folha.uol.com.br/poder/2026/09/stf-condena-eduardo-bolsonaro-a-1-ano-de-prisao-por-difamacao-contra-tabata.shtml",
+   "label": false
+  },
+  {
+   "case_id": "news-bolsonaro-condenado-stf",
+   "kind": "report",
+   "url": "https://www1.folha.uol.com.br/poder/2026/06/defensoria-fala-em-impedimento-de-moraes-e-pede-nulidade-de-acao-contra-eduardo-bolsonaro.shtml",
+   "label": false
+  },
+  {
+   "case_id": "news-bolsonaro-condenado-stf",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/politica/moraes-vota-para-condenar-eduardo-bolsonaro-por-coacao-no-processo-do-golpe/",
+   "label": false
+  },
+  {
+   "case_id": "news-tarifa-trump-50",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/mundo/a-decisao-de-donald-trump-sobre-as-novas-tarifas-contra-o-canada/",
+   "label": false
+  },
+  {
+   "case_id": "news-tarifa-trump-50",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/mundo/coalizao-de-25-estados-processa-trump-por-nova-rodada-de-tarifas/",
+   "label": false
+  },
+  {
+   "case_id": "news-tarifa-trump-50",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/mundo/o-duro-recado-da-presidente-interina-da-venezuela-aos-estados-unidos/",
+   "label": false
+  },
+  {
+   "case_id": "news-tarifa-trump-50",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/lula-nomeou-janja-como-embaixadora-do-brasil-nos-eua.html",
+   "label": false
+  },
+  {
+   "case_id": "news-tarifa-trump-50",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/donald-trump-anuncia-que-vem-ao-brasil-para-visitar-jair-bolsonaro.html",
+   "label": false
+  },
+  {
+   "case_id": "news-tarifa-trump-50",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/trump-vai-taxar-produtos-brasileiros-em-100-por-se-sentir-traido-por-lula.html",
+   "label": false
+  },
+  {
+   "case_id": "news-tarifa-trump-50",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/estados-unidos-rompem-relacoes-com-o-brasil-enquanto-lula-for-presidente-boato.html",
+   "label": false
+  },
+  {
+   "case_id": "news-tarifa-trump-50",
+   "kind": "report",
+   "url": "https://apublica.org/2026/10/trumponaro-como-um-governo-de-flavio-pode-imitar-a-presidencia-de-trump-no-brasil/",
+   "label": false
+  },
+  {
+   "case_id": "news-tarifa-trump-50",
+   "kind": "check",
+   "url": "https://www.aosfatos.org/noticias/trump-nao-cancelou-tarifa/",
+   "label": false
+  },
+  {
+   "case_id": "news-morte-papa-francisco",
+   "kind": "check",
+   "url": "https://www.boatos.org/religiao/papa-francisco-e-autor-da-oracao-da-felicidade-que-comeca-com-nao-chore-pelo-que-voce-perdeu.html",
+   "label": false
+  },
+  {
+   "case_id": "news-eleicao-leao-xiv",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/mundo/por-dentro-do-conclave-como-cardeal-robert-prevost-foi-eleito-papa-leao-xiv/",
+   "label": true
+  },
+  {
+   "case_id": "news-eleicao-leao-xiv",
+   "kind": "check",
+   "url": "https://www.boatos.org/religiao/papa-leao-xiv-revela-que-tem-um-filho-e-renuncia-ao-cargo-no-vaticano.html",
+   "label": false
+  },
+  {
+   "case_id": "news-eleicao-leao-xiv",
+   "kind": "check",
+   "url": "https://www.boatos.org/religiao/papa-leao-xiv-renunciou-logo-apos-assumir-pontificado-na-igreja-catolica.html",
+   "label": false
+  },
+  {
+   "case_id": "news-eleicao-leao-xiv",
+   "kind": "check",
+   "url": "https://www.boatos.org/religiao/papa-leao-xiv-proibiu-12-cerimonias-sagradas-da-igreja.html",
+   "label": false
+  },
+  {
+   "case_id": "news-eleicao-leao-xiv",
+   "kind": "check",
+   "url": "https://www.boatos.org/religiao/papa-leao-xiv-silenciou-professor-ateu-em-debate-universitario.html",
+   "label": false
+  },
+  {
+   "case_id": "news-eleicao-leao-xiv",
+   "kind": "check",
+   "url": "https://www.boatos.org/religiao/papa-leao-xiv-pediu-para-se-encontrar-a-sos-com-a-guarda-suica-e-deu-presente.html",
+   "label": false
+  },
+  {
+   "case_id": "news-eleicao-leao-xiv",
+   "kind": "check",
+   "url": "https://www.boatos.org/religiao/robert-prevost-papa-leao-xiv-recusou-harvard-em-1975.html",
+   "label": false
+  },
+  {
+   "case_id": "news-eleicao-leao-xiv",
+   "kind": "check",
+   "url": "https://www.boatos.org/religiao/papa-leao-xiv-faz-pronunciamento-sobre-bolsonaro-e-cita-combati-o-bom-combate.html",
+   "label": false
+  },
+  {
+   "case_id": "news-oscar-ainda-estou-aqui",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/cultura/filme-a-sombra-do-meu-pai-ecoa-drama-de-ainda-estou-aqui-na-nigeria/",
+   "label": false
+  },
+  {
+   "case_id": "news-oscar-ainda-estou-aqui",
+   "kind": "check",
+   "url": "https://www.boatos.org/entretenimento/oscar-abriu-votacao-popular-para-escolha-de-melhor-filme-em-2025.html",
+   "label": false
+  },
+  {
+   "case_id": "news-oscar-ainda-estou-aqui",
+   "kind": "report",
+   "url": "https://apublica.org/2025/03/alem-do-oscar-ainda-estou-aqui-pode-afetar-lei-da-anistia-levando-18-acoes-a-julgamento/",
+   "label": false
+  },
+  {
+   "case_id": "news-oscar-ainda-estou-aqui",
+   "kind": "check",
+   "url": "https://www.estadao.com.br/estadao-verifica/ainda-estou-aqui-recorde-publico-bilheteria-brasil-estados-unidos-reino-unido/",
+   "label": false
+  },
+  {
+   "case_id": "news-queda-aviao-voepass",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/brasil/o-que-aconteceu-durante-voo-de-aviao-da-voepass-que-caiu-em-vinhedo-em-2024/",
+   "label": true
+  },
+  {
+   "case_id": "news-queda-aviao-voepass",
+   "kind": "check",
+   "url": "https://www.boatos.org/brasil/aviao-que-caiu-em-vinhedo-foi-sabotado.html",
+   "label": false
+  },
+  {
+   "case_id": "news-aeroporto-salgado-filho",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/lula-recebido-por-batucada-grito-de-filho-da-p-aeroporto.html",
+   "label": false
+  },
+  {
+   "case_id": "news-rebeca-ouro-solo",
+   "kind": "report",
+   "url": "https://www1.folha.uol.com.br/esporte/2026/10/rebeca-andrade-e-tricampea-mundial-no-salto-e-chega-a-10-medalhas-em-mundiais.shtml",
+   "label": false
+  },
+  {
+   "case_id": "news-rebeca-ouro-solo",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/esporte/rebeca-andrade-conquista-ouro-no-pan-do-rio-apos-quase-dois-anos-sem-competir/",
+   "label": false
+  },
+  {
+   "case_id": "news-rebeca-ouro-solo",
+   "kind": "check",
+   "url": "https://www.boatos.org/esporte/rebeca-andrade-escolheu-musica-em-homenagem-a-bolsonaro-nas-olimpiadas-de-paris.html",
+   "label": false
+  },
+  {
+   "case_id": "news-rebeca-ouro-solo",
+   "kind": "check",
+   "url": "https://www.boatos.org/lista/10-fake-news-sobre-as-olimpiadas-de-paris.html",
+   "label": false
+  },
+  {
+   "case_id": "news-rebeca-ouro-solo",
+   "kind": "report",
+   "url": "https://apublica.org/2024/08/a-olimpiada-de-paris-tem-rosto-de-mulher/",
+   "label": false
+  },
+  {
+   "case_id": "news-rebeca-ouro-solo",
+   "kind": "check",
+   "url": "https://www.aosfatos.org/noticias/falso-rebeca-andrade-fez-o-l-olimpiadas/",
+   "label": false
+  },
+  {
+   "case_id": "news-selic-15",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/economia/banco-central-corta-selic-pela-quinta-vez-seguida-taxa-vai-a-1375-ao-ano/",
+   "label": false
+  },
+  {
+   "case_id": "news-mapa-da-fome",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/politica/resultado-de-decisoes-politicas-diz-ministro-wellington-dias-sobre-saida-do-brasil-do-mapa-da-fome/",
+   "label": true
+  },
+  {
+   "case_id": "news-mapa-da-fome",
+   "kind": "check",
+   "url": "https://www.boatos.org/mundo/trump-acusou-a-onu-de-conspirar-contra-o-brasil.html",
+   "label": false
+  },
+  {
+   "case_id": "news-mapa-da-fome",
+   "kind": "check",
+   "url": "https://www.boatos.org/mundo/secretario-geral-onu-ameaca-brasil.html",
+   "label": false
+  },
+  {
+   "case_id": "news-mapa-da-fome",
+   "kind": "check",
+   "url": "https://www.boatos.org/brasil/onu-13-navios-18-mi-muculmanos.html",
+   "label": false
+  },
+  {
+   "case_id": "news-mapa-da-fome",
+   "kind": "report",
+   "url": "https://apublica.org/2025/08/fome-no-brasil-nao-acabou-diz-pesquisador/",
+   "label": false
+  },
+  {
+   "case_id": "news-mapa-da-fome",
+   "kind": "check",
+   "url": "https://checamos.afp.com/doc.afp.com.694Q4G3",
+   "label": false
+  },
+  {
+   "case_id": "news-mapa-da-fome",
+   "kind": "check",
+   "url": "https://www.estadao.com.br/estadao-verifica/queda-inseguranca-alimentar-fome-onu-fao-secom/",
+   "label": false
+  },
+  {
+   "case_id": "news-metanol-sao-paulo",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/saude/ministerio-da-saude-confirma-16-casos-de-intoxicacao-por-metanol/",
+   "label": true
+  },
+  {
+   "case_id": "news-metanol-sao-paulo",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/saude/metanol-em-bebidas-com-queda-de-casos-saude-encerra-sala-de-situacao/",
+   "label": false
+  },
+  {
+   "case_id": "news-metanol-sao-paulo",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/saude/metanol-em-bebidas-sobe-para-24-o-numero-de-casos-confirmados-de-intoxicacao/",
+   "label": true
+  },
+  {
+   "case_id": "news-metanol-sao-paulo",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/marcelo-queiroga-demitido-ministerio-da-saude.html",
+   "label": false
+  },
+  {
+   "case_id": "news-metanol-sao-paulo",
+   "kind": "check",
+   "url": "https://www.estadao.com.br/estadao-verifica/coca-cola-contaminada-metanol-falso/",
+   "label": false
+  },
+  {
+   "case_id": "news-operacao-alemao-penha",
+   "kind": "report",
+   "url": "https://www1.folha.uol.com.br/cotidiano/2026/10/familiares-de-mortos-em-operacao-que-completa-um-ano-na-penha-no-rj-fazem-ato-por-justica.shtml",
+   "label": true
+  },
+  {
+   "case_id": "news-operacao-alemao-penha",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/brasil/policia-militar-realiza-operacao-no-complexo-da-mare/",
+   "label": false
+  },
+  {
+   "case_id": "news-operacao-alemao-penha",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/lider-do-cv-no-ceara-morto-em-operacao-da-policia-no-rio-tirou-foto-com-elmano-e-camilo-santana.html",
+   "label": false
+  },
+  {
+   "case_id": "news-operacao-alemao-penha",
+   "kind": "report",
+   "url": "https://apublica.org/2025/11/daniel-hirata-por-que-tanta-gente-apoia-a-chacina-do-rio/",
+   "label": false
+  },
+  {
+   "case_id": "news-operacao-alemao-penha",
+   "kind": "report",
+   "url": "https://apublica.org/2026/06/massacre-do-rio-era-pra-ser-o-morto-123/",
+   "label": false
+  },
+  {
+   "case_id": "news-operacao-alemao-penha",
+   "kind": "check",
+   "url": "https://checamos.afp.com/doc.afp.com.82NH9T3",
+   "label": false
+  },
+  {
+   "case_id": "news-taxa-das-blusinhas",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/economia/lula-sanciona-parcialmente-reajuste-de-9-a-servidores/",
+   "label": false
+  },
+  {
+   "case_id": "news-taxa-das-blusinhas",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/brasil/lula-sanciona-aumento-da-licenca-paternidade-para-20-dias/",
+   "label": false
+  },
+  {
+   "case_id": "news-cirurgia-lula",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/lula-esta-com-cancer-no-cerebro-e-por-isso-esta-sumido.html",
+   "label": false
+  },
+  {
+   "case_id": "news-cirurgia-lula",
+   "kind": "check",
+   "url": "https://www.aosfatos.org/noticias/video-recente-lula-hospital-nao-2023/",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-taxacao-pix",
+   "kind": "check",
+   "url": "https://www.boatos.org/esporte/governo-vai-comecar-a-taxar-corridas-de-rua-no-brasil-a-partir-de-2026.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-taxacao-pix",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/73865governo-vai-cobrar-imposto-de-275-em-pix-acima-de-r-5-mil-a-partir-de-janeiro-de-2026.html",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-taxacao-pix",
+   "kind": "check",
+   "url": "https://www.aosfatos.org/noticias/e-falso-que-governo-vai-taxar-em-275-transacoes-financeiras-acima-de-r-5000/",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-taxacao-pix",
+   "kind": "check",
+   "url": "https://www.estadao.com.br/estadao-verifica/caixa-vai-taxar-pix/",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-doacoes-rs-barradas",
+   "kind": "check",
+   "url": "https://www.boatos.org/lista/20-boatos-e-fake-news-sobre-as-enchentes-no-rio-grande-do-sul.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-doacoes-rs-barradas",
+   "kind": "check",
+   "url": "https://www.boatos.org/lista/10-boatos-e-fake-news-sobre-as-enchentes-no-rio-grande-do-sul.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-doacoes-rs-barradas",
+   "kind": "check",
+   "url": "https://www.boatos.org/brasil/caminhoes-de-doacoes-estao-sendo-barrados-por-falta-de-nota-fiscal-no-rio-grande-do-sul.html",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-doacoes-rs-barradas",
+   "kind": "check",
+   "url": "https://www.boatos.org/brasil/caminhoes-com-doacao-de-agua-estao-retidos-na-fronteira-do-rio-grande0do-sul.html",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-vacina-chip",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/florida-classifica-vacinas-contra-covid-19-como-armas-biologicas-ilegais.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-vacina-chip",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/governo-acaba-impor-plano-nacional-vacinacao-para-colocar-chip-mrna-com-grafeno-nas-pessoas.html",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-vacina-chip",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/nova-vacina-bivalente-contra-covid-19-sera-lancada-em-2026-para-matar-as-pessoas.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-vacina-chip",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/vacinacao-obrigatoria-contra-covid-para-criancas-e-bebes-e-ilegal-e-nao-devemos-vacinar.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-vacina-chip",
+   "kind": "check",
+   "url": "https://www.aosfatos.org/noticias/vacinas-testadas-contra-covid-19-nao-usam-nanochip-para-rastrear-pessoas-pelo-5g/",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-vacina-aids",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/canada-admite-que-triplamente-vacinados-estao-desenvolvendo-aids.html",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-vacina-aids",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/vacinas-causaram-92-das-mortes-por-covid-19-no-canada.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-vacina-aids",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/agora-teremos-casos-aids-sem-hiv-por-causa-da-vacina-contra-covid-19.html",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-vacina-aids",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/triplamente-vacinados-estao-desenvolvendo-aids-sindrome-imunodeficiencia-adquirida-no-reino-unido.html",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-vacina-aids",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/oms-diz-que-doses-de-reforco-da-vacina-contra-covid-19-pode-danificar-sistema-imunologico.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-vacina-aids",
+   "kind": "check",
+   "url": "https://www.aosfatos.org/noticias/relatorios-do-governo-britanico-nao-afirmam-que-vacinas-contra-a-covid-19-causam-aids/",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-lula-fechar-igrejas",
+   "kind": "check",
+   "url": "https://www.boatos.org/fast-checking/boato-sem-comprovacao-gerdau-vai-fechar-fabrica-no-ceara-por-causa-do-governo-lula.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-lula-fechar-igrejas",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/lula-disse-vai-fechar-congresso-agosto-2023.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-lula-fechar-igrejas",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/edir-macedo-diz-vai-vender-record-fechar-universal-ir-embora-do-brasil-se-lula-vencer-as-eleicoes.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-lula-fechar-igrejas",
+   "kind": "check",
+   "url": "https://noticias.uol.com.br/confere/ultimas-noticias/2022/10/05/lula-nao-declarou-no-twitter-que-vai-prender-padres-e-fechar-igrejas.htm",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-confisco-poupanca",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/governo-lula-prepara-confisco-do-dinheiro-da-poupanca-dos-brasileiros-em-2027.html",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-confisco-poupanca",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/lula-vai-confiscar-dinheiro-poupanca-brasileiros-2024-plano-collor-2.html",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-confisco-poupanca",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/lula-vai-confiscar-dinheiro-da-poupanca-e-outras-aplicacoes-aponta-materia-cnn.html",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-confisco-poupanca",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/mentira-governo-vai-confiscar-fgts-e-poupanca-para-fies-e-bndes.html",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-confisco-poupanca",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/informacao-falsa-governo-vai-confiscar-dinheiro-da-poupanca-da-caixa.html",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-confisco-poupanca",
+   "kind": "check",
+   "url": "https://projetocomprova.com.br/publica%C3%A7%C3%B5es/lula-nao-anunciou-confisco-da-poupanca-dos-brasileiros-ao-contrario-do-que-afirma-post-enganoso/",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-confisco-poupanca",
+   "kind": "check",
+   "url": "https://www.estadao.com.br/estadao-verifica/lula-confisco-poupanca-reserva-mercosul-america-do-sul/",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-confisco-poupanca",
+   "kind": "check",
+   "url": "https://checamos.afp.com/doc.afp.com.36GM3RB",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-papa-apoia-trump",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/religiao/papa-francisco-a-mensagem-do-sofrimento/",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-fernanda-torres-oscar",
+   "kind": "report",
+   "url": "https://f5.folha.uol.com.br/celebridades/2026/11/sarah-paulson-diz-que-votou-em-fernanda-torres-no-oscar-atuacao-do-ano.shtml",
+   "label": true
+  },
+  {
+   "case_id": "question-bolsonaro-condenado",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/politica/o-embaraco-da-cupula-do-pl-ao-ver-eduardo-bolsonaro-condenado-pelo-stf/",
+   "label": false
+  },
+  {
+   "case_id": "question-bolsonaro-condenado",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/daniel-vorcaro-acaba-de-inocentar-bolsonaro-em-delacao-premiada.html",
+   "label": false
+  },
+  {
+   "case_id": "question-bolsonaro-condenado",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/stm-desafia-stf-e-promete-justica-para-bolsonaro.html",
+   "label": false
+  },
+  {
+   "case_id": "question-bolsonaro-condenado",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/trump-deu-cargo-com-imunidade-para-bolsonaro-em-organizacao-internacional.html",
+   "label": false
+  },
+  {
+   "case_id": "question-bolsonaro-condenado",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/ministro-luiz-fux-visitou-bolsonaro-no-hospital-apos-julgamento-no-stf.html",
+   "label": false
+  },
+  {
+   "case_id": "question-bolsonaro-condenado",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/trump-enviou-advogado-pessoal-para-defender-bolsonaro-no-stf-e-na-onu.html",
+   "label": false
+  },
+  {
+   "case_id": "question-tarifa-trump",
+   "kind": "report",
+   "url": "https://www1.folha.uol.com.br/mundo/2026/11/vitoria-democrata-nos-eua-nao-deve-aliviar-pressao-de-trump-sobre-brasil-avaliam-analistas.shtml",
+   "label": false
+  },
+  {
+   "case_id": "question-tarifa-trump",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/mundo/trump-impoe-tarifa-de-50-sobre-produtos-canadenses/",
+   "label": false
+  },
+  {
+   "case_id": "question-tarifa-trump",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/china-taxou-todos-os-produtos-do-brasil-em-55.html",
+   "label": false
+  },
+  {
+   "case_id": "question-tarifa-trump",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/trump-vai-taxar-produtos-brasileiros-em-100-por-se-sentir-traido-por-lula.html",
+   "label": false
+  },
+  {
+   "case_id": "question-tarifa-trump",
+   "kind": "check",
+   "url": "https://www.boatos.org/tecnologia/brasil-foi-proibido-por-trump-de-importar-chips-de-ia-da-nvidia.html",
+   "label": false
+  },
+  {
+   "case_id": "question-tarifa-trump",
+   "kind": "check",
+   "url": "https://www.boatos.org/entretenimento/fatima-bernardes-elogiou-lula-por-combate-ao-tarifaco-de-trump.html",
+   "label": false
+  },
+  {
+   "case_id": "question-tarifa-trump",
+   "kind": "check",
+   "url": "https://www.boatos.org/mundo/trump-enlouquece-com-crise-alimentar-grave-nos-eua-causada-pelo-tarifaco.html",
+   "label": false
+  },
+  {
+   "case_id": "question-tarifa-trump",
+   "kind": "report",
+   "url": "https://apublica.org/2025/08/ata-revela-reuniao-amistosa-entre-eua-e-brasil-uma-semana-antes-do-tarifaco/",
+   "label": false
+  },
+  {
+   "case_id": "question-vacina-aids",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/agora-teremos-casos-aids-sem-hiv-por-causa-da-vacina-contra-covid-19.html",
+   "label": true
+  },
+  {
+   "case_id": "question-vacina-aids",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/governo-do-reino-unido-alerta-que-jovens-vacinados-contra-covid-estao-morrendo-em-numeros-sem-precedentes.html",
+   "label": false
+  },
+  {
+   "case_id": "question-vacina-aids",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/canada-admite-que-triplamente-vacinados-estao-desenvolvendo-aids.html",
+   "label": true
+  },
+  {
+   "case_id": "question-vacina-aids",
+   "kind": "check",
+   "url": "https://www.aosfatos.org/noticias/falso-vacinados-covid-desenvolveram-aids/",
+   "label": true
+  },
+  {
+   "case_id": "question-vacina-aids",
+   "kind": "check",
+   "url": "https://checamos.afp.com/doc.afp.com.34EZ3YR",
+   "label": true
+  },
+  {
+   "case_id": "question-morte-papa",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/mundo/vaticano-confirma-data-do-velorio-do-papa-francisco/",
+   "label": true
+  },
+  {
+   "case_id": "question-morte-papa",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/mundo/conclave-para-eleger-sucessor-de-papa-francisco-ja-tem-data/",
+   "label": false
+  },
+  {
+   "case_id": "question-morte-papa",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/mundo/quem-e-o-cardeal-que-assina-novo-livro-sobre-papa-francisco/",
+   "label": false
+  },
+  {
+   "case_id": "question-morte-papa",
+   "kind": "check",
+   "url": "https://www.boatos.org/religiao/papa-francisco-enviou-carta-a-padre-reginaldo-manzotti-e-ao-frei-gilson-antes-de-morrer.html",
+   "label": false
+  },
+  {
+   "case_id": "question-morte-papa",
+   "kind": "check",
+   "url": "https://www.boatos.org/religiao/papa-francisco-morreu-e-vaticano-vai-anunciar-so-em-marco-de-2025.html",
+   "label": false
+  },
+  {
+   "case_id": "question-morte-papa",
+   "kind": "check",
+   "url": "https://www.boatos.org/religiao/o-papa-francisco-morreu-e-foi-substituido-por-um-ator.html",
+   "label": false
+  },
+  {
+   "case_id": "question-morte-papa",
+   "kind": "report",
+   "url": "https://apublica.org/2025/04/uma-historia-pouco-conhecida-de-jorge-mario-bergoglio-o-papa-francisco-na-argentina/",
+   "label": true
+  },
+  {
+   "case_id": "question-morte-papa",
+   "kind": "report",
+   "url": "https://apublica.org/2025/03/papa-francisco-se-voce-quer-saber-o-que-um-povo-sente-va-a-periferia/",
+   "label": false
+  },
+  {
+   "case_id": "question-morte-papa",
+   "kind": "check",
+   "url": "https://www.estadao.com.br/estadao-verifica/papa-morto-ha-semanas-renata-vasconcellos-jornal-nacional-falso/",
+   "label": false
+  },
+  {
+   "case_id": "question-haarp-chuvas",
+   "kind": "check",
+   "url": "https://www.boatos.org/mundo/terremoto-na-venezuela-foi-causado-por-sistema-haarp-dos-estados-unidos.html",
+   "label": false
+  },
+  {
+   "case_id": "question-haarp-chuvas",
+   "kind": "check",
+   "url": "https://www.boatos.org/brasil/calamidade-no-rio-grande-do-sul-foi-planejada-para-implantacao-de-plano-marshall-de-globalistas.html",
+   "label": false
+  },
+  {
+   "case_id": "question-haarp-chuvas",
+   "kind": "check",
+   "url": "https://www.estadao.com.br/estadao-verifica/haarp-clima-rio-grande-do-sul-arabia-saudita/",
+   "label": true
+  },
+  {
+   "case_id": "question-mapa-da-fome",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/politica/resultado-de-decisoes-politicas-diz-ministro-wellington-dias-sobre-saida-do-brasil-do-mapa-da-fome/",
+   "label": true
+  },
+  {
+   "case_id": "question-mapa-da-fome",
+   "kind": "check",
+   "url": "https://www.boatos.org/mundo/trump-acusou-a-onu-de-conspirar-contra-o-brasil.html",
+   "label": false
+  },
+  {
+   "case_id": "question-mapa-da-fome",
+   "kind": "check",
+   "url": "https://www.boatos.org/mundo/secretario-geral-onu-ameaca-brasil.html",
+   "label": false
+  },
+  {
+   "case_id": "question-mapa-da-fome",
+   "kind": "check",
+   "url": "https://www.boatos.org/brasil/onu-13-navios-18-mi-muculmanos.html",
+   "label": false
+  },
+  {
+   "case_id": "question-mapa-da-fome",
+   "kind": "report",
+   "url": "https://apublica.org/2025/08/fome-no-brasil-nao-acabou-diz-pesquisador/",
+   "label": false
+  },
+  {
+   "case_id": "question-mapa-da-fome",
+   "kind": "check",
+   "url": "https://checamos.afp.com/doc.afp.com.694Q4G3",
+   "label": false
+  },
+  {
+   "case_id": "question-mapa-da-fome",
+   "kind": "check",
+   "url": "https://www.estadao.com.br/estadao-verifica/queda-inseguranca-alimentar-fome-onu-fao-secom/",
+   "label": false
+  },
+  {
+   "case_id": "question-ancelotti",
+   "kind": "report",
+   "url": "https://www1.folha.uol.com.br/esporte/2026/11/ancelotti-admite-que-trabalho-como-tecnico-da-selecao-tem-que-melhorar.shtml",
+   "label": true
+  },
+  {
+   "case_id": "question-ancelotti",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/esporte/carlo-ancelotti-e-sondado-para-ser-tecnico-da-selecao-da-italia/",
+   "label": false
+  },
+  {
+   "case_id": "question-ancelotti",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/esporte/ancelotti-nega-mudanca-para-selecao-da-italia-e-continua-como-tecnico-do-brasil/",
+   "label": true
+  },
+  {
+   "case_id": "question-ivermectina",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/universidade-da-australia-descobriu-em-abril-de-2023-que-a-ivermectina-cura-a-covid-19-em-48-horas-boato.html",
+   "label": true
+  },
+  {
+   "case_id": "question-ivermectina",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/rainha-elizabeth-ii-tomou-ivermectina-para-curar-covid-19.html",
+   "label": false
+  },
+  {
+   "case_id": "question-ivermectina",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/estudo-nature-prova-ivermectina-cura-covid-19-nao-precisamos-vacinas.html",
+   "label": true
+  },
+  {
+   "case_id": "question-ivermectina",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/cascas-laranja-limao-contem-ivermectina-cloroquina-curam-covid-19.html",
+   "label": false
+  },
+  {
+   "case_id": "question-ivermectina",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/ivermectina-descoberta-cura-contra-coronavirus-covid-19.html",
+   "label": true
+  },
+  {
+   "case_id": "question-ivermectina",
+   "kind": "report",
+   "url": "https://apublica.org/2020/10/amapa-ivermectina-e-menina-dos-olhos-contra-a-covid-19/",
+   "label": false
+  },
+  {
+   "case_id": "question-ivermectina",
+   "kind": "check",
+   "url": "https://projetocomprova.com.br/publica%C3%A7%C3%B5es/pesquisa-diz-ser-improvavel-que-ivermectina-produza-melhora-significativa-para-pacientes-com-covid/",
+   "label": true
+  },
+  {
+   "case_id": "question-ivermectina",
+   "kind": "check",
+   "url": "https://www.estadao.com.br/estadao-verifica/ivermectina-covid-hospitalizacao-morte-infecacao-enganoso/",
+   "label": false
+  },
+  {
+   "case_id": "question-ivermectina",
+   "kind": "check",
+   "url": "https://www.aosfatos.org/noticias/ivermectina-eficacia-covid-19/",
+   "label": true
+  },
+  {
+   "case_id": "question-metanol",
+   "kind": "report",
+   "url": "https://www1.folha.uol.com.br/equilibrioesaude/2025/12/estado-de-sao-paulo-confirma-11a-morte-por-intoxicacao-com-metanol.shtml",
+   "label": true
+  },
+  {
+   "case_id": "question-metanol",
+   "kind": "report",
+   "url": "https://www1.folha.uol.com.br/equilibrioesaude/2025/11/estado-de-sao-paulo-registra-10a-morte-por-intoxicacao-com-metanol.shtml",
+   "label": true
+  },
+  {
+   "case_id": "question-metanol",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/saude/sao-paulo-confirma-12a-morte-por-bebida-alcoolica-adulterada-com-metanol/",
+   "label": true
+  },
+  {
+   "case_id": "question-metanol",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/hospital-vila-nova-star-registrou-20-casos-de-intoxicacao-por-metanol-em-bebidas.html",
+   "label": false
+  },
+  {
+   "case_id": "question-aviao-vinhedo",
+   "kind": "report",
+   "url": "https://www1.folha.uol.com.br/cotidiano/2026/10/justica-torna-reus-12-denunciados-por-queda-de-aviao-da-voepass-em-vinhedo.shtml",
+   "label": true
+  },
+  {
+   "case_id": "question-aviao-vinhedo",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/brasil/o-que-aconteceu-durante-voo-de-aviao-da-voepass-que-caiu-em-vinhedo-em-2024/",
+   "label": true
+  },
+  {
+   "case_id": "question-aviao-vinhedo",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/medicos-aviao-vinhedo-mortos-elite-mundial-descobrir-cura-doenca-x.html",
+   "label": false
+  },
+  {
+   "case_id": "question-aviao-vinhedo",
+   "kind": "check",
+   "url": "https://www.boatos.org/brasil/aviao-que-caiu-em-vinhedo-foi-sabotado.html",
+   "label": false
+  },
+  {
+   "case_id": "question-aviao-vinhedo",
+   "kind": "check",
+   "url": "https://www.aosfatos.org/noticias/falso-youtuber-previu-acidente-aereo-voepass-vinhedo/",
+   "label": false
+  },
+  {
+   "case_id": "question-aviao-vinhedo",
+   "kind": "check",
+   "url": "https://www.estadao.com.br/estadao-verifica/video-passageiros-passando-mal-voepass-vinhedo-acidente/",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-bolsonaro-condenado",
+   "kind": "report",
+   "url": "https://www1.folha.uol.com.br/poder/2026/09/stf-condena-eduardo-bolsonaro-a-1-ano-de-prisao-por-difamacao-contra-tabata.shtml",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-bolsonaro-condenado",
+   "kind": "report",
+   "url": "https://www1.folha.uol.com.br/poder/2026/06/defensoria-fala-em-impedimento-de-moraes-e-pede-nulidade-de-acao-contra-eduardo-bolsonaro.shtml",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-bolsonaro-condenado",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/politica/moraes-vota-para-condenar-eduardo-bolsonaro-por-coacao-no-processo-do-golpe/",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-bolsonaro-condenado",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/condenado-desvios-caixa-assessor-economico-dias-toffoli-stf.html",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-bolsonaro-condenado",
+   "kind": "report",
+   "url": "https://apublica.org/2026/02/irmaos-brazao-podem-pegar-88-anos-por-morte-de-marielle-e-anderson/",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-bolsonaro-condenado",
+   "kind": "check",
+   "url": "https://www.aosfatos.org/noticias/fux-nao-cancelou-julgamento-que-condenou-bolsonaro-por-tentativa-de-golpe/",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-bolsonaro-condenado",
+   "kind": "check",
+   "url": "https://www.estadao.com.br/estadao-verifica/e-falso-que-pf-tenha-afirmado-que-moraes-prendeu-bolsonaro-por-dinheiro/",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-tarifa-trump",
+   "kind": "report",
+   "url": "https://www1.folha.uol.com.br/mercado/2026/08/canada-anuncia-retaliacao-contra-eua-com-tarifa-de-50-sobre-us-20-bilhoes-em-exportacoes.shtml",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-tarifa-trump",
+   "kind": "report",
+   "url": "https://www1.folha.uol.com.br/mercado/2026/08/trump-anuncia-cobranca-de-tarifa-de-100-sobre-drones-e-pecas-para-fabricacao.shtml",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-tarifa-trump",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/mundo/trump-anuncia-aumento-de-tarifas-para-produtos-da-coreia-do-sul/",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-tarifa-trump",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/mundo/trump-anuncia-novas-tarifas-de-50-sobre-produtos-do-canada-a-partir-de-2027/",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-tarifa-trump",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/mundo/brasil-supera-china-em-tarifas-aplicadas-pelos-eua-apos-acordo-entre-trump-e-xi/",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-tarifa-trump",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/economia/canada-reage-a-trump-e-anuncia-tarifa-de-ate-50-sobre-centenas-de-produtos-dos-eua/",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-tarifa-trump",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/china-taxou-todos-os-produtos-do-brasil-em-55.html",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-tarifa-trump",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/trump-vai-taxar-produtos-brasileiros-em-100-por-se-sentir-traido-por-lula.html",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-tarifa-trump",
+   "kind": "check",
+   "url": "https://www.boatos.org/entretenimento/fatima-bernardes-elogiou-lula-por-combate-ao-tarifaco-de-trump.html",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-tarifa-trump",
+   "kind": "check",
+   "url": "https://www.boatos.org/mundo/trump-enlouquece-com-crise-alimentar-grave-nos-eua-causada-pelo-tarifaco.html",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-urnas-fraudadas",
+   "kind": "report",
+   "url": "https://www1.folha.uol.com.br/colunas/painel/2026/11/tse-apresenta-sistema-de-auditoria-das-urnas-eletronicas-em-congresso-no-mexico.shtml",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-urnas-fraudadas",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/urnas-sao-fraudadas-porque-o-responsavel-por-manter-o-software-que-faz-a-contagem-nas-eleicoes-e-um-petista-de-carteirinha-chamado-julio-valente.html",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-urnas-fraudadas",
+   "kind": "check",
+   "url": "https://www.boatos.org/brasil/protogenes-queiroz-fugir-suica-porque-descobriu-fraude-pt-urnas-eletronicas.html",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-imposto-pix",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/economia/pix-sera-monitorado-entenda-a-nova-regra-da-receita-federal/",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-imposto-pix",
+   "kind": "check",
+   "url": "https://www.boatos.org/brasil/receita-federal-cobrou-imposto-de-renda-de-pai-que-mandava-r-1-500-de-pix-para-a-filha-todos-os-meses.html",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-imposto-pix",
+   "kind": "check",
+   "url": "https://www.boatos.org/brasil/imposto-de-275-sera-cobrado-de-pix-de-r-5-mil-em-2026.html",
+   "label": true
+  },
+  {
+   "case_id": "uppercase-imposto-pix",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/73865governo-vai-cobrar-imposto-de-275-em-pix-acima-de-r-5-mil-a-partir-de-janeiro-de-2026.html",
+   "label": true
+  },
+  {
+   "case_id": "uppercase-imposto-pix",
+   "kind": "check",
+   "url": "https://www.aosfatos.org/noticias/falso-pix-acima-de-5000-sera-taxado/",
+   "label": true
+  },
+  {
+   "case_id": "uppercase-imposto-pix",
+   "kind": "check",
+   "url": "https://www.estadao.com.br/estadao-verifica/nova-regra-2026-imposto-renda-pix-275/",
+   "label": true
+  },
+  {
+   "case_id": "uppercase-imposto-pix",
+   "kind": "check",
+   "url": "https://checamos.afp.com/doc.afp.com.82A79KE",
+   "label": true
+  },
+  {
+   "case_id": "uppercase-cigarro-eletronico",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/saude/mesmo-proibido-uso-de-cigarro-eletronico-quase-dobra-entre-menores-de-idade-no-brasil/",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-cigarro-eletronico",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/saude/cigarros-eletronicos-e-urgente-resolver-o-descontrole-no-brasil/",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-cigarro-eletronico",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/saude/anvisa-proibe-propaganda-de-formulas-a-base-de-cannabis-vendidas-em-site/",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-cigarro-eletronico",
+   "kind": "check",
+   "url": "https://www.boatos.org/brasil/ype-lanca-comunicado-agradecendo-recorde-de-vendas-apos-proibicao-da-anvisa.html",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-cigarro-eletronico",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/anvisa-proibe-marcas-de-carne-por-causa-de-bacteria-mortal-em-2024.html",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-cigarro-eletronico",
+   "kind": "report",
+   "url": "https://apublica.org/2020/09/apesar-de-lobby-pelo-agrotoxico-anvisa-mantem-proibicao-do-paraquate/",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-rebeca-biles",
+   "kind": "report",
+   "url": "https://www1.folha.uol.com.br/esporte/2025/08/receba-andrade-anuncia-que-nao-disputara-mais-provas-de-solo.shtml",
+   "label": true
+  },
+  {
+   "case_id": "uppercase-rebeca-biles",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/esporte/rebeca-andrade-leva-trofeu-no-premio-laureus-o-oscar-do-esporte/",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-rebeca-biles",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/esporte/rebeca-andrade-a-menina-de-ouro/",
+   "label": true
+  },
+  {
+   "case_id": "uppercase-rebeca-biles",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/esporte/ode-a-rainha-os-triunfos-de-rebeca-andrade-na-olimpiada-de-paris/",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-haarp-enchentes",
+   "kind": "check",
+   "url": "https://www.boatos.org/brasil/video-mostra-tornado-ciclone-rio-grande-do-sul-midia-nao-esta-divulgando.html",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-haarp-enchentes",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/hackers-invadem-computadores-e-celulares-de-politicos-e-descobrem-crimes-sobre-a-tragedia-no-rs.html",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-haarp-enchentes",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/eduardo-leite-foi-para-show-de-ivete-sangalo-em-meio-as-enchentes-de-2024-no-rio-grande-do-sul.html",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-haarp-enchentes",
+   "kind": "report",
+   "url": "https://apublica.org/2024/09/enchentes-consolidam-conservadores-em-porto-alegre-diz-sociologo/",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-morte-silvio-santos",
+   "kind": "report",
+   "url": "https://www1.folha.uol.com.br/ilustrada/2026/11/morre-a-atriz-silvia-poggetti-que-viveu-maria-maravilha-em-malhacao-aos-72-anos.shtml",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-morte-silvio-santos",
+   "kind": "report",
+   "url": "https://fotografia.folha.uol.com.br/galerias/1882382078810524-imagens-do-casarao-que-foi-de-silvio-santos-em-mairipora-sp#foto-1882382078863613",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-morte-silvio-santos",
+   "kind": "check",
+   "url": "https://www.boatos.org/entretenimento/silvio-santos-morreu.html",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-morte-silvio-santos",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/e-falso-que-silvio-santos-tenha-morrido-nesta-madrugada.html",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-morte-silvio-santos",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/fake-em-nois-as-maiores-fake-news-sobre-silvio-santos.html",
+   "label": false
+  },
+  {
+   "case_id": "lowercase-bolsonaro-condenado",
+   "kind": "check",
+   "url": "https://www.aosfatos.org/noticias/fux-nao-cancelou-julgamento-que-condenou-bolsonaro-por-tentativa-de-golpe/",
+   "label": false
+  },
+  {
+   "case_id": "lowercase-taxacao-pix",
+   "kind": "check",
+   "url": "https://www.boatos.org/esporte/governo-vai-comecar-a-taxar-corridas-de-rua-no-brasil-a-partir-de-2026.html",
+   "label": false
+  },
+  {
+   "case_id": "lowercase-taxacao-pix",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/73865governo-vai-cobrar-imposto-de-275-em-pix-acima-de-r-5-mil-a-partir-de-janeiro-de-2026.html",
+   "label": true
+  },
+  {
+   "case_id": "lowercase-taxacao-pix",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/governo-lula-publica-tarifas-do-pix-para-transferencias-recebimentos.html",
+   "label": true
+  },
+  {
+   "case_id": "lowercase-taxacao-pix",
+   "kind": "check",
+   "url": "https://www.boatos.org/brasil/homem-recebeu-r-5-milhoes-no-pix-por-engano-e-teve-que-pagar-r-13-milhao-de-imposto.html",
+   "label": false
+  },
+  {
+   "case_id": "lowercase-ancelotti",
+   "kind": "report",
+   "url": "https://www1.folha.uol.com.br/colunas/marina-izidro/2026/11/carlo-ancelotti-tem-que-ficar-na-selecao-brasileira.shtml",
+   "label": true
+  },
+  {
+   "case_id": "lowercase-ancelotti",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/esporte/conheca-o-brasileiro-que-trouxe-ancelotti-para-a-selecao/",
+   "label": true
+  },
+  {
+   "case_id": "lowercase-ancelotti",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/esporte/cbf-toma-decisao-sobre-permanencia-de-ancelotti-na-selecao-brasileira/",
+   "label": true
+  },
+  {
+   "case_id": "lowercase-neymar-santos",
+   "kind": "report",
+   "url": "https://www1.folha.uol.com.br/esporte/2025/11/neymar-volta-a-jogar-apos-um-mes-e-meio-e-santos-empata-com-o-fortaleza.shtml",
+   "label": true
+  },
+  {
+   "case_id": "lowercase-cirurgia-lula",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/janja-assumir-presidencia-da-republica-lugar-lula.html",
+   "label": false
+  },
+  {
+   "case_id": "lowercase-cirurgia-lula",
+   "kind": "check",
+   "url": "https://www.aosfatos.org/noticias/video-antigo-lula-dor-sem-relacao-cirurgia-cabeca/",
+   "label": false
+  },
+  {
+   "case_id": "lowercase-magnitsky",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/politica/moraes-manda-extraditar-alexandre-ramagem-foragido-nos-eua/",
+   "label": false
+  },
+  {
+   "case_id": "lowercase-magnitsky",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/barroso-e-carmen-lucia-vao-fazer-delacao-premiada-contra-alexandre-de-moraes-nos-eua.html",
+   "label": false
+  },
+  {
+   "case_id": "lowercase-magnitsky",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/moraes-disse-se-me-trairem-vou-contar-tudo-apos-ser-grampeado-pelos-eua.html",
+   "label": false
+  },
+  {
+   "case_id": "lowercase-magnitsky",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/trump-ameaca-enviar-tropas-dos-eua-para-prender-alexandre-de-moraes-no-brasil.html",
+   "label": false
+  },
+  {
+   "case_id": "lowercase-magnitsky",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/eua-descobrem-que-moraes-tentou-esconder-r-300-milhoes-na-china.html",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-bolsonaro-condenado",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/brasil/morre-ex-ministro-do-supremo-tribunal-federal-octavio-gallotti/",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-bolsonaro-condenado",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/politica/flavio-bolsonaro-sera-advogado-do-pai-no-supremo-tribunal-federal/",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-bolsonaro-condenado",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/alexandre-de-moraes-deixa-supremo-tribunal-federal-stf-vai-helsinque.html",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-bolsonaro-condenado",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/receita-federal-inocentou-bolsonaro-e-disse-que-ele-pode-ficar-com-joias-sauditas.html",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-morte-papa",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/mundo/vaticano-confirma-data-do-velorio-do-papa-francisco/",
+   "label": true
+  },
+  {
+   "case_id": "clickbait-imposto-pix",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/economia/pix-sera-monitorado-entenda-a-nova-regra-da-receita-federal/",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-imposto-pix",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/politica/o-novo-embate-entre-governo-lula-e-bolsonaristas-sobre-a-taxacao-do-pix/",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-imposto-pix",
+   "kind": "check",
+   "url": "https://www.boatos.org/brasil/receita-federal-cobrou-imposto-de-renda-de-pai-que-mandava-r-1-500-de-pix-para-a-filha-todos-os-meses.html",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-imposto-pix",
+   "kind": "check",
+   "url": "https://www.boatos.org/brasil/imposto-de-275-sera-cobrado-de-pix-de-r-5-mil-em-2026.html",
+   "label": true
+  },
+  {
+   "case_id": "clickbait-imposto-pix",
+   "kind": "check",
+   "url": "https://www.estadao.com.br/estadao-verifica/taxa-imposto-5-mil-pix-enganoso/",
+   "label": true
+  },
+  {
+   "case_id": "clickbait-taxa-blusinhas",
+   "kind": "report",
+   "url": "https://apublica.org/2025/11/analistas-criticam-punitivismo-de-lei-sobre-crime-organizado/",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-ancelotti",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/esporte/ancelotti-na-selecao-quantos-tecnicos-estrangeiros-ja-passaram-pelo-time-brasileiro-na-historia/",
+   "label": true
+  },
+  {
+   "case_id": "clickbait-ancelotti",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/esporte/ancelotti-na-selecao-confira-repercussao-internacional-do-anuncio-do-tecnico-pela-cbf/",
+   "label": true
+  },
+  {
+   "case_id": "clickbait-ancelotti",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/esporte/qual-era-o-salario-de-carlo-ancelotti-no-real-madrid-e-qual-sera-na-selecao-brasileira/",
+   "label": true
+  },
+  {
+   "case_id": "clickbait-ancelotti",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/economia/sadia-anuncia-patrocinio-a-cbf-em-ano-de-copa-do-mundo/",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-ancelotti",
+   "kind": "check",
+   "url": "https://www.boatos.org/esporte/carlo-ancelotti-deixa-selecao-brasileira-para-assumir-a-italia.html",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-metanol",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/brasil/brasil-confirma-16a-morte-por-intoxicacao-por-metanol/",
+   "label": true
+  },
+  {
+   "case_id": "clickbait-metanol",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/brasil/parana-confirma-a-primeira-morte-em-razao-de-intoxicacao-por-metanol/",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-oscar",
+   "kind": "report",
+   "url": "https://www1.folha.uol.com.br/ilustrada/2026/10/minha-melhor-amiga-com-ingrid-guimaraes-ultrapassa-o-publico-de-ainda-estou-aqui.shtml",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-oscar",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/cultura/ainda-estou-aqui-ganha-trofeu-na-principal-premiacao-espanhola-de-cinema/",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-oscar",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/cultura/walter-salles-tem-registro-de-ainda-estou-aqui-surpreendentemente-negado/",
+   "label": true
+  },
+  {
+   "case_id": "clickbait-oscar",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/cultura/walter-salles-doa-r-100-mil-para-campanha-de-neto-de-rubens-paiva/",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-oscar",
+   "kind": "check",
+   "url": "https://www.estadao.com.br/estadao-verifica/ainda-estou-aqui-recorde-publico-bilheteria-brasil-estados-unidos-reino-unido/",
+   "label": false
+  },
+  {
+   "case_id": "news-brasil-perde-japao-2026",
+   "kind": "report",
+   "url": "https://www1.folha.uol.com.br/esporte/2026/11/brasil-leva-gol-nos-acrescimos-e-perde-amistoso-para-o-japao.shtml",
+   "label": true
+  },
+  {
+   "case_id": "news-brasil-perde-japao-2026",
+   "kind": "check",
+   "url": "https://www.boatos.org/esporte/brasil-perdeu-a-copa-para-dilma-perder-as-eleicoes.html",
+   "label": false
+  },
+  {
+   "case_id": "news-brasil-perde-japao-2026",
+   "kind": "report",
+   "url": "https://apublica.org/2026/07/a-copa-acabou-e-nao-e-porque-o-brasil-perdeu/",
+   "label": false
+  },
+  {
+   "case_id": "news-brasil-goleia-singapura",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/esporte/brasil-goleia-singapura-em-ultimo-jogo-de-2026-com-hat-trick-de-vini-jr/",
+   "label": true
+  },
+  {
+   "case_id": "news-morte-pele",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/esporte/morre-celeste-arantes-mae-do-rei-pele-aos-101-anos/",
+   "label": false
+  },
+  {
+   "case_id": "news-morte-pele",
+   "kind": "check",
+   "url": "https://www.boatos.org/esporte/pele-morreu-aos-81-anos-idade-foi-confirmado-agora-ha-pouco.html",
+   "label": false
+  },
+  {
+   "case_id": "news-morte-pele",
+   "kind": "check",
+   "url": "https://www.boatos.org/esporte/pele-morreu-hoje-2019.html",
+   "label": false
+  },
+  {
+   "case_id": "news-morte-pele",
+   "kind": "check",
+   "url": "https://www.boatos.org/esporte/pele-morreu-e-teve-morte-confirmada-hoje.html",
+   "label": false
+  },
+  {
+   "case_id": "news-morte-pele",
+   "kind": "report",
+   "url": "https://apublica.org/2025/05/ninguem-esta-seguro-no-metro-de-sao-paulo/",
+   "label": false
+  },
+  {
+   "case_id": "news-morte-pele",
+   "kind": "report",
+   "url": "https://apublica.org/2019/11/na-periferia-de-sao-paulo-morte-chega-20-anos-mais-cedo-que-em-bairros-ricos/",
+   "label": false
+  },
+  {
+   "case_id": "news-ataques-8-de-janeiro",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/politica/o-sentimento-dos-manifestantes-que-foram-ao-stf-em-dia-d-da-corte/",
+   "label": false
+  },
+  {
+   "case_id": "news-ataques-8-de-janeiro",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/exercito-manifestantes-cercaram-stf-prender-ministros.html",
+   "label": false
+  },
+  {
+   "case_id": "news-ataques-8-de-janeiro",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/esplanada-dos-ministerios-em-brasilia-invadida-por-manifestantes-janeiro-de-2023-mostra-video.html",
+   "label": false
+  },
+  {
+   "case_id": "news-brasil-eliminado-croacia",
+   "kind": "check",
+   "url": "https://www.boatos.org/esporte/brasil-vendeu-a-partida-contra-croacia-para-fifa-no-escandalo-que-todo-mundo-suspeitava-boato.html",
+   "label": false
+  },
+  {
+   "case_id": "news-brasil-eliminado-croacia",
+   "kind": "check",
+   "url": "https://www.boatos.org/esporte/brasil-perdeu-a-copa-para-dilma-perder-as-eleicoes.html",
+   "label": false
+  },
+  {
+   "case_id": "news-brasil-eliminado-croacia",
+   "kind": "report",
+   "url": "https://apublica.org/2026/07/a-copa-acabou-e-nao-e-porque-o-brasil-perdeu/",
+   "label": false
+  },
+  {
+   "case_id": "news-reforma-tributaria-promulgada",
+   "kind": "report",
+   "url": "http://www1.folha.uol.com.br/folha/brasil/ult96u66152.shtml",
+   "label": false
+  },
+  {
+   "case_id": "news-reforma-tributaria-promulgada",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/economia/congresso-promulga-reforma-tributaria-apos-tres-decadas-de-discussao/",
+   "label": true
+  },
+  {
+   "case_id": "news-reforma-tributaria-promulgada",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/pec-de-reforma-do-congresso-e-enviada-para-deputados-e-senadores.html",
+   "label": false
+  },
+  {
+   "case_id": "news-trump-eleito-2024",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/mundo/trump-fica-atras-de-kamala-em-estado-onde-venceu-em-2016-e-2020/",
+   "label": false
+  },
+  {
+   "case_id": "news-trump-eleito-2024",
+   "kind": "report",
+   "url": "https://apublica.org/2026/11/donald-trump-contra-ataca/",
+   "label": false
+  },
+  {
+   "case_id": "news-trump-eleito-2024",
+   "kind": "report",
+   "url": "https://apublica.org/2026/11/donald-trump-strikes-back/",
+   "label": false
+  },
+  {
+   "case_id": "news-trump-eleito-2024",
+   "kind": "report",
+   "url": "https://apublica.org/2026/09/como-donald-trump-prometeu-5-mil-dolares-para-populacao-nos-eua/",
+   "label": false
+  },
+  {
+   "case_id": "news-trump-eleito-2024",
+   "kind": "report",
+   "url": "https://apublica.org/2026/08/donald-trump-is-cornered/",
+   "label": false
+  },
+  {
+   "case_id": "news-trump-eleito-2024",
+   "kind": "report",
+   "url": "https://apublica.org/2026/08/donald-trump-esta-acuado/",
+   "label": false
+  },
+  {
+   "case_id": "news-rompimento-brumadinho",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/brasil/barragem-da-vale-se-rompe-em-brumadinho-mg/",
+   "label": true
+  },
+  {
+   "case_id": "news-rompimento-brumadinho",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/brasil/novo-video-mostra-barragem-da-vale-em-brumadinho-se-rompendo/",
+   "label": true
+  },
+  {
+   "case_id": "news-rompimento-brumadinho",
+   "kind": "report",
+   "url": "https://apublica.org/2023/12/quem-deve-ser-julgado-pelos-crimes-da-vale-em-brumadinho/",
+   "label": true
+  },
+  {
+   "case_id": "news-apagao-nacional-2023",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/brasil/apagao-e-registrado-em-sp-rj-e-ao-menos-outros-cinco-estados/",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-whatsapp-pago",
+   "kind": "check",
+   "url": "https://www.boatos.org/tecnologia/whatsapp-cobrar-0-37-centavos-mensagem-amanha.html",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-whatsapp-pago",
+   "kind": "check",
+   "url": "https://www.boatos.org/tecnologia/jelysson-diretor-whatsapp-vai-cobrar.html",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-urna-autocompleta",
+   "kind": "check",
+   "url": "https://www.boatos.org/fast-checking/fake-news-urna-eletronica-registrou-voto-para-lula-e-bolsonaro-em-rio-branco-ac.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-marielle-marcinho-vp",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/marielle-franco-colo-marcinho-vp-foto.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-marielle-marcinho-vp",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/marielle-franco-ex-marcinho-vp.html",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-marielle-marcinho-vp",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/marielle-franco-filha-fernandinho-beira-mar.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-marielle-marcinho-vp",
+   "kind": "check",
+   "url": "https://noticias.uol.com.br/confere/ultimas-noticias/2018/03/18/marielle-foi-casada-com-marcinho-vp-e-eleita-pelo-comando-vermelho.htm",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-kit-gay-escolas",
+   "kind": "check",
+   "url": "https://www.boatos.org/entretenimento/frota-ministro-educacao-bolsonaro.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-kit-gay-escolas",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/capa-kit-gay-haddad-vaza-internet.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-kit-gay-escolas",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/mamadeira-kit-gay-distribuida-em-creches.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-kit-gay-escolas",
+   "kind": "report",
+   "url": "https://apublica.org/2018/10/a-eleicao-do-kit-gay/",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-bill-gates-vacina",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/ciencia/a-aposta-de-bill-gates-para-proteger-empregos-da-ia/",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-bill-gates-vacina",
+   "kind": "check",
+   "url": "https://www.boatos.org/religiao/freira-verdade-denunciar-vacinas-plano-papa-bill-gates-exterminar-populacao.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-bill-gates-vacina",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/bill-gates-vacinas-reduzir-populacao.html",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-guaiba-5-metros",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/agenda-verde/pesadelo-sem-fim-guaiba-sobe-e-pode-alagar-porto-alegre-por-1-mes/",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-guaiba-5-metros",
+   "kind": "report",
+   "url": "https://apublica.org/2026/04/a-destruicao-de-um-quilombo-em-porto-alegre/",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-ponte-caiu-tocantins",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/agenda-verde/apos-queda-ponte-acido-caminhoes-vazou-rio-tocantins/",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-ponte-caiu-tocantins",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/obra-ponte-divisa-para-tocantins-embargada-lula.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-morte-pele",
+   "kind": "check",
+   "url": "https://www.boatos.org/esporte/pele-morreu-e-teve-morte-confirmada-hoje.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-morte-pele",
+   "kind": "check",
+   "url": "https://www.boatos.org/esporte/pele-morreu-aos-81-anos-idade-foi-confirmado-agora-ha-pouco.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-morte-pele",
+   "kind": "check",
+   "url": "https://www.boatos.org/esporte/pele-morreu-hoje-2019.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-vini-melhor-do-mundo",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/esporte/the-best-fifa-football-awards-vinicius-jr-e-o-melhor-jogador-de-futebol-masculino-de-2024/",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-mpox-emergencia",
+   "kind": "report",
+   "url": "https://www1.folha.uol.com.br/equilibrioesaude/2024/10/oms-aprova-vacina-mpox-para-adolescentes.shtml",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-mpox-emergencia",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/saude/oms-convoca-comite-para-avaliar-se-mpox-continua-como-emergencia-global/",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-mpox-emergencia",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/saude/mpox-continua-como-emergencia-de-saude-global-decide-oms/",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-mpox-emergencia",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/oms-decretou-lockdown-por-causa-de-mpox-variola-dos-macacos.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-apagao-25-estados",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/brasil/apagao-e-registrado-em-sp-rj-e-ao-menos-outros-cinco-estados/",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-beatriz-souza-ouro",
+   "kind": "report",
+   "url": "https://www1.folha.uol.com.br/esporte/2026/08/judo-estreia-no-spaten-fight-com-vitoria-de-rafaela-silva-e-derrota-de-bia-souza.shtml",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-beatriz-souza-ouro",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/tecnologia/perfil-de-beatriz-souza-no-instagram-explode-apos-medalha-de-ouro/",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-beatriz-souza-ouro",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/esporte/pela-primeira-vez-judo-brasileiro-e-ouro-prata-e-bronze-na-mesma-olimpiada/",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-beatriz-souza-ouro",
+   "kind": "check",
+   "url": "https://www.boatos.org/esporte/beatriz-souza-e-bolsonarista-dedicou-medalha-de-ouro-a-bolsonaro-e-apareceu-em-foto-com-ex-presidente.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-beatriz-souza-ouro",
+   "kind": "check",
+   "url": "https://www.estadao.com.br/estadao-verifica/postagem-inventa-homenagem-de-judoca-a-ex-presidente-apos-ganhar-medalha/",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-morte-pele",
+   "kind": "check",
+   "url": "https://www.boatos.org/esporte/pele-morreu-e-teve-morte-confirmada-hoje.html",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-morte-pele",
+   "kind": "check",
+   "url": "https://www.boatos.org/esporte/pele-morreu-aos-81-anos-idade-foi-confirmado-agora-ha-pouco.html",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-morte-pele",
+   "kind": "check",
+   "url": "https://www.boatos.org/esporte/pele-morreu-hoje-2019.html",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-eliminacao-croacia",
+   "kind": "report",
+   "url": "https://www1.folha.uol.com.br/esporte/2026/07/copa-de-2026-14-das-48-selecoes-demitiram-seus-tecnicos.shtml",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-eliminacao-croacia",
+   "kind": "report",
+   "url": "https://www1.folha.uol.com.br/esporte/2026/07/as-derrotas-mais-traumaticas-do-brasil-em-copas-do-mundo.shtml",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-eliminacao-croacia",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/esporte/brasil-x-croacia-quem-sao-os-jogadores-remanescentes-da-copa-de-2022/",
+   "label": true
+  },
+  {
+   "case_id": "clickbait-eliminacao-croacia",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/esporte/a-primeira-selecao-convocada-para-a-copa-do-mundo-confira-a-lista/",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-eliminacao-croacia",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/esporte/alemanha-e-alvo-da-policia-apos-eliminacao-na-copa-do-mundo/",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-eliminacao-croacia",
+   "kind": "check",
+   "url": "https://www.boatos.org/esporte/brasil-vendeu-a-partida-contra-croacia-para-fifa-no-escandalo-que-todo-mundo-suspeitava-boato.html",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-ponte-tocantins",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/agenda-verde/apos-queda-ponte-acido-caminhoes-vazou-rio-tocantins/",
+   "label": true
+  },
+  {
+   "case_id": "clickbait-ponte-tocantins",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/obra-ponte-divisa-para-tocantins-embargada-lula.html",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-braskem-maceio",
+   "kind": "report",
+   "url": "https://www1.folha.uol.com.br/cotidiano/2023/12/lagoa-onde-mina-rompeu-esta-poluida-mas-ainda-tem-papel-importante-na-grande-maceio.shtml",
+   "label": true
+  },
+  {
+   "case_id": "clickbait-braskem-maceio",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/brasil/mina-de-maceio-afunda-mais-34-cm-em-1-dia/",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-braskem-maceio",
+   "kind": "report",
+   "url": "https://apublica.org/2023/12/a-igreja-dos-ultimos-dias-da-braskem-em-maceio/",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-lancamento-pix",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/economia/a-estrategia-do-banco-central-para-levar-o-pix-para-outros-paises/",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-lancamento-pix",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/economia/pix-bancos-centrais-do-brasil-e-da-europa-iniciam-fase-de-avaliacao-para-integrar-sistemas-de-pagamento/",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-lancamento-pix",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/brasil/entenda-as-mudancas-no-pix-anunciadas-pelo-banco-central/",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-lancamento-pix",
+   "kind": "check",
+   "url": "https://www.boatos.org/brasil/banco-central-esta-convocando-brasileiros-que-usam-pix-pelo-celular-para-mudanca-em-novembro.html",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-reforma-tributaria",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/economia/congresso-promulga-reforma-tributaria-apos-tres-decadas-de-discussao/",
+   "label": true
+  },
+  {
+   "case_id": "clickbait-reforma-tributaria",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/economia/como-funciona-a-tramitacao-de-uma-pec-no-congresso-nacional/",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-reforma-tributaria",
+   "kind": "check",
+   "url": "https://www.boatos.org/brasil/aviao-da-fab-passa-entre-torres-congresso-nacional.html",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-vacina-dna",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/fda-admitiu-que-vacinas-de-mrna-contra-a-covid-19-podem-causar-cancer-e-que-os-casos-aumentaram-300.html",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-vacina-dna",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/kate-middleton-esta-com-cancer-por-causa-da-vacina-contra-covid-19.html",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-vacina-dna",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/drauzio-varella-disse-vacina-contra-dengue-qdenga-transgenica-altera-dna-causa-cancer.html",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-vacina-dna",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/robert-f-kennedy-jr-texto-aponta-vacina-mrna-contra-covid-19-dna.html",
+   "label": true
+  },
+  {
+   "case_id": "clickbait-vacina-dna",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/vacina-mrna-covid-altera-dna-dano-genetico-irreversivel.html",
+   "label": true
+  },
+  {
+   "case_id": "clickbait-vacina-dna",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/cientistas-encontram-mensagem-de-deus-no-dna-humano.html",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-kit-gay",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/politica/fernando-haddad-participa-de-sabatina-de-veja-nesta-terca-feira/",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-kit-gay",
+   "kind": "check",
+   "url": "https://www.boatos.org/entretenimento/frota-ministro-educacao-bolsonaro.html",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-kit-gay",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/fernando-haddad-brinquedo-mao.html",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-kit-gay",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/capa-kit-gay-haddad-vaza-internet.html",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-kit-gay",
+   "kind": "report",
+   "url": "https://apublica.org/2018/10/a-eleicao-do-kit-gay/",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-kit-gay",
+   "kind": "check",
+   "url": "https://www.aosfatos.org/noticias/e-falso-que-haddad-criou-kit-gay-para-criancas-de-seis-anos/",
+   "label": true
+  },
+  {
+   "case_id": "clickbait-marielle-marcinho-vp",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/marielle-franco-filha-fernandinho-beira-mar.html",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-marielle-marcinho-vp",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/marielle-franco-colo-marcinho-vp-foto.html",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-marielle-marcinho-vp",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/marielle-franco-comando-vermelho.html",
+   "label": true
+  },
+  {
+   "case_id": "clickbait-marielle-marcinho-vp",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/marielle-franco-ex-marcinho-vp.html",
+   "label": true
+  },
+  {
+   "case_id": "clickbait-marielle-marcinho-vp",
+   "kind": "check",
+   "url": "https://noticias.uol.com.br/confere/ultimas-noticias/2018/03/18/marielle-foi-casada-com-marcinho-vp-e-eleita-pelo-comando-vermelho.htm",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-caixao-pedras",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/policia-federal-desenterra-26-caixoes-pedras-vitimas-covid-19.html",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-caixao-pedras",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/caixao-serragem-pedras-covid-19.html",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-ataque-escolas-20-abril",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/mundo/jovem-portugues-comeca-a-ser-julgado-por-incentivar-ataque-a-tiros-em-escola-no-brasil/",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-ataque-escolas-20-abril",
+   "kind": "check",
+   "url": "https://www.boatos.org/brasil/grupos-estao-organizando-ataques-em-massa-nas-escolas-no-dia-20-de-abril-boato.html",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-militares-72-horas",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/fonte-militar-brasilia-governo-garante-houve-fraude-e-havera-intervencao-apos-2-turno-eleicoes.html",
+   "label": true
+  },
+  {
+   "case_id": "news-falso-coronavac-fetos",
+   "kind": "check",
+   "url": "https://www.aosfatos.org/noticias/e-falso-que-coronavac-usa-celulas-de-bebes-abortados/",
+   "label": true
+  },
+  {
+   "case_id": "news-falso-morte-subita-vacina",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/1-598-atletas-morreram-de-parada-cardiaca-por-causa-da-vacina.html",
+   "label": true
+  },
+  {
+   "case_id": "news-falso-morte-subita-vacina",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/florida-classifica-vacinas-contra-covid-19-como-armas-biologicas-ilegais.html",
+   "label": false
+  },
+  {
+   "case_id": "news-falso-morte-subita-vacina",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/fda-admitiu-que-vacinas-de-mrna-contra-a-covid-19-podem-causar-cancer-e-que-os-casos-aumentaram-300.html",
+   "label": false
+  },
+  {
+   "case_id": "news-falso-morte-subita-vacina",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/todos-os-vacinados-contra-covid-19-devem-passar-por-exame-cardiaco-para-prevenir-morte-subita.html",
+   "label": false
+  },
+  {
+   "case_id": "news-falso-morte-subita-vacina",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/vacinacao-obrigatoria-contra-covid-para-criancas-e-bebes-e-ilegal-e-nao-devemos-vacinar.html",
+   "label": false
+  },
+  {
+   "case_id": "question-vacina-esteril",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/vacinacao-obrigatoria-contra-covid-para-criancas-e-bebes-e-ilegal-e-nao-devemos-vacinar.html",
+   "label": false
+  },
+  {
+   "case_id": "question-mamadeira-creche",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/mamadeira-kit-gay-distribuida-em-creches.html",
+   "label": true
+  },
+  {
+   "case_id": "question-vacina-autismo",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/saude/paracetamol-e-vacinas-nao-sao-as-causas-do-autismo/",
+   "label": false
+  },
+  {
+   "case_id": "question-vacina-autismo",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/vacinas-dadas-em-criancas-causam-autismo.html",
+   "label": true
+  },
+  {
+   "case_id": "question-vacina-autismo",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/vacinacao-obrigatoria-contra-covid-para-criancas-e-bebes-e-ilegal-e-nao-devemos-vacinar.html",
+   "label": false
+  },
+  {
+   "case_id": "question-vacina-autismo",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/vacina-contra-covid-19-esta-causando-nova-hepatite-criancas.html",
+   "label": false
+  },
+  {
+   "case_id": "question-vacina-autismo",
+   "kind": "check",
+   "url": "https://www.estadao.com.br/estadao-verifica/18-vacinas-autismo-crianca-estados-unidos-falso/",
+   "label": true
+  },
+  {
+   "case_id": "question-vacina-autismo",
+   "kind": "check",
+   "url": "https://www.estadao.com.br/estadao-verifica/criancas-74-vacinas-aumento-autismo/",
+   "label": true
+  },
+  {
+   "case_id": "question-calamidade-rs",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/romeu-zema-estado-calamidade-minas-gerais-covid.html",
+   "label": false
+  },
+  {
+   "case_id": "question-calamidade-rs",
+   "kind": "report",
+   "url": "https://apublica.org/2025/06/chuvas-no-rio-grande-do-sul-nivel-de-rios-preocupa-no-estado/",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-vacina-autismo",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/governador-para-helder-barbalho-escondeu-cloroquina-galpao.html",
+   "label": false
+  },
+  {
+   "case_id": "lowercase-ima-braco",
+   "kind": "report",
+   "url": "https://www1.folha.uol.com.br/equilibrioesaude/2021/06/vacina-contra-covid-nao-tem-efeito-magnetico.shtml",
+   "label": false
+  },
+  {
+   "case_id": "lowercase-ima-braco",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/moeda-gruda-braco-quem-tomou-vacina-contra-covid-19.html",
+   "label": true
+  },
+  {
+   "case_id": "lowercase-ima-braco",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/vacinas-contra-covid-19-contem-80-90-oxido-de-grafeno.html",
+   "label": false
+  },
+  {
+   "case_id": "lowercase-biden-desistiu",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/mundo/por-que-kamala-harris-perdeu-as-eleicoes-nos-eua/",
+   "label": false
+  },
+  {
+   "case_id": "lowercase-biden-desistiu",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/mundo/os-15-momentos-mais-marcantes-da-eleicao-nos-eua/",
+   "label": true
+  },
+  {
+   "case_id": "lowercase-biden-desistiu",
+   "kind": "check",
+   "url": "https://www.boatos.org/mundo/joe-biden-desistiu-de-disputar-presidencia-dos-estados-unidos.html",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-mosquito-microcefalia",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/mosquito-transgenicos-causaram-zika-virus-boato.html",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-mosquito-microcefalia",
+   "kind": "report",
+   "url": "https://apublica.org/2013/10/mosquitos-transgenicos-ceu-sertao/",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-morte-preta-gil",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/cultura/gominho-diz-que-preta-gil-cogitou-morte-assistida-ela-se-questionou-muito/",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-morte-preta-gil",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/cultura/preta-gil-recebeu-homenagens-no-dia-do-amigo-antes-de-morrer/",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-morte-preta-gil",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/preta-gil-tinha-um-filho-secretamente-que-foi-expulso-de-testamento.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-faustao-transplante",
+   "kind": "report",
+   "url": "https://www1.folha.uol.com.br/ilustrada/2023/08/filho-de-faustao-rebate-polemica-sobre-posicao-do-pai-na-fila-do-transplante.shtml",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-faustao-transplante",
+   "kind": "check",
+   "url": "https://www.boatos.org/entretenimento/faustao-furou-fila-sus-transplante-coracao.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-faustao-transplante",
+   "kind": "check",
+   "url": "https://www.estadao.com.br/estadao-verifica/faustao-furou-fila-50-mil-pessoas-enganoso/",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-faustao-transplante",
+   "kind": "check",
+   "url": "https://noticias.uol.com.br/confere/ultimas-noticias/2023/08/28/faustao-checagem-fila-transplante.htm",
+   "label": false
+  },
+  {
+   "case_id": "news-morte-rainha-elizabeth",
+   "kind": "report",
+   "url": "https://fotografia.folha.uol.com.br/galerias/1743426288100819-veja-fotos-da-rainha-elizabeth-2#foto-1743426288160691",
+   "label": false
+  },
+  {
+   "case_id": "news-morte-rainha-elizabeth",
+   "kind": "report",
+   "url": "https://aovivo.folha.uol.com.br/mundo/2022/09/08/6196-morre-rainha-elizabeth-2-aos-96-anos-no-reino-unido-acompanhe-ao-vivo.shtml#post419212",
+   "label": true
+  },
+  {
+   "case_id": "news-morte-rainha-elizabeth",
+   "kind": "report",
+   "url": "https://www1.folha.uol.com.br/mundo/2022/09/rainha-elizabeth-2a-morre-aos-96-apos-reinado-mais-duradouro-da-inglaterra.shtml",
+   "label": true
+  },
+  {
+   "case_id": "news-morte-rainha-elizabeth",
+   "kind": "report",
+   "url": "https://www1.folha.uol.com.br/mundo/2022/02/rainha-elizabeth-2a-comemora-70-anos-no-trono-em-meio-a-mais-uma-vez-crises-familiares.shtml",
+   "label": false
+  },
+  {
+   "case_id": "news-morte-rainha-elizabeth",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/mundo/rainha-elizabeth-morreu-tres-horas-antes-do-anuncio-oficial-diz-certidao/",
+   "label": true
+  },
+  {
+   "case_id": "news-morte-rainha-elizabeth",
+   "kind": "check",
+   "url": "https://www.boatos.org/religiao/principe-harry-elogiou-lula-e-disse-que-rainha-elizabeth-era-sua-fa.html",
+   "label": false
+  },
+  {
+   "case_id": "news-morte-rainha-elizabeth",
+   "kind": "check",
+   "url": "https://www.boatos.org/mundo/putin-denunciou-que-rainha-elizabeth-ii-e-uma-reptiliana.html",
+   "label": false
+  },
+  {
+   "case_id": "news-morte-rainha-elizabeth",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/faqueiro-de-ouro-dado-pela-rainha-elizabeth-ii-foi-roubado-por-lula-boato.html",
+   "label": false
+  },
+  {
+   "case_id": "news-morte-rainha-elizabeth",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/placa-carro-funebre-rainha-elizabeth-ii-jb-0022.html",
+   "label": false
+  },
+  {
+   "case_id": "news-morte-gal-costa",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/economia/mansao-de-gal-costa-em-sao-paulo-e-vendida-por-r-67-milhoes-veja-fotos/",
+   "label": false
+  },
+  {
+   "case_id": "prediction-falta-gasolina",
+   "kind": "check",
+   "url": "https://www.boatos.org/brasil/abastecer-gasolina-por-litro-e-nao-por-dinheiro-evita-fraude-em-bombas-de-combustiveis-em-postos.html",
+   "label": false
+  },
+  {
+   "case_id": "prediction-falta-gasolina",
+   "kind": "check",
+   "url": "https://www.boatos.org/mundo/postos-de-londres-estao-semgasolina-em-2022-mostra-video.html",
+   "label": false
+  },
+  {
+   "case_id": "prediction-greve-caminhoneiros",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/economia/greve-dos-caminhoneiros-o-que-se-sabe-ate-agora-sobre-a-paralisacao/",
+   "label": false
+  },
+  {
+   "case_id": "prediction-greve-caminhoneiros",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/greve-dos-caminhoneiros-dia-4-e-do-agro-dia-7-vai-parar-o-brasil-por-causa-de-bolsonaro.html",
+   "label": false
+  },
+  {
+   "case_id": "prediction-greve-caminhoneiros",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/greve-dos-caminhoneiros-contra-prisao-de-bolsonaro-vai-parar-o-brasil-em-dezembro-de-2025.html",
+   "label": false
+  },
+  {
+   "case_id": "prediction-greve-caminhoneiros",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/caminhoneiros-vao-fazer-greve-que-vai-parar-o-brasil-em-20-de-outubro.html",
+   "label": false
+  },
+  {
+   "case_id": "prediction-greve-caminhoneiros",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/caminhoneiros-vao-parar-o-brasil-em-greve-por-condenacao-de-bolsonaro.html",
+   "label": false
+  },
+  {
+   "case_id": "prediction-granizo-sao-paulo",
+   "kind": "report",
+   "url": "https://www1.folha.uol.com.br/cotidiano/2026/11/sao-paulo-pode-ter-maxima-de-29c-e-chuva-a-tarde-nesta-quinta-12.shtml",
+   "label": false
+  },
+  {
+   "case_id": "prediction-granizo-sao-paulo",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/agenda-verde/vai-chover-em-sao-paulo-e-no-rio-durante-o-jogo-do-brasil-veja-a-previsao-em-10-capitais/",
+   "label": false
+  },
+  {
+   "case_id": "multiple-claims-urnas-moraes-militares",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/alexandre-de-moraes-recebeu-r-60-milhoes-lula-fraudar-urnas-nas-eleicoes.html",
+   "label": false
+  },
+  {
+   "case_id": "multiple-claims-vacina-dna-autismo",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/drauzio-varella-disse-vacina-contra-dengue-qdenga-transgenica-altera-dna-causa-cancer.html",
+   "label": false
+  },
+  {
+   "case_id": "multiple-claims-vacina-dna-autismo",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/pfizer-proibe-sexo-apos-vacina-por-causa-alteracoes-dna.html",
+   "label": false
+  },
+  {
+   "case_id": "news-incendio-museu-nacional",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/galeria-fotos/fotos-incendio-destroi-museu-nacional-no-rio-de-janeiro-2018/",
+   "label": true
+  },
+  {
+   "case_id": "news-incendio-museu-nacional",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/brasil/incendio-destroi-predio-do-museu-nacional-no-rio-de-janeiro/",
+   "label": true
+  },
+  {
+   "case_id": "news-queda-aviao-chapecoense",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/brasil/sobreviventes-foram-encontrados-fora-da-fuselagem/",
+   "label": true
+  },
+  {
+   "case_id": "news-queda-aviao-chapecoense",
+   "kind": "check",
+   "url": "https://www.boatos.org/esporte/fotos-corpos-vitimas-chapecoense.html",
+   "label": false
+  },
+  {
+   "case_id": "news-bolsonaro-esfaqueado",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/bolsonaro-sobras-campanha-santa-casa.html",
+   "label": false
+  },
+  {
+   "case_id": "news-oms-declara-pandemia",
+   "kind": "report",
+   "url": "https://www1.folha.uol.com.br/equilibrioesaude/2025/05/veja-o-que-preve-o-novo-acordo-da-oms-para-lidar-com-pandemias.shtml",
+   "label": false
+  },
+  {
+   "case_id": "news-oms-declara-pandemia",
+   "kind": "report",
+   "url": "https://www1.folha.uol.com.br/equilibrioesaude/2023/05/oms-declara-o-fim-da-emergencia-de-saude-da-pandemia-de-covid-a-mais-devastadora-deste-seculo.shtml",
+   "label": false
+  },
+  {
+   "case_id": "news-morte-marilia-mendonca",
+   "kind": "report",
+   "url": "https://www1.folha.uol.com.br/ilustrada/2021/11/marilia-mendonca-e-resgatada-de-aviao-que-caiu-em-piedade-de-caratinga-em-mg.shtml",
+   "label": true
+  },
+  {
+   "case_id": "news-morte-marilia-mendonca",
+   "kind": "check",
+   "url": "https://www.boatos.org/entretenimento/video-momento-exato-da-queda-do-aviao-marilia-mendonca.html",
+   "label": false
+  },
+  {
+   "case_id": "news-morte-marilia-mendonca",
+   "kind": "check",
+   "url": "https://checamos.afp.com/doc.afp.com.9R86AT",
+   "label": false
+  },
+  {
+   "case_id": "news-morte-marilia-mendonca",
+   "kind": "check",
+   "url": "https://www.aosfatos.org/noticias/video-nao-mostra-queda-de-aviao-de-marilia-mendonca-mas-acidente-em-2012/",
+   "label": false
+  },
+  {
+   "case_id": "news-bolsonaro-inelegivel",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/politica/tse-retoma-julgamento-de-acoes-contra-bolsonaro-pelo-7-de-setembro/",
+   "label": true
+  },
+  {
+   "case_id": "news-bolsonaro-inelegivel",
+   "kind": "check",
+   "url": "https://www.aosfatos.org/noticias/falso-tse-bolsonaro-elegivel-2026/",
+   "label": false
+  },
+  {
+   "case_id": "news-bolsonaro-inelegivel",
+   "kind": "check",
+   "url": "https://projetocomprova.com.br/publica%C3%A7%C3%B5es/bolsonaro-segue-inelegivel-ate-2030-diferentemente-do-que-alega-video-viral/",
+   "label": false
+  },
+  {
+   "case_id": "news-bolsonaro-inelegivel",
+   "kind": "check",
+   "url": "https://checamos.afp.com/doc.afp.com.34TR8GJ",
+   "label": false
+  },
+  {
+   "case_id": "news-copa-feminina-2027-brasil",
+   "kind": "report",
+   "url": "https://www1.folha.uol.com.br/esporte/2026/11/copa-feminina-de-2031-sera-nos-eua-mexico-costa-rica-e-jamaica.shtml",
+   "label": true
+  },
+  {
+   "case_id": "news-copa-feminina-2027-brasil",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/esporte/fifa-revela-marca-oficial-da-copa-do-mundo-feminina-2027/",
+   "label": false
+  },
+  {
+   "case_id": "news-copa-feminina-2027-brasil",
+   "kind": "check",
+   "url": "https://www.boatos.org/esporte/brasil-vendeu-a-partida-contra-croacia-para-fifa-no-escandalo-que-todo-mundo-suspeitava-boato.html",
+   "label": false
+  },
+  {
+   "case_id": "news-copa-feminina-2027-brasil",
+   "kind": "report",
+   "url": "https://apublica.org/2012/09/os-negocios-da-match-fornecedora-da-fifa-na-copa-da-africa-brasil/",
+   "label": false
+  },
+  {
+   "case_id": "news-copa-feminina-2027-brasil",
+   "kind": "report",
+   "url": "https://apublica.org/2012/05/brasil-prometeu-a-fifa/",
+   "label": false
+  },
+  {
+   "case_id": "news-copa-feminina-2027-brasil",
+   "kind": "report",
+   "url": "https://apublica.org/2026/07/a-copa-acabou-e-nao-e-porque-o-brasil-perdeu/",
+   "label": false
+  },
+  {
+   "case_id": "news-falso-hospitais-dinheiro-covid",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/tv-portuguesa-mortes-covid-19-estados-verba.html",
+   "label": false
+  },
+  {
+   "case_id": "news-falso-hospitais-dinheiro-covid",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/hospitais-militares-nao-registram-morte-covid-19-pandemia-farsa.html",
+   "label": false
+  },
+  {
+   "case_id": "news-falso-hospitais-dinheiro-covid",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/estados-recebem-r-16-mil-hospitais-recebem-r-12-mil-morte-covid-19.html",
+   "label": true
+  },
+  {
+   "case_id": "news-falso-hospitais-dinheiro-covid",
+   "kind": "check",
+   "url": "https://www.aosfatos.org/noticias/e-falso-que-estados-recebem-verba-federal-cada-obito-registrado-por-covid-19/",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-lula-sosia",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/ex-enfermeira-revela-que-lula-morreu-em-2022-e-sosia-esta-no-lugar.html",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-lula-sosia",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/maduro-disse-que-lula-ja-morreu-e-que-sosia-da-cia-esta-como-presidente.html",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-bandeira-vermelha",
+   "kind": "check",
+   "url": "https://www.boatos.org/brasil/bandeira-do-brasil-pintada-de-vermelho-barcarena-no-para.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-bandeira-vermelha",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/quartel-do-exercito-foi-pintado-de-vermelho-pelo-governo-lula-boato.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-bandeira-vermelha",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/audio-integrante-cupula-da-mancha-vermelha-revela-que-lula-vai-entregar-brasil-para-china-depois-eleito.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-bandeira-vermelha",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/lula-jogou-bandeira-do-brasil-no-chao-apos-votar-nas-eleicoes-2026.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-bandeira-vermelha",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/lula-rasgou-bandeira-do-brasil-para-comemorar-condenacao-de-bolsonaro.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-bandeira-vermelha",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/lula-publica-foto-boneco-pisando-bandeira-do-brasil.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-cloroquina-cura",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/cha-de-folha-de-goiabeira-cura-covid-19-e-melhor-que-a-vacina.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-cloroquina-cura",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/bruno-covas-libera-cloroquina-em-2021.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-cloroquina-cura",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/cientistas-descobrem-que-cloroquina-e-a-cura-para-variante-omicron.html",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-cloroquina-cura",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/nebulizacao-com-hidroxicloroquina-cura-da-covid-19.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-cloroquina-cura",
+   "kind": "check",
+   "url": "https://www.aosfatos.org/noticias/nao-e-verdade-que-cloroquina-azitromicina-ivermectina-zinco-e-vitamina-c-curam-covid-19/",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-horario-verao-2024",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/economia/o-horario-de-verao-vai-voltar/",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-horario-verao-2024",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/agenda-verde/cinco-perguntas-e-respostas-sobre-a-volta-do-horario-de-verao-no-brasil/",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-horario-verao-2024",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/economia/o-horario-de-verao-vai-voltar-as-respostas-para-as-principais-duvidas/",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-horario-verao-2024",
+   "kind": "check",
+   "url": "https://www.boatos.org/brasil/horario-de-verao-vai-voltar-em-2025-e-comeca-em-novembro-no-brasil.html",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-horario-verao-2024",
+   "kind": "check",
+   "url": "https://noticias.uol.com.br/confere/ultimas-noticias/2025/10/01/governo-federal-nao-anunciou-a-volta-do-horario-de-verao-em-2025.htm",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-marielle-assassinada",
+   "kind": "report",
+   "url": "https://www1.folha.uol.com.br/podcasts/2026/02/podcast-como-sera-o-julgamento-dos-acusados-de-mandar-matar-marielle-franco.shtml",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-fernanda-torres-globo-de-ouro",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/cultura/a-reacao-emocionada-de-fernanda-torres-ao-globo-de-ouro-de-wagner-moura/",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-fernanda-torres-globo-de-ouro",
+   "kind": "check",
+   "url": "https://www.boatos.org/entretenimento/gwyneth-paltrow-criticou-premio-do-globo-de-ouro-para-fernanda-torres.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-fernanda-torres-globo-de-ouro",
+   "kind": "check",
+   "url": "https://www.estadao.com.br/estadao-verifica/ainda-estou-aqui-verba-r-1-milhao-governo-federal-rouanet-falso/",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-seis-dias-escuridao",
+   "kind": "check",
+   "url": "https://www.boatos.org/ciencia/balela-nasa-confirma-seis-dias-de-escuridao-na-terra-em-dezembro.html",
+   "label": true
+  },
+  {
+   "case_id": "question-cloroquina-cura",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/saude/da-pilula-do-cancer-a-cloroquina-a-busca-insana-pela-cura/",
+   "label": false
+  },
+  {
+   "case_id": "question-cloroquina-cura",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/nebulizacao-com-hidroxicloroquina-cura-da-covid-19.html",
+   "label": false
+  },
+  {
+   "case_id": "question-cloroquina-cura",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/cascas-laranja-limao-contem-ivermectina-cloroquina-curam-covid-19.html",
+   "label": false
+  },
+  {
+   "case_id": "question-cloroquina-cura",
+   "kind": "check",
+   "url": "https://projetocomprova.com.br/publica%C3%A7%C3%B5es/governo-federal-nao-indica-uso-de-cloroquina-contra-a-covid-post-tira-falas-de-flavio-dino-de-contexto/",
+   "label": false
+  },
+  {
+   "case_id": "question-bolsonaro-inelegivel",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/tse-faz-mudanca-na-data-de-votacao-e-eleitores-de-flavio-bolsonaro-votam-no-dia-4-enquanto-de-lula-votam-no-dia-11.html",
+   "label": false
+  },
+  {
+   "case_id": "question-bolsonaro-inelegivel",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/texto-mostra-lista-proibicoes-tse-prova-censura-contra-bolsonaro.html",
+   "label": false
+  },
+  {
+   "case_id": "question-bolsonaro-inelegivel",
+   "kind": "check",
+   "url": "https://projetocomprova.com.br/publica%C3%A7%C3%B5es/bolsonaro-segue-inelegivel-ate-2030-diferentemente-do-que-alega-video-viral/",
+   "label": false
+  },
+  {
+   "case_id": "question-bolsonaro-inelegivel",
+   "kind": "check",
+   "url": "https://projetocomprova.com.br/publica%C3%A7%C3%B5es/video-engana-ao-dizer-que-bolsonaro-nao-esta-inelegivel-por-causa-de-tratado-internacional/",
+   "label": false
+  },
+  {
+   "case_id": "question-bolsonaro-inelegivel",
+   "kind": "check",
+   "url": "https://www.estadao.com.br/estadao-verifica/trecho-de-julgamento-de-bolsonaro-circula-sem-contexto-acao-nao-impacta-inelegibilidade/",
+   "label": false
+  },
+  {
+   "case_id": "question-stf-maconha",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/brasil/maconha-stf-retoma-hoje-julgamento-sobre-porte-para-consumo-proprio/",
+   "label": false
+  },
+  {
+   "case_id": "question-stf-maconha",
+   "kind": "check",
+   "url": "https://www.estadao.com.br/estadao-verifica/stf-maconha-legalizada-enganoso/",
+   "label": false
+  },
+  {
+   "case_id": "question-stf-maconha",
+   "kind": "check",
+   "url": "https://www.aosfatos.org/noticias/falso-stf-liberou-maconha-brasil/",
+   "label": false
+  },
+  {
+   "case_id": "question-nota-200",
+   "kind": "report",
+   "url": "https://f5.folha.uol.com.br/bichos/2020/07/lobo-guara-o-semeador-de-arvores-ameacado-na-natureza-e-homenageado-em-nota-de-r-200.shtml",
+   "label": true
+  },
+  {
+   "case_id": "question-nota-200",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/economia/os-pros-e-os-contras-da-nota-de-r-200/",
+   "label": true
+  },
+  {
+   "case_id": "question-horario-verao-2024",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/economia/o-horario-de-verao-vai-voltar/",
+   "label": false
+  },
+  {
+   "case_id": "question-horario-verao-2024",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/economia/o-horario-de-verao-vai-voltar-as-respostas-para-as-principais-duvidas/",
+   "label": false
+  },
+  {
+   "case_id": "question-horario-verao-2024",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/economia/governo-descarta-retorno-do-horario-de-verao-neste-ano/",
+   "label": false
+  },
+  {
+   "case_id": "question-horario-verao-2024",
+   "kind": "check",
+   "url": "https://www.boatos.org/brasil/horario-de-verao-vai-voltar-em-2025-e-comeca-em-novembro-no-brasil.html",
+   "label": true
+  },
+  {
+   "case_id": "question-horario-verao-2024",
+   "kind": "check",
+   "url": "https://noticias.uol.com.br/confere/ultimas-noticias/2025/10/01/governo-federal-nao-anunciou-a-volta-do-horario-de-verao-em-2025.htm",
+   "label": true
+  },
+  {
+   "case_id": "clickbait-museu-nacional",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/brasil/veja-percorreu-o-museu-nacional-no-rio-que-se-prepara-para-reabrir-apos-incendio/",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-marilia-mendonca",
+   "kind": "check",
+   "url": "https://www.boatos.org/entretenimento/marilia-mendonca-nao-morreu-e-esta-bem.html",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-petropolis",
+   "kind": "report",
+   "url": "https://www1.folha.uol.com.br/cotidiano/2024/03/familia-fica-soterrada-apos-casa-desabar-em-petropolis-rj-no-temporal.shtml",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-petropolis",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/brasil/tempestade-volta-a-castigar-petropolis-na-regiao-serrana-do-rio/",
+   "label": true
+  },
+  {
+   "case_id": "clickbait-petropolis",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/brasil/petropolis-teve-mais-de-700-ocorrencias-por-deslizamento-em-5-dias/",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-petropolis",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/brasil/petropolis-na-serra-uma-tragedia-anunciada/",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-petropolis",
+   "kind": "check",
+   "url": "https://www.boatos.org/brasil/ciclone-atingir-costa-verde-rio-de-janeiro-proximas-48-horas.html",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-cloroquina",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/video-da-imprensa-mostra-que-cloroquina-e-eficaz-contra-covid-19-vacina-nao-e-bolsonaro-tem-razao.html",
+   "label": true
+  },
+  {
+   "case_id": "clickbait-cloroquina",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/cientistas-descobrem-que-cloroquina-e-a-cura-para-variante-omicron.html",
+   "label": true
+  },
+  {
+   "case_id": "clickbait-cloroquina",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/nebulizacao-com-hidroxicloroquina-cura-da-covid-19.html",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-lula-sosia",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/ex-enfermeira-revela-que-lula-morreu-em-2022-e-sosia-esta-no-lugar.html",
+   "label": true
+  },
+  {
+   "case_id": "uppercase-lula-sosia",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/maduro-disse-que-lula-ja-morreu-e-que-sosia-da-cia-esta-como-presidente.html",
+   "label": true
+  },
+  {
+   "case_id": "uppercase-bandeira-vermelha",
+   "kind": "check",
+   "url": "https://www.boatos.org/brasil/bandeira-do-brasil-pintada-de-vermelho-barcarena-no-para.html",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-bandeira-vermelha",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/exercito-cristalina-flagrado-bandeira-vermelha-branca-cuba.html",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-bandeira-vermelha",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/quartel-do-exercito-foi-pintado-de-vermelho-pelo-governo-lula-boato.html",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-bandeira-vermelha",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/audio-integrante-cupula-da-mancha-vermelha-revela-que-lula-vai-entregar-brasil-para-china-depois-eleito.html",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-bandeira-vermelha",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/lula-jogou-bandeira-do-brasil-no-chao-apos-votar-nas-eleicoes-2026.html",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-bandeira-vermelha",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/garis-prometem-nao-recolher-mais-lixo-em-casas-com-bandeiras-de-lula-e-do-pt.html",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-bandeira-vermelha",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/lula-rasgou-bandeira-do-brasil-para-comemorar-condenacao-de-bolsonaro.html",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-bandeira-vermelha",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/lula-publica-foto-boneco-pisando-bandeira-do-brasil.html",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-morte-zagallo",
+   "kind": "check",
+   "url": "https://www.boatos.org/esporte/zagallo-morreu-92-anos-idade-hoje.html",
+   "label": false
+  },
+  {
+   "case_id": "lowercase-chapecoense",
+   "kind": "check",
+   "url": "https://www.boatos.org/esporte/7-boatos-tragedia-aviao-chapecoense.html",
+   "label": false
+  },
+  {
+   "case_id": "lowercase-boate-kiss",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/brasil/boate-kiss-que-a-justica-seja-feita/",
+   "label": false
+  },
+  {
+   "case_id": "lowercase-ataque-hamas",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/mundo/israel-diz-que-corpo-entregue-pelo-hamas-nao-e-o-de-mae-sequestrada/",
+   "label": false
+  },
+  {
+   "case_id": "prediction-conta-de-luz",
+   "kind": "report",
+   "url": "https://veja.abril.com.br/economia/aneel-anuncia-bandeira-verde-pra-dezembro-e-conta-de-luz-deve-ficar-mais-barata/",
+   "label": false
+  },
+  {
+   "case_id": "prediction-conta-de-luz",
+   "kind": "check",
+   "url": "https://www.boatos.org/tecnologia/mensagem-contatos-conta-facebook-inativa.html",
+   "label": false
+  },
+  {
+   "case_id": "multiple-claims-lula-sosia-imprensa",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/ex-enfermeira-revela-que-lula-morreu-em-2022-e-sosia-esta-no-lugar.html",
+   "label": true
+  },
+  {
+   "case_id": "multiple-claims-lula-sosia-imprensa",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/maduro-disse-que-lula-ja-morreu-e-que-sosia-da-cia-esta-como-presidente.html",
+   "label": true
+  },
+  {
+   "case_id": "multiple-claims-escuridao-internet",
+   "kind": "check",
+   "url": "https://www.boatos.org/ciencia/nasa-biblia-terra-escuridao-dezembro.html",
+   "label": true
+  }
+ ]
+}

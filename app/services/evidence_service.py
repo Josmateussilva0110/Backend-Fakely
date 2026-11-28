@@ -62,6 +62,8 @@ _RATING_PUNCTUATION = re.compile(r"[^\w\s]")
 # Vírgula entre orações, não a decimal ("5,35 metros")
 _CLAUSE_SPLIT = re.compile(r"(?<!\d)\s*[,;]\s*|\s*[,;]\s*(?!\d)")
 FACT_CLAUSE_VERBS = frozenset({"VERB", "AUX"})
+# "e" entre palavras, na mesma ordem em que o tagger devolve as palavras
+_COORDINATED_VERB = re.compile(r"\s+e\s+", re.IGNORECASE)
 
 
 @dataclass(frozen=True)
@@ -136,6 +138,8 @@ class Candidate:
     same_polarity: bool = True
     # A alegação julgada (APIs de checagem) cita quase toda a afirmação, sem deixar de fora uma restrição dela
     covers_claim: bool = True
+    # Alegação que o resumo da checagem traz pronta ("Boato – X. Análise ..."), quando traz
+    excerpt_rumor: str | None = None
 
     @property
     def is_same_fact(self) -> bool:
@@ -165,6 +169,7 @@ class EvidenceService:
         self.denial_terms = config.denial_terms
         self.roundup_terms = config.roundup_terms
         self.rumor_markers = config.rumor_markers
+        self.excerpt_rumor_pattern = excerpt_rumor_pattern(config.excerpt_rumor_markers, config.excerpt_rumor_ends)
         self.registry = registry
         self.stopwords = stopwords
         self.entailment_model = entailment_model
@@ -180,13 +185,7 @@ class EvidenceService:
         """reference_date: data da notícia; sem ela, vale o dia da análise."""
         reference = reference_date or outcome.accessed_at.date()
         claim_text = normalize_text(f"{title or ''} {claim}")
-        required = self.required_names([claim, title or ""], outcome.keywords)
-        claim_stems = self.stems(claim_text)
-        quantities = extract_quantities(claim_text)
-        candidates = self._candidates(
-            outcome, claim_stems, required, claim_stems - required.all, quantities, is_negated(main_clause(claim))
-        )
-        entailments = self.score_entailment(candidates, claim, outcome.keywords)
+        candidates, entailments = self.score_candidates(outcome, claim, title)
         evidences = [
             evidence
             for candidate, entailment in zip(candidates, entailments, strict=True)
@@ -196,6 +195,19 @@ class EvidenceService:
         # Mais relevantes primeiro; com veredito explícito antes, em caso de empate
         unique.sort(key=lambda e: (e.relevance, e.verdict is not None), reverse=True)
         return self.mark_independence(unique)
+
+    def score_candidates(
+        self, outcome: SearchOutcome, claim: str, title: str | None = None
+    ) -> tuple[list[Candidate], list[float | None]]:
+        """Resultados que passam no filtro de palavras e a nota do modelo de cada um (também usado na avaliação)."""
+        claim_text = normalize_text(f"{title or ''} {claim}")
+        required = self.required_names([claim, title or ""], outcome.keywords)
+        claim_stems = self.stems(claim_text)
+        quantities = extract_quantities(claim_text)
+        candidates = self._candidates(
+            outcome, claim_stems, required, claim_stems - required.all, quantities, is_negated(main_clause(claim))
+        )
+        return candidates, self.score_entailment(candidates, claim, outcome.keywords)
 
     def required_names(self, texts: list[str], keywords: tuple[str, ...]) -> RequiredNames:
         """Nomes próprios da afirmação (a frase antes do título); sem nenhum, as palavras-chave mais específicas.
@@ -268,13 +280,13 @@ class EvidenceService:
         candidates = []
         for source_results in outcome.results:
             for result in source_results.results:
-                relevance, overlap = self.compute_relevance(result.title, claim_stems)
-                if overlap < self.settings.evidence_min_overlap:
-                    continue
                 registered = self.registry.find(result.url)
                 category: EvidenceCategory = registered.category if registered else "unknown"
                 verdict = self.detect_verdict(source_results.source, result, category)
                 rumor = self.judged_claim(result, verdict) if verdict is not None else None
+                relevance, overlap = self.compute_relevance(result.title, claim_stems)
+                if overlap < self.settings.evidence_min_overlap:
+                    continue
                 candidates.append(
                     Candidate(
                         source_results.source,
@@ -292,6 +304,9 @@ class EvidenceService:
                             result.title, rumor, claim_negated, known=result.rating is not None
                         ),
                         covers_claim=result.rating is None or self.covers_claim(result.title, claim_stems),
+                        # Só entra na nota do modelo: nos nomes e na relevância, o resumo fez uma checagem
+                        # de outro assunto desmentir um fato verdadeiro (validação)
+                        excerpt_rumor=self.excerpt_rumor(result) if verdict is not None else None,
                     )
                 )
         return candidates
@@ -337,8 +352,29 @@ class EvidenceService:
             tokens = set(tokenize(normalize_text(part)))
             linked = linked or bool(tokens & set(keywords)) or any(c == PROPER_NOUN_CLASS for _, c in tagged)
             if linked and any(word_class in FACT_CLAUSE_VERBS for _, word_class in tagged):
-                return ", ".join(parts[:end])
+                return self.first_coordinated(", ".join(parts[:end]))
         return claim
+
+    def first_coordinated(self, clause: str) -> str:
+        """Só o primeiro de dois verbos ligados por "e" com o mesmo sujeito.
+
+        "Robert Prevost é eleito papa e adota o nome de Leão XIV" deu 0,28 para a manchete
+        "como cardeal Robert Prevost foi eleito papa Leão XIV"; só "Robert Prevost é eleito papa",
+        0,82. O "e" seguido de outro sujeito ("e Vaticano decreta luto") ou de um nome ("Lula e
+        Alckmin") não separa.
+        """
+        tagged = self.tagger.tag(clause) if self.tagger is not None else []
+        conjunctions = list(_COORDINATED_VERB.finditer(clause))
+        seen_verb, index = False, 0
+        for position, (word, word_class) in enumerate(tagged):
+            if word.lower() != "e":
+                seen_verb = seen_verb or word_class in FACT_CLAUSE_VERBS
+                continue
+            next_class = tagged[position + 1][1] if position + 1 < len(tagged) else None
+            if seen_verb and next_class in FACT_CLAUSE_VERBS and index < len(conjunctions):
+                return clause[: conjunctions[index].start()]
+            index += 1
+        return clause
 
     def score_reports(self, candidates: list[Candidate], hypothesis: str) -> list[float]:
         if not candidates:
@@ -359,14 +395,28 @@ class EvidenceService:
         morreu, mas não desmente a morte. A manchete inteira também não serve: "É falso que X" nega X
         e o modelo dá nota baixa justamente quando a checagem é sobre a afirmação.
         """
-        rumors = [self.judged_claim(c.result, c.verdict) for c in candidates]
         # Vale a menor das duas direções: o modelo viu 0,92 de "OMS declarou emergência por causa da
         # mpox" para "OMS decretou lockdown por causa de Mpox", mas o lockdown não implica a emergência.
-        # Só uma checagem que diz o mesmo que a afirmação pode desmenti-la
+        # Só uma checagem que diz o mesmo que a afirmação pode desmenti-la. Entre o boato do título e o
+        # do resumo, vale o que mais se parece com a afirmação
         return [
-            round(min(self.run_model([hypothesis], rumor)[0], self.run_model([rumor], hypothesis)[0]), 3)
-            for rumor in rumors
+            round(max(self.both_directions(rumor, hypothesis) for rumor in self.rumors_of(candidate)), 3)
+            for candidate in candidates
         ]
+
+    def rumors_of(self, candidate: Candidate) -> list[str]:
+        rumors = [self.judged_claim(candidate.result, candidate.verdict)]
+        return [*rumors, candidate.excerpt_rumor] if candidate.excerpt_rumor else rumors
+
+    def both_directions(self, rumor: str, hypothesis: str) -> float:
+        return min(self.run_model([hypothesis], rumor)[0], self.run_model([rumor], hypothesis)[0])
+
+    def excerpt_rumor(self, result: SearchResult) -> str | None:
+        """Alegação do resumo da checagem: "Boato – Vacinas causam Aids sem HIV. Análise ..." vira o miolo."""
+        if self.excerpt_rumor_pattern is None:
+            return None
+        match = self.excerpt_rumor_pattern.match(result.excerpt)
+        return " ".join(match.group("rumor").split()).rstrip(" .") if match else None
 
     def judged_claim(self, result: SearchResult, verdict: Verdict | None) -> str:
         """Afirmação julgada pela checagem. Nas APIs de checagem ela vem pronta no título (ClaimReview)."""
@@ -686,6 +736,15 @@ def canonical_url(url: str) -> str:
     parsed = urlparse(url)
     host = (parsed.hostname or "").lower().removeprefix("www.")
     return f"{host}{parsed.path.rstrip('/')}"
+
+
+def excerpt_rumor_pattern(markers: tuple[str, ...], ends: tuple[str, ...]) -> re.Pattern[str] | None:
+    if not markers:
+        return None
+    start = "|".join(re.escape(marker) for marker in markers)
+    end = "|".join(re.escape(word) for word in ends)
+    stop = rf"(?=\s+(?:{end})\b|$)" if ends else "$"
+    return re.compile(rf"\s*(?:{start})\s*[–—-]\s*(?P<rumor>.+?){stop}", re.IGNORECASE | re.DOTALL)
 
 
 def verdict_matches_claim(relevance: float, entailment: float | None, settings: Settings) -> bool:

@@ -209,6 +209,34 @@ def test_fact_check_needs_entailment_both_ways(settings, verification_config, re
     assert_stance(evidences, "not contradicts")
 
 
+@pytest.mark.parametrize(("excerpt", "rumor"), [
+    ("Boato – Vacinas contra a Covid-19 estão causando Aids. Análise Circula nas redes...",
+     "Vacinas contra a Covid-19 estão causando Aids"),
+    ("Boato — Lula vai confiscar a poupança", "Lula vai confiscar a poupança"),
+    # Sem a marca o resumo não traz a alegação pronta
+    ("Confira 10 fake news que circularam nas Olimpíadas", None),
+    ("", None),
+])
+def test_excerpt_rumor_is_the_claim_between_the_marks(evidence_service, excerpt, rumor):
+    assert evidence_service.excerpt_rumor(make_result("x", URLS["boatos"], excerpt=excerpt)) == rumor
+
+
+def test_fact_check_contradicts_through_the_rumor_in_the_excerpt(settings, verification_config, registry, rules):
+    # O título ("Agora teremos casos de aids sem HIV...") ficou longe da frase para o modelo; o resumo, não
+    claim = "A vacina da Covid causa AIDS"
+    excerpt_rumor = "Vacinas contra a Covid-19 causam Aids"
+    hypothesis = to_hypothesis(claim)
+    scores = {(hypothesis, excerpt_rumor): 0.9, (excerpt_rumor, hypothesis): 0.9}
+    service = make_service(settings, verification_config, registry, rules, scores)
+    headline = "Agora teremos casos de aids sem HIV por causa da vacina contra Covid #boato"
+    result = make_result(headline, URLS["boatos"], excerpt=f"Boato – {excerpt_rumor}. Análise O boato é falso.")
+    evidences = build_for(service, verification_config, claim, {"boatos": [result]})
+    assert_stance(evidences, "contradicts")
+    # Sem o resumo, a mesma checagem não decide
+    plain = make_result(headline, URLS["boatos"])
+    assert_stance(build_for(service, verification_config, claim, {"boatos": [plain]}), "not contradicts")
+
+
 def test_word_overlap_alone_does_not_skip_the_names_rule(settings, verification_config, registry, rules):
     # Sem os nomes o modelo nem compara, e 0,71 de semelhança desmentia o ouro de Beatriz Souza
     tags = {"Beatriz": "PROPN", "Souza": "PROPN", "Brasil": "PROPN", "Paris": "PROPN", "Bolsonaro": "PROPN"}
@@ -420,6 +448,25 @@ def test_fact_check_still_needs_every_name_to_contradict(settings, verification_
 def test_fact_clause(settings, verification_config, registry, rules, tags, claim, keywords, expected):
     service = make_service(settings, verification_config, registry, rules, tags=tags)
     assert service.fact_clause(claim, keywords) == expected
+
+
+@pytest.mark.parametrize(("tags", "claim", "expected"), [
+    # Dois verbos com o mesmo sujeito: a manchete costuma trazer só o primeiro (0,28 -> 0,82)
+    ({"Robert": "PROPN", "Prevost": "PROPN", "é": "AUX", "eleito": "VERB", "adota": "VERB", "Leão": "PROPN"},
+     "Robert Prevost é eleito papa e adota o nome de Leão XIV", "Robert Prevost é eleito papa"),
+    ({"Brasil": "PROPN", "perde": "VERB", "Croácia": "PROPN", "está": "AUX"},
+     "Brasil perde para a Croácia e está fora da Copa", "Brasil perde para a Croácia"),
+    # Outro sujeito depois do "e": as duas orações ficam
+    ({"Papa": "PROPN", "Francisco": "PROPN", "morre": "VERB", "Vaticano": "PROPN", "decreta": "VERB"},
+     "Papa Francisco morre e Vaticano decreta luto", "Papa Francisco morre e Vaticano decreta luto"),
+    # "e" entre nomes, antes do verbo, não separa
+    ({"Lula": "PROPN", "Alckmin": "PROPN", "visitam": "VERB", "China": "PROPN"},
+     "Lula e Alckmin visitam a China", "Lula e Alckmin visitam a China"),
+])
+def test_fact_clause_keeps_only_the_first_coordinated_verb(settings, verification_config, registry, rules, tags,
+                                                           claim, expected):
+    service = make_service(settings, verification_config, registry, rules, tags=tags)
+    assert service.fact_clause(claim) == expected
 
 
 # --- Checagens da Google Fact Check (alegação julgada e classificação da agência) ---
