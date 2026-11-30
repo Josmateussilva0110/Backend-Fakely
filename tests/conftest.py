@@ -12,6 +12,8 @@ os.environ.update({
     "PAGE_FETCH_ENABLED": "false",
     # O modelo NLI real não é carregado; os testes usam um modelo falso
     "NLI_ENABLED": "false",
+    # Nem a chave do .env da máquina: a Google Fact Check fica desligada
+    "GOOGLE_FACT_CHECK_API_KEY": "",
 })
 
 import pytest  # noqa: E402
@@ -73,6 +75,9 @@ TEST_SOURCES = [
      "search_url": "https://exame.com/wp-json/wp/v2/posts/", "allowed_domains": ["exame.com"]},
     {"key": "boatos", "name": "Boatos.org", "client": "wordpress",
      "search_url": "https://www.boatos.org/wp-json/wp/v2/posts", "allowed_domains": ["boatos.org"]},
+    {"key": "google_fact_check", "name": "Google Fact Check Tools", "client": "google_fact_check",
+     "search_url": "https://factchecktools.googleapis.com/v1alpha1/claims:search",
+     "allowed_domains": ["factchecktools.googleapis.com"], "query": "sentence"},
 ]
 
 

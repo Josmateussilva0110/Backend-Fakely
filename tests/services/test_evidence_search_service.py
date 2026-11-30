@@ -1,5 +1,9 @@
 from datetime import date, timedelta
 
+import httpx
+import pytest
+from pydantic import SecretStr
+
 from app.services.evidence_search_service import EvidenceSearchService, SearchProvider
 from tests.fakes import FakeSearchClient, FakeTagger, make_result
 
@@ -23,112 +27,103 @@ def with_extra_query(settings):
 
 
 def test_config_lists_search_providers(production_verification_config):
-    # Só sites cujos robots.txt e termos de uso permitem a busca por programas (veja o README)
+    # Só sites cujos robots.txt e termos de uso permitem a busca por programas. Fora: CNN Brasil e Comprova
+    # (robots.txt veda /wp-json/), Lupa e Exame (termos proíbem coleta), InfoMoney (sem termos públicos)
+    # e Poder360 (API leva ~20 s, acima do limite de tempo)
     keys = [s.key for s in production_verification_config.sources]
-    assert keys == ["folha", "veja", "boatos"]
+    assert keys == ["folha", "veja", "boatos", "e_farsas", "agencia_publica", "google_fact_check"]
 
 
-def test_extract_keywords_prefers_specific_words(settings, verification_config, rules):
-    service = build_service(settings, verification_config, rules, {})
-    keywords = service.extract_keywords(USER_CLAIM, USER_TITLE)
+@pytest.mark.parametrize(("api_key", "enabled"), [(None, False), (SecretStr("k"), True)])
+def test_google_fact_check_is_only_enabled_with_api_key(settings, production_verification_config, rules, api_key,
+                                                        enabled):
+    with_or_without = settings.model_copy(update={"google_fact_check_api_key": api_key})
+    with httpx.Client() as http:
+        service = EvidenceSearchService.build(with_or_without, production_verification_config, rules.stopwords, http)
+    assert ("Google Fact Check Tools" in service.provider_names) == enabled
+
+
+def keyword_service(settings, rules, tags=None, acronyms=False, generic=False, fact_verbs=False):
+    """Serviço só para extrair palavras-chave, com as regras de cada teste ligadas."""
+    return EvidenceSearchService(
+        settings,
+        rules.stopwords,
+        [],
+        acronyms=rules.acronyms if acronyms else frozenset(),
+        tagger=FakeTagger(tags) if tags is not None else None,
+        generic_terms=rules.generic_terms if generic else frozenset(),
+        fact_verb_stems=rules.fact_verb_stems if fact_verbs else frozenset(),
+    )
+
+
+@pytest.mark.parametrize(("text", "tags", "rules_on", "expected"), [
+    # Em maiúsculas não há como saber o que é nome: siglas conhecidas primeiro
+    ("URGENTE: STF CONDENA BOLSONARO A 27 ANOS DE PRISÃO", None, {"acronyms"},
+     ["stf", "bolsonaro", "condena", "prisao"]),
+    # Substantivos e nomes antes de verbos; adjetivos ficam de fora
+    ("Donald anunciou tarifas elevadas sobre produtos importados",
+     {"Donald": "PROPN", "anunciou": "VERB", "importados": "ADJ", "elevadas": "ADJ", "sobre": "ADP"}, {"acronyms"},
+     ["donald", "tarifas", "produtos", "anunciou"]),
+    # Por tamanho, "categoria" e "medalha" tirariam "ouro" da busca: vale a ordem da frase
+    ("Beatriz Souza conquistou ouro acima da categoria medalha", {"conquistou": "VERB", "acima": "ADV"}, set(),
+     ["beatriz", "souza", "ouro", "categoria"]),
+    # De um nome composto ficam a primeira e a última parte: "Donald John Trump" tiraria "tarifa"
+    ("Donald John Trump anuncia tarifa", {"Donald": "PROPN", "John": "PROPN", "Trump": "PROPN", "anuncia": "VERB"},
+     set(), ["donald", "trump", "tarifa", "anuncia"]),
+    # Dias e meses não identificam o assunto
+    ("Mina rompeu domingo Maceió após anos", {"rompeu": "VERB"}, {"generic"}, ["mina", "maceio", "apos", "rompeu"]),
+    # Em maiúsculas o modelo erra a classe ("TRUMP ANUNCIA" vira organização): ele recebe o texto em minúsculas
+    ("URGENTE STF CONDENA BOLSONARO A 27 ANOS DE PRISÃO", {"urgente": "ADJ", "condena": "VERB"},
+     {"acronyms", "generic", "fact_verbs"}, ["stf", "condena", "bolsonaro", "prisao"]),
+    # Verbo do fato disputa com os substantivos pela posição: "prisao" e "trama" aparecem em qualquer notícia
+    ("STF condena Bolsonaro por trama golpista e prisão",
+     {"STF": "PROPN", "Bolsonaro": "PROPN", "condena": "VERB", "por": "ADP"}, {"acronyms", "fact_verbs"},
+     ["stf", "condena", "bolsonaro", "trama"]),
+])
+def test_extract_keywords(settings, rules, text, tags, rules_on, expected):
+    service = keyword_service(settings, rules, tags, "acronyms" in rules_on, "generic" in rules_on,
+                              "fact_verbs" in rules_on)
+    assert service.extract_keywords(text) == expected
+
+
+def test_extract_keywords_prefers_specific_words(settings, rules):
+    keywords = keyword_service(settings, rules).extract_keywords(USER_CLAIM, USER_TITLE)
     assert len(keywords) == settings.verification_max_keywords
-    assert "ivermectina" in keywords
-    assert "eficacia" in keywords
+    assert {"ivermectina", "eficacia"} <= set(keywords)
 
 
-def test_extract_keywords_prioritizes_proper_nouns(settings, verification_config, rules):
-    service = build_service(settings, verification_config, rules, {})
+def test_extract_keywords_prioritizes_proper_nouns(settings, rules):
     text = "Fauci admitiu no Senado americano que Bolsonaro estava certo sobre o tratamento precoce."
-    keywords = service.extract_keywords(text)
+    keywords = keyword_service(settings, rules).extract_keywords(text)
     assert keywords[:2] == ["bolsonaro", "senado"]
     assert "fauci" in keywords
 
 
-def test_extract_keywords_keeps_acronyms(settings, verification_config, rules):
-    service = EvidenceSearchService(settings, rules.stopwords, [], acronyms=rules.acronyms)
-    keywords = service.extract_keywords("o stf condenou o bolsonaro e o governo vai taxar o pix")
-    assert keywords[:2] == ["stf", "pix"]
-
-
-def test_extract_keywords_detects_unknown_uppercase_acronym(settings, verification_config, rules):
-    service = EvidenceSearchService(settings, rules.stopwords, [], acronyms=rules.acronyms)
+def test_extract_keywords_handles_acronyms(settings, rules):
+    service = keyword_service(settings, rules, acronyms=True)
+    assert service.extract_keywords("o stf condenou o bolsonaro e o governo vai taxar o pix")[:2] == ["stf", "pix"]
+    # Sigla desconhecida em maiúsculas também vale; número romano não
     keywords = service.extract_keywords("As chuvas foram provocadas pelo HAARP, segundo o papa Leão XIV")
     assert keywords[0] == "haarp"
     assert "xiv" not in keywords
 
 
-def test_extract_keywords_ignores_case_in_shouting_text(settings, verification_config, rules):
-    service = EvidenceSearchService(settings, rules.stopwords, [], acronyms=rules.acronyms)
-    keywords = service.extract_keywords("URGENTE: STF CONDENA BOLSONARO A 27 ANOS DE PRISÃO")
-    assert keywords == ["stf", "bolsonaro", "condena", "prisao"]
-
-
-def test_extract_keywords_prefers_nouns_over_adjectives_and_verbs(settings, rules):
-    tagger = FakeTagger({"Donald": "PROPN", "anunciou": "VERB", "importados": "ADJ", "elevadas": "ADJ", "sobre": "ADP"})
-    service = EvidenceSearchService(settings, rules.stopwords, [], acronyms=rules.acronyms, tagger=tagger)
-    keywords = service.extract_keywords("Donald anunciou tarifas elevadas sobre produtos importados")
-    assert keywords == ["donald", "tarifas", "produtos", "anunciou"]
-
-
-def test_extract_keywords_keeps_sentence_order_over_word_length(settings, rules):
-    # Por tamanho, "categoria" e "medalha" tirariam "ouro" da busca
-    tagger = FakeTagger({"conquistou": "VERB", "acima": "ADV"})
-    service = EvidenceSearchService(settings, rules.stopwords, [], tagger=tagger)
-    keywords = service.extract_keywords("Beatriz Souza conquistou ouro acima da categoria medalha")
-    assert keywords == ["beatriz", "souza", "ouro", "categoria"]
-
-
-def test_extract_keywords_keeps_first_and_last_part_of_compound_names(settings, rules):
-    # Sem a regra, "Donald John Trump" tiraria "tarifa" da busca
-    tagger = FakeTagger({"Donald": "PROPN", "John": "PROPN", "Trump": "PROPN", "anuncia": "VERB"})
-    service = EvidenceSearchService(settings, rules.stopwords, [], tagger=tagger)
-    keywords = service.extract_keywords("Donald John Trump anuncia tarifa")
-    assert keywords == ["donald", "trump", "tarifa", "anuncia"]
-
-
 def test_extract_keywords_joins_names_through_connectors_and_keeps_acronyms(settings, rules):
-    names = {"Banco": "PROPN", "Central": "PROPN", "Brasil": "PROPN", "ONU": "PROPN", "do": "ADP", "e": "CCONJ"}
-    tagger = FakeTagger(names)
-    service = EvidenceSearchService(settings, rules.stopwords, [], acronyms=rules.acronyms, tagger=tagger)
+    tags = {"Banco": "PROPN", "Central": "PROPN", "Brasil": "PROPN", "ONU": "PROPN", "do": "ADP", "e": "CCONJ"}
+    service = keyword_service(settings, rules, tags, acronyms=True)
     keywords = service.extract_keywords("Banco Central do Brasil ONU e taxa")
-    assert "central" not in keywords
-    assert {"banco", "brasil", "onu", "taxa"} == set(keywords)
-
-
-def test_extract_keywords_ignores_generic_terms(settings, rules):
-    tagger = FakeTagger({"rompeu": "VERB"})
-    service = EvidenceSearchService(settings, rules.stopwords, [], tagger=tagger, generic_terms=rules.generic_terms)
-    keywords = service.extract_keywords("Mina rompeu domingo Maceió após anos")
-    assert keywords == ["mina", "maceio", "apos", "rompeu"]
-
-
-def test_extract_keywords_tags_shouting_text_in_lowercase(settings, rules):
-    # Em maiúsculas o modelo erra a classe ("TRUMP ANUNCIA" vira organização): ele recebe o texto em minúsculas
-    tagger = FakeTagger({"urgente": "ADJ", "condena": "VERB"})
-    service = EvidenceSearchService(settings, rules.stopwords, [], acronyms=rules.acronyms, tagger=tagger,
-                                    generic_terms=rules.generic_terms, fact_verb_stems=rules.fact_verb_stems)
-    keywords = service.extract_keywords("URGENTE STF CONDENA BOLSONARO A 27 ANOS DE PRISÃO")
-    assert keywords == ["stf", "condena", "bolsonaro", "prisao"]
-
-
-def test_fact_verb_competes_with_nouns_by_position(settings, rules):
-    # "condena" diz o fato; "prisao" e "trama" aparecem em qualquer notícia do julgamento
-    tagger = FakeTagger({"STF": "PROPN", "Bolsonaro": "PROPN", "condena": "VERB", "por": "ADP"})
-    service = EvidenceSearchService(settings, rules.stopwords, [], acronyms=rules.acronyms, tagger=tagger,
-                                    fact_verb_stems=rules.fact_verb_stems)
-    keywords = service.extract_keywords("STF condena Bolsonaro por trama golpista e prisão")
-    assert keywords == ["stf", "condena", "bolsonaro", "trama"]
+    assert set(keywords) == {"banco", "brasil", "onu", "taxa"}
 
 
 def test_other_verbs_stay_behind_the_nouns(settings, rules):
-    tagger = FakeTagger({"Donald": "PROPN", "anunciou": "VERB", "sobre": "ADP"})
-    service = EvidenceSearchService(settings, rules.stopwords, [], tagger=tagger, fact_verb_stems=rules.fact_verb_stems)
+    tags = {"Donald": "PROPN", "anunciou": "VERB", "sobre": "ADP"}
+    service = keyword_service(settings, rules, tags, fact_verbs=True)
     assert service.extract_keywords("Donald anunciou tarifas sobre produtos importados")[-1] != "anunciou"
 
 
 def test_extract_keywords_skips_dates_and_scores(settings, rules):
-    service = EvidenceSearchService(settings, rules.stopwords, [], acronyms=rules.acronyms)
-    keywords = service.extract_keywords("Brasil perde para o Japão de 3x2 no amistoso em 14/11/2026 na COP30")
+    text = "Brasil perde para o Japão de 3x2 no amistoso em 14/11/2026 na COP30"
+    keywords = keyword_service(settings, rules, acronyms=True).extract_keywords(text)
     assert "3x2" not in keywords
     assert "14/11/2026" not in keywords
     assert "cop30" in keywords
@@ -195,13 +190,10 @@ def test_news_date_adds_a_search_within_the_publication_window(settings, verific
     assert veja.periods[0] is None
     assert (date(2022, 12, 9) - window, date(2022, 12, 9) + window) in veja.periods
     assert all(period is None for period in folha.periods)
-
-
-def test_no_news_date_searches_without_period(settings, verification_config, rules):
-    veja = FakeSearchClient([])
-    service = build_service(settings, verification_config, rules, {"veja": veja})
+    # Sem a data da notícia, nenhuma busca por período
+    veja.periods.clear()
     service.search("Brasil perde para a Croácia nos pênaltis")
-    assert all(period is None for period in veja.periods)
+    assert veja.periods and all(period is None for period in veja.periods)
 
 
 def test_extra_query_uses_the_words_that_did_not_fit(settings, verification_config, rules):
@@ -226,3 +218,14 @@ def test_extra_query_results_are_merged_without_duplicates(settings, verificatio
     outcome = service.search(USER_CLAIM, USER_TITLE)
     assert len(lupa.queries) >= 2
     assert len(outcome.results[0].results) == 1
+
+
+def test_sentence_provider_searches_the_whole_claim_once(settings, verification_config, rules):
+    google, folha = FakeSearchClient([]), FakeSearchClient([])
+    clients = {"google_fact_check": google, "folha": folha}
+    outcome = build_service(settings, verification_config, rules, clients).search(
+        USER_CLAIM, USER_TITLE, reference_date=date(2026, 8, 13)
+    )
+    # Só a afirmação, sem nova tentativa nem janela de data
+    assert google.queries == [USER_CLAIM]
+    assert folha.queries[0] == " ".join(outcome.keywords)

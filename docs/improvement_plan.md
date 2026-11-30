@@ -1,0 +1,283 @@
+# Plano de melhoria: acertar mais sem decorar os dados
+
+Criado em 27/11/2026. Atualize a tabela "Andamento" a cada fase concluída.
+
+## Ponto de partida
+
+Avaliação completa offline (`python -m training.evaluate_verification --offline --split <grupo>`), sem data da notícia:
+
+| O que o caso é | Casos | Resposta certa | O sistema acertou |
+|---|---|---|---|
+| Notícia verdadeira | 154 | provavelmente verdadeira | 34 (22%) |
+| Notícia falsa | 116 | provavelmente falsa | 13 (11%) |
+| Opinião | 24 | inconclusivo | 24 (100%) |
+| Previsão | 26 | inconclusivo | 26 (100%) |
+| **Total** | **320** | | **97 (30%)** |
+
+| Métrica | Sem data | Com a data do evento |
+|---|---|---|
+| Acerto nas notícias verificáveis (verdadeiras + falsas) | 47 de 270 (17%) | 58 de 270 (22%) |
+| Cobertura (o sistema decide, não diz inconclusivo) | 48 (18%) | 59 (22%) |
+| Precisão quando decide | 47 de 48 (98%) | 58 de 59 (98%) |
+| Erros graves (verdadeira ↔ falsa) | 1 (grupo de teste) | 1 (grupo de teste) |
+
+Ligação das evidências nos 489 pares rotulados (`python -m training.evidence_pairs`):
+
+| Tipo | Recall | Precisão |
+|---|---|---|
+| Checagem | 9% (7 de 77) | 88% a 100% |
+| Reportagem | 52% (34 de 66) | 77% |
+
+### Onde os erros estão (primeira etapa que falha)
+
+| Etapa | Treino | Validação | Teste |
+|---|---|---|---|
+| Busca não traz o resultado certo | 36% | 32% | 35% |
+| Checagem não ligada à frase | 23% | 25% | 20% |
+| Resultados sem relação | 10% | 16% | 20% |
+| Frase errada | 10% | 11% | 15% |
+| Reportagem fraca ou neutra | 9% | 11% | 5% |
+| Reportagem fora da janela de data | 9% | 5% | 0% |
+
+## Regras para não decorar os dados (valem para todas as fases)
+
+1. **Nenhuma regra com termos de um caso.** Nada de pôr "Collor", "Faustão" ou "HAARP" em listas do `analysis_rules.json`. Toda mudança precisa ser um mecanismo geral da língua ou da busca.
+2. **A validação decide e o teste só confirma.** Uma mudança só fica se melhorar a validação sem erro grave. O teste só é rodado ao fechar uma versão, e nunca se ajusta nada olhando para ele.
+3. **Um conjunto novo, de fora do tempo.** Coletar de 50 a 80 casos de notícias posteriores ao conjunto atual (de dezembro de 2026 em diante), rotulados antes de rodar o sistema.
+4. **Dados e modelos externos no lugar dos nossos.** Frequência de palavras de um corpus geral do português, modelos treinados em bases públicas (como o ASSIN2) e checagens de agências. Nada ajustado nos 320 casos.
+5. **Diário de mudanças.** Para cada mudança, registrar o acerto no treino e na validação na tabela "Andamento". Se o treino sobe e a validação não, a mudança é revertida.
+
+## Fase 0: medição (base) — concluída em 27/11/2026
+
+- Métricas principais: **cobertura** (hoje 18%) e **precisão quando decide** (hoje 98%). Meta: subir a cobertura mantendo a precisão em 95% ou mais e zero erro grave.
+  - Feito: o relatório da avaliação completa abre com a seção "Notícias verificáveis" (acerto, cobertura, precisão quando decide, erros graves), só com verdadeiras e falsas.
+- Montar o conjunto fora do tempo da regra 3.
+  - Feito: `tests/data/out_of_time_cases.json`, com 60 casos de outubro e novembro de 2026 (30 verdadeiros e 30 falsos), escritos no estilo do usuário e rotulados pela fonte antes de rodar o sistema. Rodar com `python -m training.evaluate_verification --split out_of_time`; como o teste, só mostra totais.
+  - Fontes: verdadeiras da Agência Brasil (Creative Commons; o sistema **não** consulta essa fonte); falsas das checagens do Boatos.org (o sistema **consulta** essa fonte).
+
+### Resultado no conjunto fora do tempo (27/11/2026)
+
+| | Sem data | Com data |
+|---|---|---|
+| Acerto nas verificáveis | 27 de 60 (45%) | 27 de 60 (45%) |
+| Verdadeiras certas | 9 de 30 (30%) | 9 de 30 (30%) |
+| Falsas certas | 18 de 30 (60%) | 18 de 30 (60%) |
+| Precisão quando decide | 27 de 27 (100%) | 27 de 27 (100%) |
+| Erros graves | 0 | 0 |
+
+Leitura:
+- **O sistema não perdeu desempenho em fatos novos.** Ficou acima do conjunto principal (45% × 17%) e não teve nenhum erro grave. Isso indica que as regras não ficaram presas aos 320 casos.
+- **O número das falsas está inflado por viés de seleção:** os boatos vieram do Boatos.org, que o sistema consulta, então a checagem certa quase sempre existe na busca. O número que compara melhor com o conjunto principal é o das **verdadeiras: 30% × 22%**.
+- Onde os 33 erros aconteceram: busca sem o resultado certo, 45%; checagem não ligada à frase, 27%; frase errada, 9%; reportagem fraca, 9%; resultados sem relação, 6%; evidências conflitantes, 3%.
+- Melhoria futura: acrescentar boatos de agências que o sistema só alcança pela Google Fact Check (Aos Fatos, Lupa, Comprova), para reduzir o viés.
+
+## Fase 1: busca (cerca de 1/3 dos erros)
+
+| Ação | Por que é geral |
+|---|---|
+| Escolher as palavras-chave pela raridade (IDF) calculada num corpus externo do português, e manter números ("50%", "27 anos") | Hoje entram palavras genéricas ("presidente", "estados", "comitê"); a raridade vem da língua, não dos casos |
+| Fazer mais de uma consulta por fonte (nomes + verbo principal; substantivos da frase) | Já testado: a busca subiu de 71% para 75%, mas trouxe 1 erro grave. Reavaliar junto com as travas atuais |
+| Lematizar ("morreu" → "morrer", "taxado" → "taxar") com o spaCy, que já está no projeto | Aproxima variações da mesma palavra em qualquer frase |
+| Fontes para notícias verdadeiras: índice local do RSS da Agência Brasil (licença CC). **Wikipedia/Wikimedia: não usar (decisão de 30/11/2026)** | Só 22% das verdadeiras são reconhecidas |
+
+**Meta:** o resultado certo vir na busca em 75% dos casos da validação (hoje 69%).
+
+### Achados da fase 1 (em andamento)
+
+- **Nos 46 casos de treino em que a busca falha, as palavras esperadas quase sempre já estão entre as escolhidas.** Por exemplo, as esperadas `papa, francisco, morre` estão dentro das escolhidas `papa, francisco, morre, vaticano`. O problema principal não é a escolha das palavras.
+- **Causa provável: só 5 resultados por fonte** (`VERIFICATION_MAX_RESULTS=5`, valor da configuração inicial, nunca ajustado). Para "papa francisco morre vaticano", os 5 primeiros da Veja são sobre o conclave; a matéria da morte fica fora.
+- Não rodar duas gravações ao mesmo tempo: cada uma regrava o arquivo de cache inteiro.
+
+### 10 resultados por fonte + piso de relevância das reportagens — adotado em 30/11/2026
+
+Buscas dos 320 casos gravadas de novo com 10 resultados (cerca de 30 minutos nas duas passagens). Acerto nas notícias verificáveis, **sem data**, e erros graves (treino / validação / teste):
+
+| Combinação | Treino | Validação | Teste | Erros graves |
+|---|---|---|---|---|
+| A. 5 resultados, sem piso (antes) | 19% | 18% | 11% | 0 / 0 / 1 |
+| B. 10 resultados, sem piso | 23% | 21% | 16% | **1** / 0 / 1 |
+| C. 5 resultados, piso 0,3 | 16% | 16% | 9% | 0 / 0 / 0 |
+| **D. 10 resultados, piso 0,3 (adotada)** | 18% | 19% | 11% | 0 / 0 / 1 |
+
+Com a data do evento, a D fica em 29% / 19% / 13% (antes, 27% / 16% / 11%).
+
+- **A B acerta mais, mas criou um erro grave:** "A partir de agora o governo vai taxar o Pix" (falso) saiu verdadeiro. A manchete da Folha "EUA decidem taxar produtos do Brasil em 25% após investigação comercial sobre Pix e etanol" recebeu 0,88 do modelo, com relevância de só 0,25. As reportagens podiam sustentar só pela nota do modelo, sem mínimo de palavras em comum (as checagens já tinham `verdict_min_relevance = 0,4`).
+- **Piso novo `REPORT_MIN_RELEVANCE = 0,3`**, escolhido nos pares rotulados de treino (nunca na validação): precisão das reportagens de 77% para 84% (6 ligações erradas em vez de 10, com 31 certas em vez de 34).
+- **A D é a única que melhora a validação sem erro grave novo.** Por isso foi a adotada (regra 2).
+- **Custo:** cada análise passa 5,1 candidatos pelo modelo NLI, contra 3,4 antes (cerca de 50% a mais de inferências). As buscas continuam em paralelo.
+- A busca achar o resultado certo foi de 63% para 69% no treino e de 56% para 62% no teste, mas caiu de 69% para 67% na validação.
+- Versão das regras: `evidence-rules-6` (config, `.env` e `.env.example`).
+- Conjunto fora do tempo (60 casos de 2026) com a configuração nova: **45%**, com 100% de precisão e nenhum erro grave, igual a antes. A mudança não piorou nada em fatos novos.
+
+### Consulta extra por fonte — adotada em 30/11/2026
+
+`VERIFICATION_EXTRA_QUERY_KEYWORDS=3`: além da consulta principal, cada site recebe uma consulta com a palavra principal e as 3 seguintes que não couberam. Antes estava desligada porque criava 1 erro grave na validação. Com o piso de relevância das reportagens, isso não acontece mais.
+
+| Grupo | Sem data: antes → depois | Com data: antes → depois | Erros graves |
+|---|---|---|---|
+| Treino | 18% → **22%** | 29% → **31%** | 0 → 0 |
+| Validação | 19% → **21%** | 19% → 19% | 0 → 0 |
+| Teste | 11% → 11% | 13% → **16%** | 1 → 1 (o mesmo) |
+| Fora do tempo (2026) | 45% → **47%** | 45% → **47%** | 0 → 0 |
+
+- A busca achar o resultado certo: treino de 69% para 72%; teste de 62% para 67%; validação igual (67%).
+- **Custo:** cada site pode fazer até 4 consultas em sequência. A busca da Folha demora 9 s em algumas combinações de palavras (contra 3 s numa consulta comum), acima do limite de 5 s por requisição. Nos 320 casos, isso aconteceu com 1 consulta (`uppercase-lula-sosia`); nesse caso a análise sai "parcial", sem a Folha. Essa resposta foi gravada uma vez com limite maior, só para o cache ficar completo e a trava de erros graves funcionar.
+- Versão das regras: `evidence-rules-7` (config, `.env` e `.env.example`).
+
+### Balanço da fase 1 (30/11/2026)
+
+Meta: o resultado certo vir na busca em 75% dos casos da validação. **Não atingida:** ficou em 67%, contra 69% no início. Mesmo assim, o acerto nas verificáveis subiu em todos os grupos sem nenhum erro grave novo:
+
+| Acerto nas verificáveis, sem data | Início | Fim da fase 1 |
+|---|---|---|
+| Treino | 19% | **22%** |
+| Validação | 18% | **21%** |
+| Teste | 11% | 11% |
+| Fora do tempo (2026) | 45% | **47%** |
+
+Ações da fase 1 que não foram feitas: palavras-chave por raridade (IDF) com corpus externo (os achados mostraram que a escolha das palavras não é o problema principal), lematização e índice do RSS da Agência Brasil. A Wikipedia foi descartada por decisão do usuário.
+
+Onde os erros de treino estão agora: busca sem o resultado certo, 28% (era 36%); checagem não ligada à frase, 28%; reportagem fraca ou fora da janela, 22%; resultados sem relação, 9%; frase errada, 9%. **A ligação das checagens empatou com a busca como maior gargalo**, o que reforça a fase 3 (juiz local).
+
+### Para retomar a fase 1 (concluído em 30/11/2026; mantido como referência)
+
+Rodar uma gravação de cada vez, nesta ordem. Cada comando reaproveita o cache e busca só o que falta; para interromper sem perder nada, use Ctrl+C (o cache é salvo ao sair).
+
+1. Terminar os casos de 2026 com a configuração adotada e medir o conjunto fora do tempo:
+   ```bash
+   python -m training.evaluate_verification --split out_of_time
+   python -m training.evaluate_verification --split out_of_time --event-date
+   ```
+2. Testar a consulta extra por fonte (última ação da fase 1), sem mudar o `.env`:
+   ```bash
+   VERIFICATION_EXTRA_QUERY_KEYWORDS=3 python -m training.evaluate_verification --split all
+   VERIFICATION_EXTRA_QUERY_KEYWORDS=3 python -m training.evaluate_verification --split all --event-date
+   ```
+   Depois comparar com `--offline` por grupo (treino, validação, teste), com e sem a variável, e só adotar se a validação melhorar sem erro grave novo.
+3. Se algum teste de `test_serious_errors` reclamar de "busca sem gravação", rodar de novo a gravação do grupo indicado (sem `--offline`): ela completa só as buscas que falharam.
+
+## Fase 2: reportagens com o mesmo sujeito e outro fato (precisão)
+
+Nos pares rotulados, 10 reportagens sustentam de forma errada, como "STF condena **Eduardo** Bolsonaro a **1 ano**" × "STF condena Bolsonaro a **27 anos**".
+
+- Aplicar às reportagens a comparação de números que hoje só vale para checagens.
+- Quando a frase traz o nome completo do sujeito, exigir que a manchete não traga outro nome junto ("Eduardo").
+
+**Meta:** precisão nas reportagens de 77% para 90% ou mais, medida nos pares.
+
+### Resultado da fase 2 — concluída em 30/11/2026
+
+Precisão das reportagens nos pares rotulados:
+
+| Etapa | Ligadas certas | Ligadas erradas | Precisão |
+|---|---|---|---|
+| Início do plano | 34 | 10 | 77% |
+| Piso de relevância 0,3 (feito na fase 1) | 31 | 6 | 84% |
+| **+ pena de prisão e trava de números nas reportagens** | 31 | 5 | **86%** |
+
+**Meta de 90% não atingida.**
+
+O que foi feito:
+- **Pena de prisão como medida** (`sentence`): "N ano(s) [e M meses] de prisão/reclusão/detenção". Antes só eram comparadas idade ("aos 96 anos"), porcentagem e dinheiro. "70 anos no trono" e "30 anos de debate" continuam ignorados: o teste antigo registrava que números sem unidade clara não dizem o que medem.
+- **A trava de números passou a valer para reportagens** (antes só para checagens): idade, pena, porcentagem ou valor diferentes deixam a reportagem neutra.
+
+O que não foi feito, e por quê:
+- **Sujeito com outro nome junto ("Eduardo"):** não resolve o caso real. A frase "STF CONDENA BOLSONARO" traz só o sobrenome, e o sistema não tem como saber se é o Jair ou o Eduardo; exigir o mesmo nome barraria também "Jair Bolsonaro" sustentando "Bolsonaro". A pena (27 × 1 ano) resolve o caso.
+- **Subir o limiar do modelo nas reportagens:** as 5 ligações erradas restantes têm notas de 0,55 a 0,99, misturadas com as certas ("Trump fica atrás de Kamala em Iowa" sustenta "Trump venceu Kamala"; "STF retoma julgamento sobre porte" sustenta "STF liberou o porte"). Nenhum limiar separa: é o limite do NLI, o mesmo das checagens.
+
+Avaliação completa (acerto nas verificáveis):
+
+| Grupo | Sem data: antes → depois | Com data: antes → depois | Erros graves |
+|---|---|---|---|
+| Treino | 22% → 21% | 31% → 30% | 0 → 0 |
+| Validação | 21% → 21% | 19% → 19% | 0 → 0 |
+| Teste | 11% → 11% | 16% → 16% | 1 → 1 |
+| Fora do tempo (2026) | 47% → 47% | 47% → 47% | 0 → 0 |
+
+O caso perdido no treino (`uppercase-bolsonaro-condenado`) era um **acerto por sorte**: "STF CONDENA BOLSONARO A 27 ANOS" saía verdadeiro por causa da matéria sobre Eduardo Bolsonaro condenado a 1 ano. Confirmar uma notícia com a prova errada é o que a fase quer evitar, então a perda é correta. Versão das regras: `evidence-rules-8`.
+
+## Fase 3: ligação das checagens (cerca de 1/4 dos erros)
+
+Nem o NLI (mDeBERTa e bge-m3) nem a similaridade semântica (MiniLM) distinguem "o mesmo boato" de "outro boato sobre o mesmo tema". Detalhes em "Já testado e descartado".
+
+- **Juiz local:** um modelo de linguagem pequeno rodando na máquina, por exemplo o Qwen2.5-7B-Instruct via Ollama (licença Apache 2.0, gratuito). Ele seria chamado só para as checagens que passam pelas travas, com uma pergunta fechada: "a checagem desmente a mesma alegação? MESMA / OUTRA / SÓ UM DETALHE".
+- **Antes de integrar, medir nos 489 pares.** Só entra se a precisão for de 95% ou mais. "Faustão furou fila" × "Faustão conseguiu o transplante" e "Bolsonaro inocentado" × "Bolsonaro inelegível" servem como trava.
+- **Custo:** cerca de 5 a 8 GB de RAM e alguns segundos por checagem na CPU.
+
+**Meta:** recall das checagens de 9% para 40% ou mais, sem nenhuma ligação errada nos pares de risco.
+
+## Fase 4: frase e data
+
+- **Várias afirmações** (hoje 14% de acerto da frase): separar e verificar cada uma, devolvendo a mais verificável.
+- **Sem data:** estimar a data do fato pela data da evidência mais forte, em vez de usar a data da análise.
+
+### Parte 1 (várias afirmações) — concluída em 30/11/2026
+
+Os 18 casos com várias afirmações do conjunto são todos boatos falsos, e antes nenhum tinha o veredito certo. A detecção exige 3 ou mais partes (com 2, frases normais viravam alarme falso) e reconhece 9 dos 18; essa regra foi mantida.
+
+Como ficou (`VerificationService.check_parts` e `IntentService.claims_to_verify`):
+1. **A frase inteira é verificada primeiro**, como antes.
+2. **Só se ela ficar inconclusiva**, as partes são verificadas na ordem (no máximo `MULTIPLE_CLAIMS_MAX_CHECKED = 3`). **A primeira parte desmentida decide**, e o resultado mostra essa parte. Uma parte confirmada nunca decide pelo texto todo.
+3. **Parte sem sujeito recebe o da primeira**, só quando a concordância é segura: infinitivo só com auxiliar ("O PT **vai**" + "distribuir mamadeira…" vira "O PT vai distribuir mamadeira…"); verbo conjugado só se singular e plural combinarem ("colocaram um sósia" não recebe "O Lula"). Sem análise morfológica, por terminação (-ar/-er/-ir; -am/-em/-ão).
+
+Por que a frase inteira vem antes: a detecção dá **12 alarmes falsos** em notícias verdadeiras ("Terremoto de magnitude 7,7 atinge Mianmar…", "A ponte que liga Tocantins e Maranhão desabou"). Verificar só os pedaços pioraria esses casos; com a frase inteira primeiro, eles mantêm o resultado de antes.
+
+| Acerto nas verificáveis | Sem data: antes → depois | Com data: antes → depois | Erros graves |
+|---|---|---|---|
+| Treino | 21% → **23%** | 30% → **32%** | 0 → 0 |
+| Validação | 21% → **24%** | 19% → **22%** | 0 → 0 |
+| Teste | 11% → **18%** | 16% → **22%** | 1 → 1 (o mesmo) |
+| Fora do tempo (2026) | 47% → 47% | 47% → 47% | 0 → 0 |
+
+Só os textos com várias afirmações: acerto de 0% para 43% (treino), 50% (validação) e 29% (teste).
+
+**Custo:** texto com várias afirmações e frase inteira inconclusiva faz até 4 verificações em sequência (frase + 3 partes), cada uma com sua busca, então pode levar várias vezes o tempo de uma análise comum. Nos demais textos, nada muda. Versão das regras: `evidence-rules-9`.
+
+### Ano na frase (correção de 30/11/2026, a partir de um teste manual)
+
+"Lula venceu as eleições de 2026 ?" saía inconclusiva, embora a busca trouxesse matérias certas ("os 13 estados em que Lula venceu Flávio no 2º turno"). O ano ficava na hipótese do modelo, e nenhuma manchete o cita: 0,001 com "de 2026" contra 0,95 sem o ano.
+
+- **O ano sai da hipótese** ("de/em/no ano de 2026"), como já acontecia com datas completas. A data continua sendo conferida pela janela de publicação.
+- **O ano virou medida na trava de números**, só com preposição ("de 2026", "em 2022", "desde", "até") ou dentro de data ("14/11/2026"); número solto ("pagar 2000") não conta. Frase e manchete com anos diferentes não se ligam.
+- Resultado: verificáveis sem data, treino 23% → 24% e validação igual (24%); com data, validação 22% → 24%. Teste e 2026 iguais, nenhum erro grave novo. Nos pares, reportagens ligadas certas de 31 para 32, erradas iguais (5). O caso do teste manual passou a sair "provavelmente verdadeira". Versão `evidence-rules-10`.
+- **Teste instável já existente (corrigido em 30/11/2026):** `test_create_returns_report_with_evidences` falhava conforme a ordem dos testes. A resposta do POST trazia a data de acesso com fuso ("Z"); a leitura do SQLite de teste, sem fuso. Correção: o tipo `UtcDateTime` (`app/schemas/common.py`) faz toda data da resposta sair em UTC (data sem fuso é tratada como UTC, que é como o sistema grava). Usado em `created_at`, `analyzed_at` e `accessed_at`. O teste novo `test_dates_are_utc_whether_read_from_memory_or_database` força a releitura do banco e falha sem a correção.
+
+### Parte 2 (data estimada) — não feita
+
+A avaliação com a data **real** do evento é o teto dessa ideia, e ela não melhora a validação (21% sem data × 19% com data) nem os casos de 2026 (47% × 47%). Uma data estimada seria pior que a real, então a mudança não passaria pela regra 2.
+
+## Ordem sugerida
+
+| # | Fase | Custo | Impacto esperado |
+|---|---|---|---|
+| 1 | Fase 0 (medição) — **concluída** | baixo | base para tudo |
+| 2 | Fase 2 (reportagens) — **concluída** (precisão 77% → 86%; meta de 90% não atingida) | baixo | precisão, protege contra erro grave |
+| 3 | Fase 1 (busca) — **concluída** | médio | o maior volume de erros |
+| 4 | Fase 3 (juiz local) | alto | o maior ganho nas notícias falsas |
+| 5 | Fase 4 (frase e data) — parte 1 **concluída**; parte 2 descartada (o teto com a data real não melhora a validação) | médio | complementar |
+
+Estimativa cautelosa, se as fases 1 a 3 baterem as metas na validação: acerto nas notícias verificáveis de 17% para algo entre 35% e 45%. O teste e o conjunto fora do tempo dizem se isso se mantém.
+
+## Já testado e descartado
+
+| O quê | Resultado | Por que não ficou |
+|---|---|---|
+| Modelo NLI maior (bge-m3-zeroshot-v2.0) | Mesmo acerto nos pares (checagem 1 de 7, reportagem 4 de 6), 3× mais lento | Sem ganho |
+| Classificador (regressão logística) no lugar dos limiares | Empatou nas reportagens; nas checagens, precisão de 50% a 60% × 88% das regras | Falta um sinal de "mesmo boato"; as características são lexicais |
+| Similaridade semântica (paraphrase-multilingual-MiniLM-L12-v2) | Separa um pouco (mediana 0,67 × 0,53), mas dá 0,92 para "Faustão furou fila" × "conseguiu o transplante" | Ligaria quase tantas checagens erradas quanto certas |
+| Resumo da checagem na conferência de nomes e na relevância | 1 erro grave na validação | Ficou só na nota do modelo |
+| Poder360 como fonte | API leva cerca de 20 s por consulta | Acima do limite de 12 s da verificação |
+| Wikipedia como fonte (pelo api.wikimedia.org) | Cliente chegou a ser escrito e testado em 30/11/2026, mas não foi medido | Decisão do usuário: não usar a Wikimedia. Código removido |
+
+## Andamento
+
+| Data | Fase | Mudança | Treino (sem data) | Validação (sem data) | Erros graves | Ficou? |
+|---|---|---|---|---|---|---|
+| 27/11/2026 | — | Ponto de partida | 29% | 31% | 0 / 0 / 1 | — |
+| 27/11/2026 | 0 | Métricas de cobertura e precisão no relatório; conjunto fora do tempo (60 casos de 2026): 45% de acerto, 100% de precisão, 0 erro grave | 29% | 31% | 0 / 0 / 1 / 0 | sim |
+| 30/11/2026 | 1 | 10 resultados por fonte + piso de relevância 0,3 nas reportagens. Verificáveis sem data: treino 19% → 18%, validação 18% → 19%, teste 11% → 11%. Com data: 27% → 29%, 16% → 19%, 11% → 13% | 28% | 32% | 0 / 0 / 1 | sim |
+| 30/11/2026 | 1 | 10 resultados por fonte sem o piso: verificáveis 23% / 21% / 16% | — | — | **1** / 0 / 1 | não (erro grave novo) |
+| 30/11/2026 | 1 | Consulta extra por fonte (3 palavras). Verificáveis sem data: treino 18% → 22%, validação 19% → 21%, teste 11% → 11%, 2026: 45% → 47% | 31% | 33% | 0 / 0 / 1 / 0 | sim |
+| 30/11/2026 | 2 | Pena de prisão como medida + trava de números nas reportagens. Precisão das reportagens nos pares: 84% → 86%. Verificáveis sem data: treino 22% → 21% (acerto por sorte perdido), validação, teste e 2026 iguais | 30% | 33% | 0 / 0 / 1 / 0 | sim |
+| 30/11/2026 | 4 | Várias afirmações verificadas por parte (frase inteira primeiro; parte desmentida decide). Verificáveis sem data: treino 21% → 23%, validação 21% → 24%, teste 11% → 18%, 2026 igual | 32% | 36% | 0 / 0 / 1 / 0 | sim |
+| 30/11/2026 | 4 | Ano fora da hipótese do modelo + ano na trava de números. Verificáveis sem data: treino 23% → 24%; com data, validação 22% → 24% | 33% | 36% | 0 / 0 / 1 / 0 | sim |

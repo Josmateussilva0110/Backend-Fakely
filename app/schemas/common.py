@@ -1,12 +1,22 @@
 import math
-from datetime import datetime
-from typing import Generic, TypeVar
+from datetime import UTC, datetime
+from typing import Annotated, Generic, TypeVar
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 from app.core.config import get_settings
 
 T = TypeVar("T")
+
+
+def as_utc(value: datetime) -> datetime:
+    # O PostgreSQL devolve a data com fuso; o SQLite, sem. O sistema grava em UTC (datetime.now(UTC)),
+    # então data sem fuso é UTC: a resposta sai igual vindo da memória ou do banco
+    return value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
+
+
+# Data e hora da resposta, sempre em UTC (ISO 8601 com "Z")
+UtcDateTime = Annotated[datetime, AfterValidator(as_utc)]
 
 _settings = get_settings()
 

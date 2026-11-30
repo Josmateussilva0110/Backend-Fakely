@@ -29,6 +29,8 @@
     {"key": "cnn_brasil", "name": "CNN Brasil", "category": "news_outlet", "domains": ["cnnbrasil.com.br"]},
     {"key": "bbc", "name": "BBC", "category": "news_outlet", "domains": ["bbc.com"]},
     {"key": "veja", "name": "Veja", "category": "news_outlet", "domains": ["veja.abril.com.br"]},
+    {"key": "poder360", "name": "Poder360", "category": "news_outlet", "domains": ["poder360.com.br"]},
+    {"key": "agencia_publica", "name": "Agência Pública", "category": "news_outlet", "domains": ["apublica.org"]},
     {"key": "exame", "name": "Exame", "category": "news_outlet", "domains": ["exame.com"]},
     {"key": "nexo", "name": "Nexo Jornal", "category": "news_outlet", "domains": ["nexojornal.com.br"]},
     {"key": "reuters", "name": "Reuters", "category": "news_outlet", "domains": ["reuters.com"]},

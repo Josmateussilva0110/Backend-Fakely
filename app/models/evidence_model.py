@@ -33,4 +33,6 @@ class Evidence(Base):
     entailment: Mapped[float | None] = mapped_column(Float)
     stance: Mapped[str] = mapped_column(String(20), nullable=False)
     verdict: Mapped[str | None] = mapped_column(String(10))
+    # Classificação da agência ("Falso", "Enganoso"), quando a checagem veio de uma API de checagem
+    rating: Mapped[str | None] = mapped_column(String(NAME_MAX_LENGTH))
     independent: Mapped[bool] = mapped_column(Boolean, nullable=False)

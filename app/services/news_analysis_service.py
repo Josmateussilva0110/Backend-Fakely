@@ -2,6 +2,7 @@ from dataclasses import asdict
 from datetime import date
 
 from app.core.exceptions import NotFoundError
+from app.models.evidence_model import NAME_MAX_LENGTH as EVIDENCE_NAME_MAX_LENGTH
 from app.models.evidence_model import TITLE_MAX_LENGTH as EVIDENCE_TITLE_MAX_LENGTH
 from app.models.evidence_model import Evidence
 from app.models.news_analysis_model import NewsAnalysis
@@ -109,7 +110,8 @@ def to_analysis(report: VerificationReport) -> NewsAnalysis:
 def to_evidence(item: EvidenceItem) -> Evidence:
     return Evidence(
         position=item.position,
-        source_name=item.source_name,
+        # Nome do publicador e classificação podem vir de uma API externa, sem limite de tamanho
+        source_name=item.source_name[:EVIDENCE_NAME_MAX_LENGTH],
         organization=item.organization,
         category=item.category,
         retrieved_via=item.retrieved_via,
@@ -122,5 +124,6 @@ def to_evidence(item: EvidenceItem) -> Evidence:
         entailment=item.entailment,
         stance=item.stance,
         verdict=item.verdict,
+        rating=item.rating[:EVIDENCE_NAME_MAX_LENGTH] if item.rating else None,
         independent=item.independent,
     )

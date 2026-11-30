@@ -19,10 +19,18 @@ from app.services.text_processing_service import describe_style_signals, extract
 METHOD_EVIDENCE_RULES = "evidence_rules"
 VERIFICATION_DISABLED_NOTICE = "A busca de evidências está desativada neste ambiente."
 MULTIPLE_CLAIMS_NOTICE = (
-    "O texto parece trazer mais de uma afirmação; só a principal foi verificada. "
-    "Para conferir as outras, envie cada uma separadamente."
+    "O texto parece trazer mais de uma afirmação; cada uma foi verificada e o resultado é o da afirmação "
+    "mostrada (uma desmentida já basta). Para ver o detalhe das outras, envie cada uma separadamente."
 )
 PREDICTION_NOTICE = "O texto fala de algo que ainda aconteceria. Se for uma previsão, só poderá ser verificada depois."
+
+
+@dataclass(frozen=True)
+class CheckedClaim:
+    claim: str
+    outcome: SearchOutcome
+    evidences: list[EvidenceItem]
+    decision: Decision
 
 
 @dataclass(frozen=True)
@@ -119,16 +127,53 @@ class VerificationService:
             return skipped(None, "insufficient_text")
         if not self.search_enabled:
             return skipped(claim, "verification_unavailable")
-        outcome = self.search_service.search(claim, title, reference_date=published_at)
+        checked = self.check_claim(claim, title, published_at)
         # Sem palavras-chave suficientes não há busca possível
-        if outcome is None:
+        if checked is None:
             return skipped(claim, "insufficient_text")
+        if intent == Intent.MULTIPLE_CLAIMS:
+            checked = self.check_parts(claim, title, published_at, checked)
 
+        intent = settle_prediction(intent, checked.decision)
+        status = search_status(checked.outcome)
+        return self._build(
+            checked.claim,
+            intent,
+            checked.decision,
+            checked.evidences,
+            checked.outcome,
+            style_indicators,
+            assessment,
+            status,
+        )
+
+    def check_claim(self, claim: str, title: str | None, published_at: date | None) -> CheckedClaim | None:
+        assert self.search_service is not None and self.evidence_service is not None
+        outcome = self.search_service.search(claim, title, reference_date=published_at)
+        if outcome is None:
+            return None
         evidences = self.evidence_service.build_evidences(outcome, claim, title, reference_date=published_at)
-        decision = self.decision_service.decide(evidences, outcome.sources_checked)
-        intent = settle_prediction(intent, decision)
-        status = search_status(outcome)
-        return self._build(claim, intent, decision, evidences, outcome, style_indicators, assessment, status)
+        return CheckedClaim(claim, outcome, evidences, self.decision_service.decide(evidences, outcome.sources_checked))
+
+    def check_parts(
+        self, claim: str, title: str | None, published_at: date | None, whole: CheckedClaim
+    ) -> CheckedClaim:
+        """Texto com várias afirmações e frase inteira inconclusiva: a primeira parte desmentida decide.
+
+        "O PT vai fechar as igrejas, distribuir mamadeira erótica e acabar com o Pix": um boato desmentido
+        basta para a mensagem espalhar desinformação. Parte confirmada nunca decide pelo texto todo, e a
+        frase inteira vem antes: a detecção também divide frases normais ("A ponte que liga Tocantins e
+        Maranhão desabou"), que continuam com o resultado de sempre.
+        """
+        # Frase inteira já decidida (desmentida ou confirmada) não é trocada por uma parte
+        if whole.decision.classification != Classification.INCONCLUSIVE:
+            return whole
+        parts = self.intent_service.claims_to_verify(claim)[: self.settings.multiple_claims_max_checked]
+        for part in parts:
+            checked = self.check_claim(part, title, published_at)
+            if checked is not None and checked.decision.classification == Classification.LIKELY_FALSE:
+                return checked
+        return whole
 
     def detect_style(self, text: str, title: str | None) -> list[str]:
         """Sinais de estilo: alertas exibidos ao usuário, sem peso na decisão."""

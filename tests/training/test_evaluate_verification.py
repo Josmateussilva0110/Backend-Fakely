@@ -27,6 +27,7 @@ from training.evaluate_verification import (
     RecordingSearchClient,
     SearchStore,
     diagnose,
+    format_checkable,
     format_errors,
     format_search,
     is_right_result,
@@ -199,6 +200,22 @@ def test_validation_errors_are_counted_but_never_listed():
     assert "1 de validação ou teste não listados" in report
 
 
+def test_checkable_metrics_ignore_opinions_and_count_coverage():
+    opinion = ClaimCase(**{**CASE.__dict__, "id": "opinion", "veracity": "opinion"})
+    right, unsure = make_report(Classification.LIKELY_FALSE), make_report(Classification.INCONCLUSIVE)
+    outcomes = [
+        CaseOutcome(CASE, right, Classification.LIKELY_FALSE, True, 3, STAGE_OK),
+        CaseOutcome(CASE, unsure, Classification.LIKELY_FALSE, True, 3, STAGE_WEAK),
+        # Opinião acerta só por ser inconclusiva: fica fora das métricas principais
+        CaseOutcome(opinion, unsure, Classification.INCONCLUSIVE, True, 3, STAGE_OK),
+    ]
+    lines = format_checkable(outcomes)
+    assert lines[0].endswith(": 2")
+    assert lines[1].split()[-1] == "50%"  # acerto
+    assert lines[2].split()[-1] == "50%"  # cobertura
+    assert lines[3].split()[-1] == "100%"  # precisão quando decide
+
+
 def stems(text: str) -> set[str]:
     # Como EvidenceService.stems: palavras com menos de 3 letras não geram radical
     return {token[:5] for token in tokenize(normalize_text(text)) if len(token) >= 3}
@@ -248,15 +265,12 @@ def test_search_funnel_counts_lucky_hits():
     assert total == ["total", "3", "67%", "33%", "67%", "1"]
 
 
-def test_right_result_accepts_keyword_alternatives():
-    title = make_result("Lula foi operado por hemorragia intracraniana", "https://cnn.org/3")
-    assert is_right_result(title, ("lula", "cirurgia|operado", "hemorragia"), stems)
-    assert not is_right_result(title, ("lula", "cirurgia", "hemorragia"), stems)
-
-
-def test_short_alternative_matches_the_whole_word():
+@pytest.mark.parametrize(("title", "expected_keywords", "right"), [
+    ("Lula foi operado por hemorragia intracraniana", ("lula", "cirurgia|operado", "hemorragia"), True),
+    ("Lula foi operado por hemorragia intracraniana", ("lula", "cirurgia", "hemorragia"), False),
     # "5g" não tem radical (menos de 3 letras): sem a palavra inteira, casaria com qualquer manchete
-    title = make_result("Tecnologia 5G está ligada ao surgimento do novo coronavírus", "https://boatos.org/4")
-    assert is_right_result(title, ("antenas|5g", "coronavirus"), stems)
-    other = make_result("Novo coronavírus chega ao Brasil", "https://boatos.org/5")
-    assert not is_right_result(other, ("antenas|5g", "coronavirus"), stems)
+    ("Tecnologia 5G está ligada ao surgimento do novo coronavírus", ("antenas|5g", "coronavirus"), True),
+    ("Novo coronavírus chega ao Brasil", ("antenas|5g", "coronavirus"), False),
+])
+def test_right_result_accepts_keyword_alternatives(title, expected_keywords, right):
+    assert is_right_result(make_result(title, "https://boatos.org/4"), expected_keywords, stems) == right

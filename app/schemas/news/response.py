@@ -1,6 +1,8 @@
-from datetime import date, datetime
+from datetime import date
 
 from pydantic import BaseModel, ConfigDict
+
+from app.schemas.common import UtcDateTime
 
 
 class NewsSummaryResponse(BaseModel):
@@ -11,7 +13,7 @@ class NewsSummaryResponse(BaseModel):
     url: str | None
     source: str | None
     published_at: date | None
-    created_at: datetime
+    created_at: UtcDateTime
 
 
 class NewsResponse(NewsSummaryResponse):

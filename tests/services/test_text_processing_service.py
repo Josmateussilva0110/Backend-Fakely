@@ -51,8 +51,25 @@ def test_extracts_age_percent_and_money():
 
 
 def test_numbers_without_unit_are_ignored():
-    # "27 anos de prisão" e "acima de 5 mil" não dizem o que medem com segurança
-    assert quantities("27 anos e 3 meses de prisão; acima de 5 mil") == {}
+    # "70 anos no trono" e "acima de 5 mil" não dizem o que medem com segurança
+    assert quantities("70 anos no trono; acima de 5 mil; após 30 anos de debate") == {}
+
+
+def test_year_needs_a_preposition_or_a_date():
+    assert quantities("Lula venceu as eleições de 2026") == {"year": {2026}}
+    assert quantities("amistoso em 14/11/2026") == {"year": {2026}}
+    # Número solto não é ano
+    assert quantities("vai pagar 2000 por mês") == {}
+    assert quantities_conflict(quantities("eleições de 2026"), quantities("venceu em 2022"))
+    assert not quantities_conflict(quantities("eleições de 2026"), quantities("Lula é reeleito presidente"))
+
+
+def test_prison_sentence_is_a_quantity():
+    # "STF condena Eduardo Bolsonaro a 1 ano de prisão" sustentava a condenação a 27 anos
+    assert quantities("condena a 27 anos e 3 meses de prisão") == {"sentence": {27}}
+    assert quantities("condena a 1 ano de prisão") == {"sentence": {1}}
+    assert quantities_conflict(quantities("27 anos de prisão"), quantities("1 ano de prisão"))
+    assert not quantities_conflict(quantities("27 anos e 3 meses de prisão"), quantities("27 anos de prisão"))
 
 
 def test_conflict_only_when_both_texts_have_the_same_kind():

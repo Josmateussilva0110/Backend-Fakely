@@ -118,6 +118,14 @@ _QUANTITY_PATTERNS = {
     "money": re.compile(rf"(?:r\$|us\$|u\$)\s*({_NUMBER}){_SCALE}"),
     "money_words": re.compile(rf"\b({_NUMBER}){_SCALE}\s+(?:de\s+)?(?:reais|dolares)\b"),
     "cents": re.compile(rf"\b({_NUMBER})()\s+centavos\b"),
+    # Pena: "27 anos e 3 meses de prisão" e "1 ano de prisão" são condenações diferentes. Só com
+    # prisão/reclusão/detenção: "70 anos no trono" ou "30 anos de debate" não dizem o que medem
+    # Ano só com preposição ou dentro de data: "pagar 2000 reais" não é ano. "Eleições de 2026" e uma
+    # matéria "em 2022" falam de eleições diferentes
+    "year": re.compile(r"(?:\b(?:de|em|desde|ate)\s+|\d{1,2}/\d{1,2}/)((?:19|20)\d{2})()\b"),
+    "sentence": re.compile(
+        rf"\b({_NUMBER})()\s+anos?(?:\s+e\s+{_NUMBER}\s+mes(?:es)?)?\s+de\s+(?:prisao|reclusao|detencao)\b"
+    ),
 }
 # Dinheiro escrito com símbolo ou por extenso é a mesma medida
 _QUANTITY_KIND = {"money_words": "money"}

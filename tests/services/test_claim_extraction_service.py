@@ -11,6 +11,7 @@ from tests.claim_dataset import (
     CATEGORIES,
     CHECKABLE_VERACITIES,
     INTENTS,
+    OUT_OF_TIME_SPLIT,
     SPLITS,
     TEST_SPLIT,
     TRAIN_SPLIT,
@@ -52,19 +53,61 @@ def claim_service(rules, settings):
     return ClaimExtractionService(rules, settings.min_words, settings.claim_max_length)
 
 
-def test_descriptive_title_is_the_main_claim(claim_service):
-    claim = claim_service.extract("Texto qualquer da notícia com várias palavras.", "Vacina X foi proibida no Brasil")
-    assert claim == "Vacina X foi proibida no Brasil"
+PAPA = "O papa Francisco morreu nesta segunda-feira, aos 88 anos, no Vaticano."
+ANCELOTTI = "A CBF confirmou Carlo Ancelotti como técnico da seleção brasileira."
+MARILIA = "A cantora Marília Mendonça morreu na queda do avião em que viajava para um show em Minas Gerais."
+BRUMADINHO = "A barragem da mina Córrego do Feijão, da Vale, rompeu em Brumadinho e a lama atingiu a área da empresa."
 
 
-def test_picks_the_most_specific_sentence_when_title_is_vague(claim_service):
-    text = (
-        "Compartilhe antes que apaguem! "
-        "O Ministério da Saúde suspendeu a vacina X em 12 estados nesta semana. "
-        "Veja mais detalhes aqui."
-    )
-    claim = claim_service.extract(text, "BOMBA!!!")
-    assert claim == "O Ministério da Saúde suspendeu a vacina X em 12 estados nesta semana."
+@pytest.mark.parametrize(("text", "title", "expected"), [
+    # Título descritivo é a afirmação principal
+    ("Texto qualquer da notícia com várias palavras.", "Vacina X foi proibida no Brasil",
+     "Vacina X foi proibida no Brasil"),
+    # Título vago: vale a frase mais específica do texto
+    ("Compartilhe antes que apaguem! O Ministério da Saúde suspendeu a vacina X em 12 estados nesta semana. "
+     "Veja mais detalhes aqui.", "BOMBA!!!", "O Ministério da Saúde suspendeu a vacina X em 12 estados nesta semana."),
+    (PAPA, "Você não vai acreditar no que aconteceu hoje", PAPA),
+    # Título sem nome nem número, ou cujo único nome é "Brasil", perde para o texto
+    (ANCELOTTI, "Ninguém esperava essa reviravolta no futebol", ANCELOTTI),
+    (MARILIA, "A notícia que parou o Brasil nesta sexta", MARILIA),
+    ("Isso é falso", None, None),
+    # Pergunta vira afirmação, sem a alternativa
+    ("É verdade que o governo vai taxar o Pix a partir de janeiro?", None,
+     "O governo vai taxar o Pix a partir de janeiro"),
+    ("O avião que caiu em Vinhedo era da Voepass ou da Latam?", None, "O avião que caiu em Vinhedo era da Voepass"),
+    # Rótulo de alarme ou de fala antes dos dois-pontos sai; outros rótulos ficam
+    ("Atenção aposentados: o governo vai confiscar a poupança na segunda.", None,
+     "O governo vai confiscar a poupança na segunda."),
+    ("Agora é lei: celular está proibido nas escolas do Brasil.", None,
+     "Agora é lei: celular está proibido nas escolas do Brasil."),
+    ("Minha cunhada é médica e falou: a cloroquina cura a Covid em poucos dias, só não divulgam porque é barata.",
+     None, "A cloroquina cura a Covid em poucos dias"),
+    ("URGENTE: STF CONDENA BOLSONARO A 27 ANOS DE PRISÃO. ACABOU DE SAIR O RESULTADO", None,
+     "STF CONDENA BOLSONARO A 27 ANOS DE PRISÃO."),
+    # Opinião não é afirmação; o fato ao lado de uma opinião é
+    ("Na minha opinião o Ancelotti não vai dar certo na seleção brasileira.", None, None),
+    ("Acho um absurdo tudo isso. O governo federal vai taxar as compras internacionais em 20%.", None,
+     "O governo federal vai taxar as compras internacionais em 20%."),
+    # Mensagens: abertura de conversa, emoji, comentário e pedido ao leitor saem
+    ("Graças a Deus o Faustão conseguiu fazer o transplante de coração, deu tudo certo na cirurgia 🙏", None,
+     "O Faustão conseguiu fazer o transplante de coração"),
+    ("Meu Deus gente a ponte entre Tocantins e Maranhão caiu agora 😱 quem tiver parente que passa por lá avisa",
+     None, "A ponte entre Tocantins e Maranhão caiu agora"),
+    ("O governo vai confiscar a poupança igual o Collor fez, saquem o dinheiro antes de segunda.", None,
+     "O governo vai confiscar a poupança igual o Collor fez"),
+    # Em notícia as vírgulas são do próprio fato
+    (BRUMADINHO, None, BRUMADINHO),
+])
+def test_extract(claim_service, text, title, expected):
+    assert claim_service.extract(text, title) == expected
+
+
+@pytest.mark.parametrize(("text", "opinion"), [
+    ("Na minha opinião o Ancelotti não vai dar certo na seleção brasileira.", True),
+    ("Acho um absurdo tudo isso. O governo federal vai taxar as compras internacionais em 20%.", False),
+])
+def test_is_opinion(claim_service, text, opinion):
+    assert claim_service.is_opinion(text) == opinion
 
 
 def test_call_to_action_is_not_preferred(claim_service):
@@ -73,64 +116,13 @@ def test_call_to_action_is_not_preferred(claim_service):
     assert not claim.lower().startswith("urgente")
 
 
-def test_short_text_has_no_claim(claim_service):
-    assert claim_service.extract("Isso é falso") is None
+def test_vague_title_is_used_when_body_is_too_short(claim_service):
+    assert claim_service.extract("Veja.", "Ninguém esperava essa reviravolta no futebol") is not None
 
 
 def test_claim_is_truncated(rules, settings):
     service = ClaimExtractionService(rules, settings.min_words, max_length=20)
     assert len(service.extract("Palavra " * 50)) == 20
-
-
-def test_question_becomes_a_statement(claim_service):
-    claim = claim_service.extract("É verdade que o governo vai taxar o Pix a partir de janeiro?")
-    assert claim == "O governo vai taxar o Pix a partir de janeiro"
-
-
-def test_question_drops_the_alternative(claim_service):
-    claim = claim_service.extract("O avião que caiu em Vinhedo era da Voepass ou da Latam?")
-    assert claim == "O avião que caiu em Vinhedo era da Voepass"
-
-
-def test_alarm_label_before_colon_is_removed(claim_service):
-    claim = claim_service.extract("Atenção aposentados: o governo vai confiscar a poupança na segunda.")
-    assert claim == "O governo vai confiscar a poupança na segunda."
-
-
-def test_label_without_alarm_is_kept(claim_service):
-    claim = claim_service.extract("Agora é lei: celular está proibido nas escolas do Brasil.")
-    assert claim == "Agora é lei: celular está proibido nas escolas do Brasil."
-
-
-def test_vague_title_loses_to_the_body(claim_service):
-    text = "O papa Francisco morreu nesta segunda-feira, aos 88 anos, no Vaticano."
-    assert claim_service.extract(text, "Você não vai acreditar no que aconteceu hoje") == text
-
-
-def test_title_without_name_or_number_loses_to_the_body(claim_service):
-    text = "A CBF confirmou Carlo Ancelotti como técnico da seleção brasileira."
-    assert claim_service.extract(text, "Ninguém esperava essa reviravolta no futebol") == text
-
-
-def test_vague_title_is_used_when_body_is_too_short(claim_service):
-    assert claim_service.extract("Veja.", "Ninguém esperava essa reviravolta no futebol") is not None
-
-
-def test_shouting_text_ignores_the_alarm_opening(claim_service):
-    claim = claim_service.extract("URGENTE: STF CONDENA BOLSONARO A 27 ANOS DE PRISÃO. ACABOU DE SAIR O RESULTADO")
-    assert claim == "STF CONDENA BOLSONARO A 27 ANOS DE PRISÃO."
-
-
-def test_opinion_has_no_claim(claim_service):
-    text = "Na minha opinião o Ancelotti não vai dar certo na seleção brasileira."
-    assert claim_service.extract(text) is None
-    assert claim_service.is_opinion(text)
-
-
-def test_fact_next_to_an_opinion_is_kept(claim_service):
-    text = "Acho um absurdo tudo isso. O governo federal vai taxar as compras internacionais em 20%."
-    assert claim_service.extract(text) == "O governo federal vai taxar as compras internacionais em 20%."
-    assert not claim_service.is_opinion(text)
 
 
 # Conjunto de avaliação com textos reais (tests/data/claim_extraction_cases.json).
@@ -205,32 +197,14 @@ def test_expected_keyword_accepts_any_alternative():
     assert has_keyword("lula", ("lula",))
 
 
-def test_title_whose_only_name_is_brasil_loses_to_the_body(claim_service):
-    text = "A cantora Marília Mendonça morreu na queda do avião em que viajava para um show em Minas Gerais."
-    assert claim_service.extract(text, "A notícia que parou o Brasil nesta sexta") == text
-
-
-def test_conversation_opening_and_comment_are_removed(claim_service):
-    text = "Graças a Deus o Faustão conseguiu fazer o transplante de coração, deu tudo certo na cirurgia 🙏"
-    assert claim_service.extract(text) == "O Faustão conseguiu fazer o transplante de coração"
-
-
-def test_speech_label_before_colon_is_removed(claim_service):
-    text = "Minha cunhada é médica e falou: a cloroquina cura a Covid em poucos dias, só não divulgam porque é barata."
-    assert claim_service.extract(text) == "A cloroquina cura a Covid em poucos dias"
-
-
-def test_emoji_ends_the_sentence(claim_service):
-    text = "Meu Deus gente a ponte entre Tocantins e Maranhão caiu agora 😱 quem tiver parente que passa por lá avisa"
-    assert claim_service.extract(text) == "A ponte entre Tocantins e Maranhão caiu agora"
-
-
-def test_request_to_the_reader_is_removed_from_the_end(claim_service):
-    text = "O governo vai confiscar a poupança igual o Collor fez, saquem o dinheiro antes de segunda."
-    assert claim_service.extract(text) == "O governo vai confiscar a poupança igual o Collor fez"
-
-
-def test_news_sentence_keeps_its_commas(claim_service):
-    # Em notícia as vírgulas são do próprio fato: só sai o pedido ao leitor, e aqui não há
-    text = "A barragem da mina Córrego do Feijão, da Vale, rompeu em Brumadinho e a lama atingiu a área da empresa."
-    assert claim_service.extract(text) == text
+def test_out_of_time_cases_are_well_formed():
+    cases = load_cases(OUT_OF_TIME_SPLIT)
+    assert len(cases) >= 50
+    assert {case.split for case in cases} == {OUT_OF_TIME_SPLIT}
+    assert {case.veracity for case in cases} <= set(VERACITIES)
+    assert {case.category for case in cases} <= set(CATEGORIES)
+    # Só fatos e boatos de 2026, posteriores ao conjunto principal
+    assert all("2026)" in case.event for case in cases)
+    main_ids = {case.id for case in load_cases()}
+    assert not main_ids & {case.id for case in cases}
+    assert all(case.expected_claim and case.expected_keywords for case in cases)

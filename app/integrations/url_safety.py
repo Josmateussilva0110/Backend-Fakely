@@ -60,3 +60,16 @@ def ensure_public_url(url: str, resolver: Resolver = resolve_host) -> None:
     addresses = resolver(host.strip("[]"))
     if not addresses or not all(is_public_ip(address) for address in addresses):
         raise UnsafeUrlError("Endereço privado ou reservado não permitido")
+
+
+def is_public_web_url(url: str) -> bool:
+    """Link externo que só é exibido, nunca acessado: esquema, porta e host válidos, sem IP privado."""
+    try:
+        host = _parse(url).strip("[]")
+    except UnsafeUrlError:
+        return False
+    try:
+        ipaddress.ip_address(host)
+    except ValueError:
+        return True
+    return is_public_ip(host)

@@ -2,7 +2,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import SecretStr
+from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BASE_DIR = Path(__file__).resolve().parents[2]
@@ -38,7 +38,7 @@ class Settings(BaseSettings):
     analysis_rules_path: Path = BASE_DIR / "app" / "data" / "analysis_rules.json"
     source_registry_path: Path = BASE_DIR / "app" / "data" / "source_registry.json"
     # Identifica a versão das regras de decisão gravada em cada análise (auditoria)
-    analysis_version: str = "evidence-rules-3"
+    analysis_version: str = "evidence-rules-10"
     max_text_length: int = 100_000
     # Abaixo deste número de palavras não há afirmação verificável (RN07)
     min_words: int = 5
@@ -52,13 +52,21 @@ class Settings(BaseSettings):
     verification_max_redirects: int = 3
     verification_total_timeout_seconds: float = 12.0
     verification_max_response_bytes: int = 2_000_000
-    verification_max_results: int = 5
+    # 10 e não 5: a matéria certa ficava logo abaixo dos 5 primeiros ("papa francisco morre vaticano" trazia
+    # só o conclave). Com o piso de relevância das reportagens, a validação subiu sem erro grave novo
+    verification_max_results: int = 10
+    # Texto com várias afirmações: quantas são verificadas, na ordem (cada uma faz uma busca completa)
+    multiple_claims_max_checked: int = 3
     verification_max_keywords: int = 4
     verification_min_keywords: int = 2
+    # Google Fact Check Tools API (gratuita); sem chave, o provedor fica desativado
+    google_fact_check_api_key: SecretStr | None = None
+    google_fact_check_language_code: str = "pt-BR"
     # Consulta extra com a palavra principal e as N seguintes que não couberam na principal; 0 desliga.
-    # Desligada: com 3, a busca subiu (validação sem data 71% -> 75%), mas veio 1 erro grave a mais na
-    # validação e cada site passa a fazer até 4 consultas em sequência dentro do limite de tempo
-    verification_extra_query_keywords: int = 0
+    # Antes desligada (1 erro grave a mais na validação). Com o piso de relevância das reportagens, 3 subiu
+    # o acerto nas verificáveis (validação sem data 19% -> 21%, 2026: 45% -> 47%) sem erro grave novo.
+    # Custo: cada site pode fazer até 4 consultas em sequência dentro do limite de tempo
+    verification_extra_query_keywords: int = 3
 
     # Evidências: relevância mínima para listar e para pesar na decisão
     evidence_min_relevance: float = 0.5
@@ -68,12 +76,20 @@ class Settings(BaseSettings):
     evidence_excerpt_max_length: int = 300
     evidence_outdated_after_days: int = 730
     # Reportagem só sustenta se publicada até N dias da data da notícia (ou da análise, sem data):
-    # evita que "X é o novo técnico" seja confirmado pela passagem anterior do mesmo técnico
-    evidence_support_window_days: int = 60
+    # evita que "X é o novo técnico" seja confirmado pela passagem anterior do mesmo técnico.
+    # 730 vem do ajuste (training/tuning/best_params.json): sem data, 60 dias barrava fatos de meses atrás
+    evidence_support_window_days: int = 730
     decision_min_relevance: float = 0.7
     # Veredito de checagem ligado pelo modelo NLI ainda exige palavras em comum: abaixo disso as
     # checagens eram de outro assunto (cloroquina ligada a "Médicos por la Verdad...", 0,19 a 0,30)
     verdict_min_relevance: float = 0.4
+    # Reportagem sustentada pelo modelo NLI também precisa de palavras em comum com a frase: com 0,25 de
+    # relevância, "EUA decidem taxar produtos do Brasil após investigação sobre Pix" (0,88 no modelo)
+    # sustentava "o governo vai taxar o Pix". Nos pares rotulados, 0,3 tirou 4 ligações erradas e 3 certas
+    report_min_relevance: float = 0.3
+    # Checagem das APIs (alegação julgada pronta): fração mínima das palavras da afirmação que a alegação
+    # precisa citar. "STF liberou a maconha" (falso) não desmente "STF liberou o porte de maconha para uso pessoal"
+    verdict_min_claim_coverage: float = 0.7
     # Manchete praticamente igual à afirmação: sustenta mesmo quando o modelo NLI discorda
     # (ele deu 0,48 para "Vini Jr faz hat-trick e Brasil encerra 2026 com 7 a 0 sobre Singapura" contra ela mesma)
     evidence_identical_relevance: float = 0.95
@@ -91,7 +107,8 @@ class Settings(BaseSettings):
     nli_model_file: str = "onnx/model.onnx"
     nli_cache_dir: Path = BASE_DIR / ".models"
     nli_max_tokens: int = 256
-    nli_min_entailment: float = 0.6
+    # 0,5 vem do ajuste (training/tuning/best_params.json), sem erro grave a mais na validação
+    nli_min_entailment: float = 0.5
     # O modelo usa todos os núcleos da CPU: inferências em paralelo só disputariam o processador
     nli_max_concurrent: int = 1
     nli_queue_timeout_seconds: float = 30.0
@@ -112,6 +129,14 @@ class Settings(BaseSettings):
 
     analysis_cache_ttl_seconds: int = 3600
     analysis_cache_max_entries: int = 1024
+
+    @field_validator("admin_api_key", "google_fact_check_api_key", mode="before")
+    @classmethod
+    def blank_secret_is_none(cls, value: object) -> object:
+        # "CHAVE=" em branco no .env vira None: senão a chave vazia valeria como configurada
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
 
 
 @lru_cache(maxsize=1)
