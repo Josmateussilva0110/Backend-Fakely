@@ -5,7 +5,7 @@ import pytest
 from app.models.news_analysis_model import Classification, Intent, VerificationStatus
 from app.services.verification_service import VERIFICATION_DISABLED_NOTICE
 from tests.conftest import NEUTRAL_TEXT, SENSATIONAL_TEXT
-from tests.fakes import FakeSearchService, make_outcome, make_result
+from tests.fakes import FakeSearchService, FakeTagger, make_outcome, make_result
 
 TITLE = "Ivermectina tem 70% de eficácia contra a Covid, diz estudo"
 TEXT = "Um estudo mostra que a ivermectina tem 70% de eficácia contra a Covid. Compartilhe com todos!"
@@ -140,3 +140,49 @@ def test_text_without_claim_is_inconclusive_without_search(make_verification_ser
     if explanation:
         assert explanation in report.justification
     assert search.calls == 0
+
+
+class SearchByClaim:
+    """Busca falsa que devolve um resultado por frase buscada (as partes de um texto com várias afirmações)."""
+
+    def __init__(self, tags: dict[str, str], outcomes: dict[str, object], default):
+        self.tagger = FakeTagger(tags)
+        self.outcomes = outcomes
+        self.default = default
+        self.claims: list[str] = []
+
+    def search(self, claim, title=None, reference_date=None):
+        self.claims.append(claim)
+        return self.outcomes.get(claim, self.default)
+
+
+PT_TEXT = "O PT vai fechar as igrejas, distribuir mamadeira nas creches e acabar com o Pix. Acorda Brasil"
+PT_TAGS = {"O": "DET", "PT": "PROPN", "vai": "AUX", "fechar": "VERB", "as": "DET", "igrejas": "NOUN",
+           "distribuir": "VERB", "mamadeira": "NOUN", "nas": "ADP", "creches": "NOUN", "e": "CCONJ",
+           "acabar": "VERB", "com": "ADP", "o": "DET", "Pix": "PROPN", "Acorda": "VERB", "Brasil": "PROPN"}
+MAMADEIRA_FALSE = make_result(
+    "É falso que o PT vai distribuir mamadeira nas creches", "https://www.agencialupa.org/checagem/mamadeira"
+)
+
+
+def test_debunked_part_decides_a_text_with_several_claims(make_verification_service, verification_config):
+    empty = make_outcome(verification_config, {"lupa": []})
+    part = "O PT vai distribuir mamadeira nas creches"
+    search = SearchByClaim(PT_TAGS, {part: make_outcome(verification_config, {"lupa": [MAMADEIRA_FALSE]})}, empty)
+    report = make_verification_service(search).verify(PT_TEXT)
+    assert report.intent == Intent.MULTIPLE_CLAIMS
+    assert report.classification == Classification.LIKELY_FALSE
+    # O resultado mostra a parte que decidiu
+    assert report.claim == part
+    # A frase inteira vem antes; a terceira parte nem é buscada
+    assert search.claims[1:] == ["O PT vai fechar as igrejas", part]
+
+
+def test_decided_whole_claim_is_not_replaced_by_a_part(make_verification_service, verification_config):
+    # Frase normal que a detecção dividiu: com a frase inteira confirmada, as partes nem são buscadas
+    folha = make_result("O PT vai fechar as igrejas, distribuir mamadeira nas creches e acabar com o Pix",
+                        "https://www1.folha.uol.com.br/pt.shtml")
+    search = SearchByClaim(PT_TAGS, {}, make_outcome(verification_config, {"folha": [folha]}))
+    report = make_verification_service(search).verify(PT_TEXT)
+    assert report.classification == Classification.LIKELY_TRUE
+    assert len(search.claims) == 1

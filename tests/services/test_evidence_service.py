@@ -297,6 +297,15 @@ def test_report_stance_by_words(evidence_service, verification_config, claim, he
     ("A Receita Federal vai cobrar imposto do Pix acima de 5 mil", "veja",
      "Como a Receita vai monitorar o Pix acima de R$ 5 mil? Entenda as mudanças", "",
      {"Como a Receita vai monitorar o Pix acima de R$ 5 mil? Entenda as mudanças": 0.64}, "not supports", ...),
+    # Nota alta do modelo, mas quase nenhuma palavra em comum (0,25): "taxar o país" não é taxar o Pix
+    ("A partir de agora o governo vai taxar o Pix", "folha",
+     "EUA decidem taxar produtos do Brasil em 25% após investigação comercial sobre Pix e etanol", "",
+     {"EUA decidem taxar produtos do Brasil em 25% após investigação comercial sobre Pix e etanol": 0.88},
+     "not supports", ...),
+    # Pena diferente é outra condenação: 1 ano (Eduardo) não sustenta 27 anos, mesmo com nota alta
+    ("STF condena Bolsonaro a 27 anos de prisão", "folha",
+     "STF condena Eduardo Bolsonaro a 1 ano de prisão por difamação", "",
+     {"STF condena Eduardo Bolsonaro a 1 ano de prisão por difamação": 0.95}, "not supports", ...),
     # Mesmas entidades (Real Madrid), outro protagonista: sem os nomes da afirmação, nem vai ao modelo
     ("Neymar foi contratado pelo Real Madrid", "veja", "Courtois renova com o Real Madrid e fica até 2027, diz jornal",
      "", {"Courtois renova com o Real Madrid e fica até 2027, diz jornal": 0.92}, "not supports", None),
@@ -328,6 +337,9 @@ def test_model_compares_the_claim_without_date_and_with_written_score(settings, 
     ("Brasil perde para o Japão de 3x2 no dia 14/11/2026", "Brasil perde para o Japão de 3 a 2"),
     ("Lula sanciona a lei em 05/01/2025 em Brasília", "Lula sanciona a lei em Brasília"),
     ("Seedorf é o novo técnico do Corinthians", "Seedorf é o novo técnico do Corinthians"),
+    # O ano sai: as manchetes quase nunca o citam (0,96 sem o ano, 0,001 com ele)
+    ("Lula venceu as eleições de 2026", "Lula venceu as eleições"),
+    ("Brasil encerra 2026 com 7 a 0", "Brasil encerra 2026 com 7 a 0"),
 ])
 def test_to_hypothesis(claim, hypothesis):
     assert to_hypothesis(claim) == hypothesis

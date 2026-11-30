@@ -1,0 +1,941 @@
+[
+  {
+    "id": "oot-dino-emendas-flavio",
+    "category": "news",
+    "event": "Dino suspende emendas de Flávio Bolsonaro, Agência Brasil (27/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Dino suspende emendas parlamentares de Flávio Bolsonaro",
+    "text": "O ministro Flávio Dino, do STF, suspendeu as emendas parlamentares indicadas pelo senador Flávio Bolsonaro.",
+    "expected_claim": "Flávio Dino suspendeu as emendas parlamentares de Flávio Bolsonaro",
+    "expected_keywords": [
+      "dino",
+      "emendas",
+      "suspende|suspendeu"
+    ]
+  },
+  {
+    "id": "oot-dolar-trabuco",
+    "category": "whatsapp",
+    "event": "Dólar cai após anúncio de Trabuco, Agência Brasil (27/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "gente o dólar despencou hoje, caiu quase 4% e fechou em 5,51 depois que anunciaram o Trabuco na Fazenda",
+    "expected_claim": "O dólar caiu quase 4% e fechou em R$ 5,51 depois do anúncio de Trabuco",
+    "expected_keywords": [
+      "dolar",
+      "trabuco",
+      "cai|caiu"
+    ]
+  },
+  {
+    "id": "oot-desemprego-5-1",
+    "category": "news",
+    "event": "Desemprego de 5,1% no trimestre até outubro, Agência Brasil (27/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Taxa de desemprego fica em 5,1% no trimestre encerrado em outubro",
+    "text": "A taxa de desemprego ficou em 5,1% no trimestre encerrado em outubro, segundo o IBGE.",
+    "expected_claim": "A taxa de desemprego ficou em 5,1% no trimestre encerrado em outubro",
+    "expected_keywords": [
+      "desemprego",
+      "taxa"
+    ]
+  },
+  {
+    "id": "oot-bandeira-verde-dezembro",
+    "category": "question",
+    "event": "Bandeira tarifária verde em dezembro, Agência Brasil (27/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "yes_no_question",
+    "title": null,
+    "text": "É verdade que a bandeira da conta de luz em dezembro vai ser verde, sem custo extra?",
+    "expected_claim": "A bandeira tarifária em dezembro vai ser verde, sem custo extra",
+    "expected_keywords": [
+      "bandeira",
+      "verde",
+      "dezembro"
+    ]
+  },
+  {
+    "id": "oot-superavit-outubro",
+    "category": "news",
+    "event": "Superávit de R$ 52,3 bilhões em outubro, Agência Brasil (27/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Contas do governo têm superávit de R$ 52,3 bilhões em outubro",
+    "text": "As contas do governo central registraram superávit de R$ 52,3 bilhões em outubro.",
+    "expected_claim": "As contas do governo tiveram superávit de R$ 52,3 bilhões em outubro",
+    "expected_keywords": [
+      "superavit",
+      "outubro"
+    ]
+  },
+  {
+    "id": "oot-expectativa-vida-mulheres",
+    "category": "lowercase",
+    "event": "Expectativa de vida das mulheres passa de 80 anos, Agência Brasil (27/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "a expectativa de vida das mulheres no brasil passou dos 80 anos segundo o ibge",
+    "expected_claim": "A expectativa de vida das mulheres no Brasil passou dos 80 anos",
+    "expected_keywords": [
+      "expectativa",
+      "vida",
+      "mulheres"
+    ]
+  },
+  {
+    "id": "oot-apagao-norte",
+    "category": "news",
+    "event": "Apagão no Amazonas, Pará e Roraima, Agência Brasil (26/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Amazonas, Pará e Roraima passam por apagão de energia",
+    "text": "Amazonas, Pará e Roraima tiveram apagão de energia nesta quinta-feira.",
+    "expected_claim": "Amazonas, Pará e Roraima tiveram apagão de energia",
+    "expected_keywords": [
+      "apagao",
+      "amazonas|roraima|para"
+    ]
+  },
+  {
+    "id": "oot-anvisa-tirzepatida",
+    "category": "uppercase",
+    "event": "Anvisa proíbe tirzepatida e retatrutida sem registro, Agência Brasil (26/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "ATENÇÃO: ANVISA PROÍBE TIRZEPATIDA E RETATRUTIDA SEM REGISTRO",
+    "expected_claim": "Anvisa proíbe tirzepatida e retatrutida sem registro",
+    "expected_keywords": [
+      "anvisa",
+      "tirzepatida|retatrutida",
+      "proibe"
+    ]
+  },
+  {
+    "id": "oot-rio-suspende-aulas",
+    "category": "whatsapp",
+    "event": "Rio suspende aulas por alerta de chuva, Agência Brasil (25/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "Avisando os pais: o Rio suspendeu as aulas da rede pública amanhã por causa do alerta de chuva forte",
+    "expected_claim": "O Rio suspendeu as aulas da rede pública por causa do alerta de chuva forte",
+    "expected_keywords": [
+      "aulas",
+      "suspende|suspendeu",
+      "chuva|chuvas"
+    ]
+  },
+  {
+    "id": "oot-stf-piso-professores",
+    "category": "news",
+    "event": "STF obriga estados e municípios a pagar piso dos professores, Agência Brasil (26/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "STF: estados e municípios são obrigados a pagar piso dos professores",
+    "text": "O Supremo decidiu que estados e municípios são obrigados a pagar o piso salarial dos professores.",
+    "expected_claim": "Estados e municípios são obrigados a pagar o piso dos professores",
+    "expected_keywords": [
+      "piso",
+      "professores"
+    ]
+  },
+  {
+    "id": "oot-lula-sanciona-ajuste",
+    "category": "question",
+    "event": "Lula sanciona ajuste fiscal, Agência Brasil (24/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "yes_no_question",
+    "title": null,
+    "text": "O Lula sancionou mesmo o ajuste fiscal que o Congresso aprovou?",
+    "expected_claim": "Lula sancionou o ajuste fiscal aprovado pelo Congresso",
+    "expected_keywords": [
+      "lula",
+      "sanciona|sancionou",
+      "ajuste"
+    ]
+  },
+  {
+    "id": "oot-pgr-gayer",
+    "category": "news",
+    "event": "PGR denuncia Gustavo Gayer por desvio de cota, Agência Brasil (26/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "PGR denuncia deputado Gustavo Gayer por desvio de cota parlamentar",
+    "text": "A Procuradoria-Geral da República denunciou o deputado Gustavo Gayer por desvio de cota parlamentar.",
+    "expected_claim": "A PGR denunciou o deputado Gustavo Gayer por desvio de cota parlamentar",
+    "expected_keywords": [
+      "gayer",
+      "denuncia|denunciou",
+      "cota"
+    ]
+  },
+  {
+    "id": "oot-matriculas-ensino-superior",
+    "category": "clickbait_title",
+    "event": "Recorde de matrículas no ensino superior, Agência Brasil (26/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Ninguém esperava esse número na educação",
+    "text": "O Brasil atingiu o recorde de 10,6 milhões de matrículas no ensino superior, segundo o censo divulgado nesta semana.",
+    "expected_claim": "O Brasil atingiu o recorde de 10,6 milhões de matrículas no ensino superior",
+    "expected_keywords": [
+      "matriculas",
+      "superior",
+      "recorde"
+    ]
+  },
+  {
+    "id": "oot-fachin-brb",
+    "category": "news",
+    "event": "Fachin mantém prisão de ex-presidente do BRB, Agência Brasil (27/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Fachin mantém prisão de Paulo Henrique Costa, ex-presidente do BRB",
+    "text": "O ministro Edson Fachin manteve a prisão de Paulo Henrique Costa, ex-presidente do BRB.",
+    "expected_claim": "Fachin manteve a prisão de Paulo Henrique Costa, ex-presidente do BRB",
+    "expected_keywords": [
+      "fachin",
+      "brb",
+      "prisao"
+    ]
+  },
+  {
+    "id": "oot-jogador-vasco-preso",
+    "category": "whatsapp",
+    "event": "Jogador do Vasco preso por tentativa de homicídio, Agência Brasil (26/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "Vocês viram? Prenderam um jogador do Vasco por suspeita de tentativa de homicídio",
+    "expected_claim": "Um jogador do Vasco foi preso por suspeita de tentativa de homicídio",
+    "expected_keywords": [
+      "vasco",
+      "preso",
+      "homicidio"
+    ]
+  },
+  {
+    "id": "oot-embaixador-argentina",
+    "category": "news",
+    "event": "Embaixador brasileiro não volta à Argentina, Agência Brasil (25/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Brasil decide que embaixador não deve voltar à Argentina de Milei",
+    "text": "O governo brasileiro decidiu que o embaixador do Brasil não deve voltar à Argentina de Milei.",
+    "expected_claim": "O Brasil decidiu que o embaixador não deve voltar à Argentina",
+    "expected_keywords": [
+      "embaixador",
+      "argentina"
+    ]
+  },
+  {
+    "id": "oot-tcu-multas-dilma",
+    "category": "lowercase",
+    "event": "TCU afasta multas a Dilma, Agência Brasil (25/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "o tcu afastou as multas da dilma e dos auxiliares dela por irregularidades fiscais",
+    "expected_claim": "O TCU afastou as multas de Dilma e auxiliares por irregularidades fiscais",
+    "expected_keywords": [
+      "tcu",
+      "dilma",
+      "multas"
+    ]
+  },
+  {
+    "id": "oot-iphan-doi-codi",
+    "category": "news",
+    "event": "Iphan tomba prédio do DOI-Codi no Rio, Agência Brasil (26/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Iphan aprova tombamento do antigo prédio do DOI-Codi no Rio",
+    "text": "O Iphan aprovou o tombamento do antigo prédio do DOI-Codi, no Rio de Janeiro.",
+    "expected_claim": "O Iphan aprovou o tombamento do antigo prédio do DOI-Codi no Rio",
+    "expected_keywords": [
+      "iphan",
+      "doi|codi",
+      "tombamento"
+    ]
+  },
+  {
+    "id": "oot-mp-corinthians",
+    "category": "question",
+    "event": "MP pede intervenção judicial no Corinthians, Agência Brasil (24/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "yes_no_question",
+    "title": null,
+    "text": "É verdade que o Ministério Público pediu intervenção judicial no Corinthians por causa da dívida?",
+    "expected_claim": "O Ministério Público pediu intervenção judicial no Corinthians por dívida",
+    "expected_keywords": [
+      "corinthians",
+      "intervencao"
+    ]
+  },
+  {
+    "id": "oot-rendimento-3-5",
+    "category": "news",
+    "event": "Rendimento real do trabalhador cresce 3,5%, Agência Brasil (27/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Rendimento real do trabalhador cresceu 3,5% em um ano",
+    "text": "O rendimento real do trabalhador cresceu 3,5% em um ano, segundo o IBGE.",
+    "expected_claim": "O rendimento real do trabalhador cresceu 3,5% em um ano",
+    "expected_keywords": [
+      "rendimento",
+      "trabalhador"
+    ]
+  },
+  {
+    "id": "oot-anvisa-remedios-cancer",
+    "category": "news",
+    "event": "Anvisa manda apreender remédios falsificados contra câncer, Agência Brasil (25/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Anvisa manda apreender medicamentos falsificados para tratar câncer",
+    "text": "A Anvisa determinou a apreensão de medicamentos falsificados usados no tratamento de câncer.",
+    "expected_claim": "A Anvisa determinou a apreensão de medicamentos falsificados para tratar câncer",
+    "expected_keywords": [
+      "anvisa",
+      "falsificados",
+      "cancer"
+    ]
+  },
+  {
+    "id": "oot-lider-milicia-preso",
+    "category": "uppercase",
+    "event": "Polícia Civil prende líder de milícia no Rio, Agência Brasil (27/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "URGENTE!!! POLÍCIA CIVIL PRENDE LÍDER DE MILÍCIA NO RIO DE JANEIRO",
+    "expected_claim": "Polícia Civil prende líder de milícia no Rio de Janeiro",
+    "expected_keywords": [
+      "milicia",
+      "prende|preso",
+      "lider"
+    ]
+  },
+  {
+    "id": "oot-camara-racismo-escolas",
+    "category": "whatsapp",
+    "event": "Câmara aprova protocolo contra racismo nas escolas, Agência Brasil (25/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "a câmara aprovou um protocolo nacional pra combater o racismo nas escolas, finalmente",
+    "expected_claim": "A Câmara aprovou um protocolo nacional para combater o racismo nas escolas",
+    "expected_keywords": [
+      "racismo",
+      "escolas",
+      "protocolo"
+    ]
+  },
+  {
+    "id": "oot-tesouro-direto-outubro",
+    "category": "news",
+    "event": "Tesouro Direto tem melhor outubro da história, Agência Brasil (27/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Vendas do Tesouro Direto registram melhor outubro da história",
+    "text": "As vendas do Tesouro Direto registraram o melhor mês de outubro da história.",
+    "expected_claim": "As vendas do Tesouro Direto registraram o melhor outubro da história",
+    "expected_keywords": [
+      "tesouro",
+      "direto",
+      "outubro"
+    ]
+  },
+  {
+    "id": "oot-fibra-optica-sp",
+    "category": "clickbait_title",
+    "event": "Rompimento de fibra óptica causa instabilidade em SP, Agência Brasil (27/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Sua internet caiu hoje? Veja o motivo",
+    "text": "O rompimento de cabos de fibra óptica causou instabilidade na internet e na telefonia em São Paulo.",
+    "expected_claim": "O rompimento de cabos de fibra óptica causou instabilidade em São Paulo",
+    "expected_keywords": [
+      "fibra",
+      "cabos",
+      "instabilidade"
+    ]
+  },
+  {
+    "id": "oot-operacao-fictor",
+    "category": "news",
+    "event": "Operação contra o Grupo Fictor, Agência Brasil (26/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Polícia Civil de São Paulo faz operação contra Grupo Fictor",
+    "text": "A Polícia Civil de São Paulo fez uma operação contra o Grupo Fictor.",
+    "expected_claim": "A Polícia Civil de São Paulo fez operação contra o Grupo Fictor",
+    "expected_keywords": [
+      "fictor",
+      "operacao"
+    ]
+  },
+  {
+    "id": "oot-uniao-conjugal-criancas",
+    "category": "question",
+    "event": "387 mil crianças e adolescentes em união conjugal, Agência Brasil (27/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "yes_no_question",
+    "title": null,
+    "text": "O Brasil tem mesmo 387 mil crianças e adolescentes vivendo em união conjugal?",
+    "expected_claim": "O Brasil tem 387 mil crianças e adolescentes em união conjugal",
+    "expected_keywords": [
+      "conjugal",
+      "criancas|adolescentes"
+    ]
+  },
+  {
+    "id": "oot-pm-jacarepagua",
+    "category": "news",
+    "event": "PM ocupa comunidades de Jacarepaguá, Agência Brasil (27/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "PM do Rio ocupa comunidades de Jacarepaguá por tempo indeterminado",
+    "text": "A Polícia Militar do Rio ocupou comunidades de Jacarepaguá por tempo indeterminado.",
+    "expected_claim": "A PM do Rio ocupa comunidades de Jacarepaguá por tempo indeterminado",
+    "expected_keywords": [
+      "jacarepagua",
+      "ocupa|ocupou"
+    ]
+  },
+  {
+    "id": "oot-andre-aires-reu",
+    "category": "lowercase",
+    "event": "Acusado de espancar professor André Aires vira réu, Agência Brasil (25/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "o acusado de espancar o professor andré aires no centro do rio virou réu",
+    "expected_claim": "O acusado de espancar o professor André Aires virou réu",
+    "expected_keywords": [
+      "aires",
+      "reu",
+      "professor"
+    ]
+  },
+  {
+    "id": "oot-filosofia-sociologia",
+    "category": "news",
+    "event": "Carga mínima de filosofia e sociologia no ensino médio, Agência Brasil (25/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Comissão fixa carga mínima de filosofia e sociologia no ensino médio",
+    "text": "Uma comissão do Congresso fixou carga horária mínima de filosofia e sociologia no ensino médio.",
+    "expected_claim": "Comissão fixa carga mínima de filosofia e sociologia no ensino médio",
+    "expected_keywords": [
+      "filosofia",
+      "sociologia"
+    ]
+  },
+  {
+    "id": "oot-navio-caixas-inteligentes",
+    "category": "whatsapp",
+    "event": "Boato do navio com caixas inteligentes, Boatos.org (26/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "Atenção!!! Chegou um navio no Brasil com 750 mil caixas inteligentes pros supermercados, vão acabar com 2 milhões de empregos. Repassem",
+    "expected_claim": "Chegou um navio no Brasil com 750 mil caixas inteligentes para supermercados",
+    "expected_keywords": [
+      "navio",
+      "caixas"
+    ]
+  },
+  {
+    "id": "oot-enamed-nota-zero",
+    "category": "news",
+    "event": "Boato dos 13 mil médicos com nota zero no Enamed, Boatos.org (26/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "13 mil médicos tiram nota zero no Enamed",
+    "text": "Cerca de 13 mil médicos tiraram nota zero no Enamed de 2026 e não vão conseguir registro nos conselhos.",
+    "expected_claim": "13 mil médicos tiraram nota zero no Enamed",
+    "expected_keywords": [
+      "enamed",
+      "medicos",
+      "zero"
+    ]
+  },
+  {
+    "id": "oot-lais-souza-polilaminina",
+    "category": "whatsapp",
+    "event": "Boato de Laís Souza andando após polilaminina, Boatos.org (25/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "MILAGRE!!! A Laís Souza voltou a andar depois de receber a polilaminina, largou a cadeira de rodas depois de 12 anos",
+    "expected_claim": "Laís Souza voltou a andar depois de receber a polilaminina",
+    "expected_keywords": [
+      "lais",
+      "polilaminina",
+      "andar"
+    ]
+  },
+  {
+    "id": "oot-radares-nuvens",
+    "category": "question",
+    "event": "Boato de radares que movem nuvens, Boatos.org (24/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "yes_no_question",
+    "title": null,
+    "text": "É verdade que os radares meteorológicos conseguem empurrar as nuvens e mandar a chuva para onde querem?",
+    "expected_claim": "Os radares meteorológicos conseguem empurrar as nuvens e direcionar a chuva",
+    "expected_keywords": [
+      "radares",
+      "nuvens"
+    ]
+  },
+  {
+    "id": "oot-petistas-hospital-bolsonaro",
+    "category": "news",
+    "event": "Boato de petistas invadindo hospital de Bolsonaro, Boatos.org (23/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Petistas tentam invadir hospital onde Bolsonaro está internado",
+    "text": "Militantes petistas tentaram invadir o hospital DF Star, em Brasília, onde Jair Bolsonaro estava internado.",
+    "expected_claim": "Petistas tentaram invadir o hospital onde Bolsonaro estava internado",
+    "expected_keywords": [
+      "petistas",
+      "hospital",
+      "invadir"
+    ]
+  },
+  {
+    "id": "oot-lula-comitiva-cop31",
+    "category": "clickbait_title",
+    "event": "Boato da comitiva de 2 mil pessoas na COP31, Boatos.org (18/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "O que o governo não quer que você saiba sobre a COP31",
+    "text": "Lula levou uma comitiva de 2 mil pessoas para a COP31, na Turquia, com passagens e hotel pagos pelo governo.",
+    "expected_claim": "Lula levou uma comitiva de 2 mil pessoas para a COP31",
+    "expected_keywords": [
+      "lula",
+      "comitiva",
+      "cop31|cop"
+    ]
+  },
+  {
+    "id": "oot-lula-internado-filipinas",
+    "category": "whatsapp",
+    "event": "Boato de Lula internado nas Filipinas, Boatos.org (17/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "Urgente: o Lula foi internado num hospital nas Filipinas, a imprensa tá escondendo",
+    "expected_claim": "Lula foi internado num hospital nas Filipinas",
+    "expected_keywords": [
+      "lula",
+      "filipinas",
+      "internado"
+    ]
+  },
+  {
+    "id": "oot-nota-100-lula",
+    "category": "uppercase",
+    "event": "Boato da nota de R$ 100 com o rosto de Lula, Boatos.org (17/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "ABSURDO!!! CASA DA MOEDA VAI COLOCAR O ROSTO DO LULA NA NOTA DE 100 REAIS",
+    "expected_claim": "Casa da Moeda vai colocar o rosto de Lula na nota de 100 reais",
+    "expected_keywords": [
+      "moeda",
+      "lula",
+      "nota"
+    ]
+  },
+  {
+    "id": "oot-trump-bunker",
+    "category": "news",
+    "event": "Boato de Trump levado a bunker, Boatos.org (15/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Trump é levado às pressas para bunker",
+    "text": "Donald Trump e integrantes do governo foram levados às pressas para um bunker após uma falha nos sistemas de aviação dos EUA.",
+    "expected_claim": "Donald Trump e integrantes do governo foram levados às pressas para um bunker",
+    "expected_keywords": [
+      "trump",
+      "bunker"
+    ]
+  },
+  {
+    "id": "oot-fda-mrna-cancer",
+    "category": "news",
+    "event": "Boato de que a FDA admitiu câncer por vacina de mRNA, Boatos.org (12/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "FDA admite que vacinas de mRNA causam câncer",
+    "text": "A FDA, agência dos Estados Unidos, admitiu que as vacinas de mRNA contra a covid-19 causam câncer.",
+    "expected_claim": "A FDA admitiu que as vacinas de mRNA contra a covid causam câncer",
+    "expected_keywords": [
+      "fda",
+      "mrna|vacinas",
+      "cancer"
+    ]
+  },
+  {
+    "id": "oot-pix-mei-2030",
+    "category": "whatsapp",
+    "event": "Boato do Pix MEI só em 2030, Boatos.org (12/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "quem é MEI fica ligado: o governo confirmou que o Pix MEI só começa a ser pago em 2030 e vai ser só 363 reais",
+    "expected_claim": "O Pix MEI só começará a ser pago em 2030 e terá valor de R$ 363",
+    "expected_keywords": [
+      "pix",
+      "mei",
+      "2030"
+    ]
+  },
+  {
+    "id": "oot-carro-eletrico-9900",
+    "category": "question",
+    "event": "Boato do carro elétrico chinês por R$ 9.900, Boatos.org (11/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "yes_no_question",
+    "title": null,
+    "text": "Chegou mesmo no Brasil um carro elétrico chinês que custa só R$ 9.900?",
+    "expected_claim": "Um carro elétrico chinês chegou ao Brasil por R$ 9.900",
+    "expected_keywords": [
+      "carro",
+      "eletrico",
+      "9.900|9900"
+    ]
+  },
+  {
+    "id": "oot-bonner-atropelado",
+    "category": "news",
+    "event": "Boato de William Bonner atropelado, Boatos.org (10/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "William Bonner é atropelado e está internado",
+    "text": "O jornalista William Bonner foi atropelado na saída da emissora e está internado no Hospital das Clínicas.",
+    "expected_claim": "William Bonner foi atropelado e está internado",
+    "expected_keywords": [
+      "bonner",
+      "atropelado"
+    ]
+  },
+  {
+    "id": "oot-marquito-morreu",
+    "category": "lowercase",
+    "event": "Boato da morte do humorista Marquito, Boatos.org (10/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "morreu o humorista marquito depois de um acidente de moto que tristeza",
+    "expected_claim": "O humorista Marquito morreu depois de um acidente de moto",
+    "expected_keywords": [
+      "marquito",
+      "morreu|morte"
+    ]
+  },
+  {
+    "id": "oot-ivete-perna",
+    "category": "whatsapp",
+    "event": "Boato de Ivete Sangalo internada e sem uma perna, Boatos.org (09/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "Gente que notícia triste, a Ivete Sangalo foi internada e perdeu uma perna",
+    "expected_claim": "Ivete Sangalo foi internada e perdeu uma perna",
+    "expected_keywords": [
+      "ivete",
+      "perna",
+      "internada"
+    ]
+  },
+  {
+    "id": "oot-obama-lula-pai",
+    "category": "news",
+    "event": "Boato de que Obama disse que Lula é como um pai, Boatos.org (09/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Obama diz que Lula é como um pai para ele",
+    "text": "Barack Obama afirmou que Lula é como um pai para ele e seu maior exemplo político.",
+    "expected_claim": "Obama disse que Lula é como um pai para ele",
+    "expected_keywords": [
+      "obama",
+      "lula",
+      "pai"
+    ]
+  },
+  {
+    "id": "oot-confisco-poupanca-2027",
+    "category": "news",
+    "event": "Boato do confisco da poupança em 2027, Boatos.org (07/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Governo prepara confisco da poupança em 2027",
+    "text": "O governo Lula está preparando um novo confisco da poupança dos brasileiros para 2027.",
+    "expected_claim": "O governo Lula está preparando um confisco da poupança dos brasileiros",
+    "expected_keywords": [
+      "confisco",
+      "poupanca"
+    ]
+  },
+  {
+    "id": "oot-lulinha-fiscaliza",
+    "category": "news",
+    "event": "Boato de Lulinha fiscalizando entregas do governo, Boatos.org (08/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Lula coloca Lulinha para fiscalizar entregas do governo",
+    "text": "Lula colocou o filho Lulinha para fiscalizar as entregas do governo federal e ameaçou afastar quem não cumprir metas.",
+    "expected_claim": "Lula colocou Lulinha para fiscalizar as entregas do governo",
+    "expected_keywords": [
+      "lulinha",
+      "fiscalizar|fiscaliza"
+    ]
+  },
+  {
+    "id": "oot-votos-iguais-brasilia",
+    "category": "whatsapp",
+    "event": "Boato dos votos iguais em todas as zonas de Brasília, Boatos.org (04/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "Fraude escancarada: Lula e Flávio tiveram exatamente o mesmo número de votos em todas as zonas eleitorais de Brasília",
+    "expected_claim": "Lula e Flávio Bolsonaro tiveram o mesmo número de votos em todas as zonas eleitorais de Brasília",
+    "expected_keywords": [
+      "votos",
+      "zonas",
+      "brasilia"
+    ]
+  },
+  {
+    "id": "oot-tse-8-milhoes-biometria",
+    "category": "question",
+    "event": "Boato dos 8 milhões de votos sem biometria, Boatos.org (02/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "yes_no_question",
+    "title": null,
+    "text": "O TSE apontou mesmo num relatório que 8 milhões de pessoas votaram sem biometria depois das 17h?",
+    "expected_claim": "O TSE apontou em relatório que 8 milhões votaram sem biometria",
+    "expected_keywords": [
+      "tse",
+      "biometria",
+      "milhoes"
+    ]
+  },
+  {
+    "id": "oot-zeze-show-cancelado",
+    "category": "clickbait_title",
+    "event": "Boato de Zezé Di Camargo abandonado pelo público, Boatos.org (02/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Fim da linha para Zezé?",
+    "text": "Zezé Di Camargo foi abandonado pelo público durante um show, que acabou cancelado depois que as pessoas foram embora em protesto.",
+    "expected_claim": "Zezé Di Camargo foi abandonado pelo público e teve show cancelado",
+    "expected_keywords": [
+      "zeze",
+      "show",
+      "cancelado"
+    ]
+  },
+  {
+    "id": "oot-brasil-119-educacao",
+    "category": "news",
+    "event": "Boato do Brasil em 119º em ranking de educação, Boatos.org (02/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Brasil fica em 119º lugar em ranking mundial de educação",
+    "text": "O Brasil está em 119º lugar em um ranking mundial de educação, atrás até da Etiópia.",
+    "expected_claim": "O Brasil ocupa o 119º lugar em ranking mundial de educação",
+    "expected_keywords": [
+      "ranking",
+      "educacao",
+      "119"
+    ]
+  },
+  {
+    "id": "oot-flavio-deixou-brasil",
+    "category": "whatsapp",
+    "event": "Boato de Flávio Bolsonaro deixando o país após a eleição, Boatos.org (26/10/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "O Flávio Bolsonaro fugiu pros Estados Unidos depois que perdeu a eleição, já deixou o Brasil",
+    "expected_claim": "Flávio Bolsonaro deixou o Brasil depois de perder a eleição",
+    "expected_keywords": [
+      "flavio",
+      "bolsonaro",
+      "deixou|fugiu"
+    ]
+  },
+  {
+    "id": "oot-roberto-carlos-l",
+    "category": "news",
+    "event": "Boato de Roberto Carlos fazendo o L, Boatos.org (26/10/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Roberto Carlos faz o L em apoio a Lula",
+    "text": "O cantor Roberto Carlos fez o gesto do L em apoio a Lula nas eleições de 2026.",
+    "expected_claim": "Roberto Carlos fez o L em apoio a Lula nas eleições",
+    "expected_keywords": [
+      "roberto",
+      "carlos",
+      "lula"
+    ]
+  },
+  {
+    "id": "oot-gol-voos-eleicao",
+    "category": "lowercase",
+    "event": "Boato da GOL cancelando voos para impedir eleitores, Boatos.org (25/10/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "a gol cancelou todos os voos de porto alegre pro nordeste pra impedir que o povo chegasse pra votar",
+    "expected_claim": "A GOL cancelou os voos de Porto Alegre para o Nordeste para impedir eleitores de votar",
+    "expected_keywords": [
+      "gol",
+      "voos",
+      "porto"
+    ]
+  },
+  {
+    "id": "oot-flavio-nossa-senhora",
+    "category": "uppercase",
+    "event": "Boato de Flávio Bolsonaro chutando imagem de Nossa Senhora, Boatos.org (25/10/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "VEJAM O FLÁVIO BOLSONARO CHUTANDO A IMAGEM DE NOSSA SENHORA NO COMÍCIO!!!",
+    "expected_claim": "Flávio Bolsonaro chutou a imagem de Nossa Senhora no comício",
+    "expected_keywords": [
+      "flavio",
+      "nossa",
+      "senhora"
+    ]
+  },
+  {
+    "id": "oot-raphinha-rivaldo",
+    "category": "news",
+    "event": "Boato de fala de Raphinha sobre Rivaldo, Boatos.org (23/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Raphinha diz que jogaria no lugar de Rivaldo na Seleção",
+    "text": "Raphinha disse que jogaria no lugar de Rivaldo na Seleção campeã da Copa de 2002.",
+    "expected_claim": "Raphinha disse que jogaria no lugar de Rivaldo na Seleção",
+    "expected_keywords": [
+      "raphinha",
+      "rivaldo"
+    ]
+  },
+  {
+    "id": "oot-bauducco-gratis",
+    "category": "whatsapp",
+    "event": "Boato de panetones grátis da Bauducco, Boatos.org (25/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "a Bauducco está dando panetone e cesta de Natal de graça, é só preencher o cadastro no link",
+    "expected_claim": "A Bauducco está distribuindo panetones e cestas de Natal grátis",
+    "expected_keywords": [
+      "bauducco",
+      "panetones|panetone"
+    ]
+  },
+  {
+    "id": "oot-roberto-carlos-empregada",
+    "category": "news",
+    "event": "Boato de Roberto Carlos e a empregada na rua, Boatos.org (21/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Roberto Carlos encontra empregada dormindo na rua",
+    "text": "Roberto Carlos encontrou sua antiga empregada dormindo na rua em frente à casa dele.",
+    "expected_claim": "Roberto Carlos encontrou sua empregada dormindo na rua",
+    "expected_keywords": [
+      "roberto",
+      "empregada",
+      "rua"
+    ]
+  },
+  {
+    "id": "oot-lewandowski-goias",
+    "category": "news",
+    "event": "Boato de Lewandowski patrocinando o Goiás, Boatos.org (23/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Lewandowski fecha parceria milionária com o Goiás",
+    "text": "Robert Lewandowski fechou uma parceria milionária com o Goiás e sua marca vai estampar o uniforme do time.",
+    "expected_claim": "Robert Lewandowski fechou parceria milionária para patrocinar o Goiás",
+    "expected_keywords": [
+      "lewandowski",
+      "goias"
+    ]
+  }
+]

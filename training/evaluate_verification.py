@@ -20,6 +20,7 @@ então a medição é repetível e só buscas novas vão à internet.
     python -m training.evaluate_verification --category whatsapp --limit 10
     python -m training.evaluate_verification --split validation # validação: só números agregados
     python -m training.evaluate_verification --split test       # teste: só ao fechar uma versão
+    python -m training.evaluate_verification --split out_of_time  # casos de 2026: só os totais
 
 Por padrão avalia só o treinamento (split "train"). Validação e teste servem para conferir se as
 regras e os parâmetros não ficaram sob medida: para eles o relatório nunca lista os erros caso a
@@ -52,6 +53,8 @@ from app.services.text_processing_service import normalize_text, tokenize
 from app.services.verification_service import VerificationReport, VerificationService
 from tests.claim_dataset import (
     CATEGORIES,
+    CHECKABLE_VERACITIES,
+    OUT_OF_TIME_SPLIT,
     SPLITS,
     TEST_SPLIT,
     TRAIN_SPLIT,
@@ -376,6 +379,25 @@ def percent(part: int, total: int) -> str:
     return f"{part / total:.0%}" if total else "-"
 
 
+def format_checkable(outcomes: list[CaseOutcome]) -> list[str]:
+    """As métricas principais, só nas notícias verificáveis: opinião e previsão acertam só por dizer inconclusivo.
+
+    Cobertura: quanto o sistema decide. Precisão: quanto ele acerta quando decide. Subir a cobertura sem
+    derrubar a precisão é o objetivo (docs/improvement_plan.md).
+    """
+    checkable = [o for o in outcomes if o.case.veracity in CHECKABLE_VERACITIES]
+    decided = [o for o in checkable if o.report.classification != Classification.INCONCLUSIVE]
+    correct = sum(o.correct for o in checkable)
+    serious = sum(o.serious_error for o in checkable)
+    return [
+        f"Notícias verificáveis (verdadeiras e falsas): {len(checkable)}",
+        f"  acerto                 {correct:>4} de {len(checkable):<4} {percent(correct, len(checkable)):>5}",
+        f"  cobertura (decide)     {len(decided):>4} de {len(checkable):<4} {percent(len(decided), len(checkable)):>5}",
+        f"  precisão quando decide {correct:>4} de {len(decided):<4} {percent(correct, len(decided)):>5}",
+        f"  erros graves           {serious:>4}",
+    ]
+
+
 def format_confusion(outcomes: list[CaseOutcome]) -> list[str]:
     columns = list(Classification)
     lines = ["Esperado x obtido", f"{'esperado':<14}" + "".join(f"{c.value:>15}" for c in columns)]
@@ -464,9 +486,16 @@ SEARCH_LABELS = {
 
 def format_report(outcomes: list[CaseOutcome], use_event_date: bool, split: str) -> str:
     mode = "com a data do evento" if use_event_date else "sem data (como o usuário usa)"
-    names = {TRAIN_SPLIT: "treinamento", VALIDATION_SPLIT: "validação", TEST_SPLIT: "teste", ALL_SPLITS: "todos"}
+    names = {
+        TRAIN_SPLIT: "treinamento",
+        VALIDATION_SPLIT: "validação",
+        TEST_SPLIT: "teste",
+        OUT_OF_TIME_SPLIT: "fora do tempo",
+        ALL_SPLITS: "todos",
+    }
     sections = [
         [f"Avaliação completa: {len(outcomes)} casos ({names[split]}), {mode}"],
+        format_checkable(outcomes),
         format_categories(outcomes),
         format_confusion(outcomes),
         format_search(outcomes),
@@ -522,9 +551,9 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--limit", type=int, help="avalia só os primeiros N casos")
     parser.add_argument(
         "--split",
-        choices=(*SPLITS, ALL_SPLITS),
+        choices=(*SPLITS, OUT_OF_TIME_SPLIT, ALL_SPLITS),
         default=TRAIN_SPLIT,
-        help="treinamento (padrão), validação, teste ou todos",
+        help="treinamento (padrão), validação, teste, fora do tempo (casos de 2026) ou todos",
     )
     return parser.parse_args()
 

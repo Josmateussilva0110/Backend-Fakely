@@ -1,10 +1,11 @@
-from datetime import date, datetime
+from datetime import date
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, model_validator
 
 from app.models.evidence_model import Evidence
 from app.models.news_analysis_model import Classification, Confidence, Intent, NewsAnalysis, VerificationStatus
+from app.schemas.common import UtcDateTime
 from app.services.evidence_service import EvidenceCategory
 from app.services.source_registry_service import SourceCategory
 from app.services.verification_config_service import Verdict
@@ -77,7 +78,7 @@ class EvidenceResponse(BaseModel):
     url: str
     excerpt: str
     published_at: date | None
-    accessed_at: datetime
+    accessed_at: UtcDateTime
     verdict: Verdict | None
     # Classificação da agência, como ela publicou ("Falso", "Enganoso"); None fora das APIs de checagem
     rating: str | None
@@ -127,7 +128,7 @@ class VerificationResponse(BaseModel):
 
 class NewsAnalysisSummaryResponse(BaseModel):
     id: int
-    analyzed_at: datetime
+    analyzed_at: UtcDateTime
     news: NewsReferenceResponse
     claim: str | None
     # O que o usuário quer com o texto; vazio nas análises anteriores à detecção de intenção

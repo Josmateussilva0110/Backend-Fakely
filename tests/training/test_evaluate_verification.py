@@ -27,6 +27,7 @@ from training.evaluate_verification import (
     RecordingSearchClient,
     SearchStore,
     diagnose,
+    format_checkable,
     format_errors,
     format_search,
     is_right_result,
@@ -197,6 +198,22 @@ def test_validation_errors_are_counted_but_never_listed():
     assert CASE.id in report
     assert "validation-pix" not in report
     assert "1 de validação ou teste não listados" in report
+
+
+def test_checkable_metrics_ignore_opinions_and_count_coverage():
+    opinion = ClaimCase(**{**CASE.__dict__, "id": "opinion", "veracity": "opinion"})
+    right, unsure = make_report(Classification.LIKELY_FALSE), make_report(Classification.INCONCLUSIVE)
+    outcomes = [
+        CaseOutcome(CASE, right, Classification.LIKELY_FALSE, True, 3, STAGE_OK),
+        CaseOutcome(CASE, unsure, Classification.LIKELY_FALSE, True, 3, STAGE_WEAK),
+        # Opinião acerta só por ser inconclusiva: fica fora das métricas principais
+        CaseOutcome(opinion, unsure, Classification.INCONCLUSIVE, True, 3, STAGE_OK),
+    ]
+    lines = format_checkable(outcomes)
+    assert lines[0].endswith(": 2")
+    assert lines[1].split()[-1] == "50%"  # acerto
+    assert lines[2].split()[-1] == "50%"  # cobertura
+    assert lines[3].split()[-1] == "100%"  # precisão quando decide
 
 
 def stems(text: str) -> set[str]:

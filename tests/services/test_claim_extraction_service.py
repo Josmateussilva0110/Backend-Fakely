@@ -11,6 +11,7 @@ from tests.claim_dataset import (
     CATEGORIES,
     CHECKABLE_VERACITIES,
     INTENTS,
+    OUT_OF_TIME_SPLIT,
     SPLITS,
     TEST_SPLIT,
     TRAIN_SPLIT,
@@ -194,3 +195,16 @@ def test_expected_keyword_accepts_any_alternative():
     assert has_keyword("cirurgia|operado", ("lula", "operado"))
     assert not has_keyword("cirurgia|operado", ("lula", "hemorragia"))
     assert has_keyword("lula", ("lula",))
+
+
+def test_out_of_time_cases_are_well_formed():
+    cases = load_cases(OUT_OF_TIME_SPLIT)
+    assert len(cases) >= 50
+    assert {case.split for case in cases} == {OUT_OF_TIME_SPLIT}
+    assert {case.veracity for case in cases} <= set(VERACITIES)
+    assert {case.category for case in cases} <= set(CATEGORIES)
+    # Só fatos e boatos de 2026, posteriores ao conjunto principal
+    assert all("2026)" in case.event for case in cases)
+    main_ids = {case.id for case in load_cases()}
+    assert not main_ids & {case.id for case in cases}
+    assert all(case.expected_claim and case.expected_keywords for case in cases)

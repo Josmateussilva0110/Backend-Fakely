@@ -111,6 +111,7 @@ def case_rows(service: VerificationService, case: ClaimCase) -> Iterator[PairRow
             entailment,
             denial=evidence.is_denial(result.title, claim_text),
             same_fact=candidate.is_same_fact and evidence.names_allow_verdict(candidate),
+            numbers_match=candidate.same_numbers,
         )
         if not evidence.is_relevant(candidate.relevance, entailment):
             stance = "neutral"

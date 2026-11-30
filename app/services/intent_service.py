@@ -20,6 +20,9 @@ _CLAUSE_SPLIT = re.compile(r"\s*[,;]\s*|\s+e\s+")
 # Futuro sintético ("chegará", "cairão"): com acento, para não confundir com "para" ou "cara"
 _SYNTHETIC_FUTURE = re.compile(r"\b\w+(?:ará|erá|irá|arão|erão|irão)\b", re.IGNORECASE)
 VERB_CLASSES = frozenset({"VERB", "AUX"})
+# Sem análise morfológica: o infinitivo termina em -ar/-er/-ir; a 3ª pessoa do plural, em -am/-em/-ão
+_INFINITIVE = re.compile(r"\w{2,}[aei]r")
+_PLURAL_VERB_ENDINGS = ("am", "em", "ao")
 # Começo que não abre uma afirmação nova: "para drenar...", "que foi...", "quando..."
 DEPENDENT_START_CLASSES = frozenset({"ADP", "SCONJ", "CCONJ", "PRON"})
 MIN_CLAUSE_CONTENT_WORDS = 2
@@ -89,6 +92,38 @@ class IntentService:
             else:
                 clauses.append(part)
         return clauses if len(clauses) >= MIN_CLAIMS else [claim]
+
+    def claims_to_verify(self, claim: str) -> list[str]:
+        """As afirmações separadas, com o sujeito da primeira quando a parte começa pelo verbo.
+
+        "O PT vai fechar as igrejas, distribuir mamadeira..." vira "O PT vai distribuir mamadeira...". Sem
+        concordância segura, a parte fica como está: "usar máscara causa..." já tem sujeito, e "colocaram
+        um sósia" (plural) não é do "O Lula" (singular).
+        """
+        parts = self.split_claims(claim)
+        if len(parts) < MIN_CLAIMS or self.tagger is None:
+            return parts
+        subject = self.tagger.tag(parts[0])
+        verb_at = next((i for i, (_, word_class) in enumerate(subject) if word_class == "VERB"), None)
+        if not verb_at:
+            return parts
+        return [parts[0], *(self._with_subject(part, subject[:verb_at]) for part in parts[1:])]
+
+    def _with_subject(self, part: str, subject: list[tuple[str, str]]) -> str:
+        assert self.tagger is not None
+        tagged = self.tagger.tag(part)
+        if not tagged or tagged[0][1] != "VERB":
+            return part
+        verb = normalize_text(tagged[0][0])
+        auxiliaries = [word for word, word_class in subject if word_class == "AUX"]
+        nouns = [word for word, word_class in subject if word_class not in ("AUX", "DET", "ADP")]
+        if _INFINITIVE.fullmatch(verb):
+            # "distribuir" depende do "vai" da primeira parte; sem auxiliar, o infinitivo é o próprio sujeito
+            return f"{' '.join(w for w, _ in subject)} {part}" if auxiliaries else part
+        plural_subject = bool(nouns) and normalize_text(nouns[-1]).endswith("s")
+        if verb.endswith(_PLURAL_VERB_ENDINGS) != plural_subject:
+            return part
+        return f"{' '.join(w for w, c in subject if c != 'AUX')} {part}"
 
     def _starts_new_claim(self, tagged: list[tuple[str, str]]) -> bool:
         """Trecho com verbo próprio e conteúdo, que não depende do anterior ("para drenar...")."""

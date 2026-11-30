@@ -9,6 +9,9 @@ from app.services.intent_service import IntentService
 from app.services.text_processing_service import normalize_text, tokenize
 
 CASES_PATH = Path(__file__).resolve().parent / "data" / "claim_extraction_cases.json"
+# Fatos e boatos de 2026, posteriores ao conjunto principal e rotulados antes de rodar o sistema: mostra se
+# ele generaliza para o que não existia quando as regras foram feitas. Como o teste, só os totais aparecem
+OUT_OF_TIME_PATH = Path(__file__).resolve().parent / "data" / "out_of_time_cases.json"
 CATEGORIES = (
     "news",
     "whatsapp",
@@ -33,6 +36,7 @@ TRAIN_SPLIT = "train"
 VALIDATION_SPLIT = "validation"
 TEST_SPLIT = "test"
 SPLITS = (TRAIN_SPLIT, VALIDATION_SPLIT, TEST_SPLIT)
+OUT_OF_TIME_SPLIT = "out_of_time"
 MIN_CLAIM_F1 = 0.6
 # "cirurgia|operado": qualquer uma das formas conta (sinônimos e flexões que o radical não junta)
 KEYWORD_ALTERNATIVE_SEPARATOR = "|"
@@ -79,8 +83,9 @@ def has_keyword(expected: str, keywords: tuple[str, ...]) -> bool:
 
 
 def load_cases(split: str | None = None) -> list[ClaimCase]:
-    """Todos os casos, ou só os de um grupo (train, validation ou test)."""
-    with CASES_PATH.open(encoding="utf-8") as file:
+    """Todos os casos do conjunto principal, ou só os de um grupo (train, validation, test ou out_of_time)."""
+    path = OUT_OF_TIME_PATH if split == OUT_OF_TIME_SPLIT else CASES_PATH
+    with path.open(encoding="utf-8") as file:
         raw = json.load(file)
     cases = [ClaimCase(**{**item, "expected_keywords": tuple(item["expected_keywords"])}) for item in raw]
     return [case for case in cases if split is None or case.split == split]

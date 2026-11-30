@@ -44,6 +44,10 @@ MIN_PREMISE_SENTENCE_WORDS = 4
 _PREMISE_SPLIT_PATTERN = re.compile(r"(?<=[.!?;])\s+")
 # Datas da afirmação ("em 14/11/2026") ficam fora do modelo: a janela de publicação já as confere
 _DATE_PATTERN = re.compile(r"\s*\b(?:em|no dia|dia)?\s*\d{1,2}/\d{1,2}(?:/\d{2,4})?\b", re.IGNORECASE)
+# Ano com preposição ("as eleições de 2026"): a manchete quase nunca cita o ano, e o modelo deu 0,001 para
+# "Lula é reeleito presidente" contra "Lula venceu as eleições de 2026" (0,96 sem o ano). O ano é conferido
+# à parte: pela janela de data e pela trava de números (anos diferentes não sustentam)
+_YEAR_PATTERN = re.compile(r"\s*\b(?:de|em|no ano de|do ano de)\s+(?:19|20)\d{2}\b", re.IGNORECASE)
 # "3x2" vira "3 a 2", como as reportagens escrevem
 _SCORE_PATTERN = re.compile(r"\b(\d{1,2})\s*[xX×]\s*(\d{1,2})\b")
 # Restos do veredito retirado da manchete: "É falso que X" vira " que X"; "X #boato" vira "X #"
@@ -547,6 +551,7 @@ class EvidenceService:
                 denial=self.is_denial(result.title, claim_text),
                 out_of_window=out_of_window,
                 same_fact=candidate.is_same_fact and self.names_allow_verdict(candidate),
+                numbers_match=candidate.same_numbers,
             ),
             verdict=verdict,
             independent=True,
@@ -639,6 +644,7 @@ class EvidenceService:
         denial: bool = False,
         out_of_window: bool = False,
         same_fact: bool = True,
+        numbers_match: bool = True,
     ) -> Stance:
         # Veredito sobre outro assunto não decide; assim a posição exibida é a mesma que pesa na decisão.
         # same_fact: a manchete da checagem cita o fato, não só os nomes ("No STF, Bolsonaro repete
@@ -649,13 +655,19 @@ class EvidenceService:
         # publicada longe da data da notícia, nunca (o veredito acima vale sempre: boatos voltam a circular)
         if category not in REPORTING_CATEGORIES or denial or out_of_window:
             return "neutral"
+        # Idade, pena, porcentagem e valores diferentes são outro fato, mesmo com nota alta do modelo
+        # ("STF condena Eduardo Bolsonaro a 1 ano de prisão" não sustenta a condenação a 27 anos)
+        if not numbers_match:
+            return "neutral"
         # Manchete praticamente igual à afirmação: o modelo às vezes não reconhece nem o texto idêntico
         if relevance >= self.settings.evidence_identical_relevance:
             return "supports"
         # Com o modelo, a manchete precisa implicar a afirmação; sem ele, vale a semelhança de palavras.
         # O modelo nunca gera "contradiz": contradição só vem do veredito das agências de checagem
         if entailment is not None:
-            supported = entailment >= self.settings.nli_min_entailment
+            supported = (
+                entailment >= self.settings.nli_min_entailment and relevance >= self.settings.report_min_relevance
+            )
         else:
             supported = relevance >= self.settings.decision_min_relevance
         return "supports" if supported else "neutral"
@@ -701,8 +713,8 @@ class EvidenceService:
 
 
 def to_hypothesis(claim: str) -> str:
-    """Afirmação como o modelo compara melhor: sem datas e com placar por extenso."""
-    without_dates = _DATE_PATTERN.sub("", claim)
+    """Afirmação como o modelo compara melhor: sem datas nem ano e com placar por extenso."""
+    without_dates = _YEAR_PATTERN.sub("", _DATE_PATTERN.sub("", claim))
     return " ".join(_SCORE_PATTERN.sub(r"\1 a \2", without_dates).split()) or claim
 
 

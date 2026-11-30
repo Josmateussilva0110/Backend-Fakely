@@ -206,3 +206,15 @@ def test_open_question_is_explained_in_the_response(client, with_search):
     assert body["result"]["classification"] == "inconclusive"
     assert "pergunta aberta" in body["result"]["justification"]
     assert search.calls == 0
+
+
+def test_dates_are_utc_whether_read_from_memory_or_database(client, with_search, db_session):
+    # O SQLite devolve a data sem fuso; o objeto em memória, com. A resposta precisa sair igual nos dois casos
+    with_search({"lupa": [LUPA_FALSE]})
+    body = client.post(URL, json={"text": NEUTRAL_TEXT, "title": TITLE}).json()
+    db_session.expire_all()
+    stored = client.get(f"{URL}/{body['id']}").json()
+    assert stored["evidences"] == body["evidences"]
+    assert stored["analyzed_at"] == body["analyzed_at"]
+    assert body["analyzed_at"].endswith("Z")
+    assert body["evidences"]["contradicting"][0]["accessed_at"].endswith("Z")
