@@ -45,9 +45,10 @@ export function ReadingsPage() {
         {books.length === 0 ? (
           <p className="text-center text-ink-2">Nenhuma obra salva ainda.</p>
         ) : (
-          <div className="grid gap-3 md:grid-cols-2">
-            {books.map((book) => (
-              <BookCard key={book.id} book={book} />
+          // A chave pelo filtro remonta a grade, e os cards entram de novo ao trocar de tema
+          <div key={filter} className="grid gap-3 md:grid-cols-2">
+            {books.map((book, index) => (
+              <BookCard key={book.id} book={book} index={index} />
             ))}
           </div>
         )}

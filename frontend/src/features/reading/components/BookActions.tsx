@@ -6,7 +6,7 @@ import { toggleSavedBook, useSavedBooks } from "../hooks/useSavedBooks";
 type Props = { bookId: string };
 
 const actionClass =
-  "inline-flex h-8 items-center gap-2 rounded-md border px-3 pointer-coarse:h-11 text-sm font-medium transition-colors duration-150";
+  "inline-flex h-8 items-center gap-2 rounded-md border px-3 pointer-coarse:h-11 text-sm font-medium transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-98";
 
 export function BookActions({ bookId }: Props) {
   const saved = useSavedBooks().includes(bookId);
@@ -19,7 +19,7 @@ export function BookActions({ bookId }: Props) {
         type="button"
         aria-pressed={saved}
         onClick={() => toggleSavedBook(bookId)}
-        className={`${actionClass} border-line-strong bg-card text-ink hover:bg-raised`}
+        className={`${actionClass} border-line-strong bg-transparent text-ink hover:bg-raised`}
       >
         <SaveIcon size={16} strokeWidth={1.5} aria-hidden="true" className={saved ? "text-accent" : "text-ink-3"} />
         {saved ? "Salva" : "Salvar"}
@@ -28,9 +28,9 @@ export function BookActions({ bookId }: Props) {
         type="button"
         disabled={read}
         onClick={() => recordRead(bookId)}
-        className={`${actionClass} ${read ? "border-transparent bg-ok-bg text-ok" : "border-line-strong bg-card text-ink hover:bg-raised"}`}
+        className={`${actionClass} ${read ? "border-transparent bg-ok-bg text-ok" : "border-line-strong bg-transparent text-ink hover:bg-raised"}`}
       >
-        {read && <Check size={16} strokeWidth={1.5} aria-hidden="true" />}
+        {read && <Check size={16} strokeWidth={1.5} aria-hidden="true" className="animate-fade-in" />}
         {read ? "Lida" : `Marcar como lida · +${XP_RULES.read} XP`}
       </button>
     </div>
