@@ -20,7 +20,7 @@ export function AppLayout() {
       <main id="conteudo" className="mx-auto w-full max-w-5xl flex-1 px-5 pb-16">
         <Outlet />
       </main>
-      <footer className="border-t border-line py-6 text-center text-meta text-ink-3">
+      <footer className="safe-bottom border-t border-line pt-6 text-center text-meta text-ink-3">
         Fakely · pense antes de compartilhar
       </footer>
       <Toaster />

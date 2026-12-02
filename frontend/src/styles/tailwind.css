@@ -6,55 +6,55 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 /*
-  Paleta: neutros levemente quentes (papel de jornal), um acento azul da marca e três estados.
+  Paleta "marinho editorial": papel claro, azul-marinho suave como acento e três estados. No tema claro, contrastes moderados (sem preto e branco puros) para a leitura não cansar.
   Os valores trocam entre claro e escuro; os componentes só usam os tokens do @theme abaixo.
 */
 :root {
-  --page: #f7f5f0;
-  --card: #ffffff;
-  --raised: #efece5;
-  --line: rgb(31 27 22 / 0.1);
-  --line-strong: rgb(31 27 22 / 0.18);
-  --ink: #1f1b16;
-  --ink-2: #5e554a;
-  --ink-3: #6b6257;
-  --accent: #2f62d6;
-  --accent-hover: #2856c0;
+  --page: #f5f4f0;
+  --card: #fbfaf7;
+  --raised: #eceae4;
+  --line: rgb(42 53 80 / 0.08);
+  --line-strong: rgb(42 53 80 / 0.14);
+  --ink: #2a3550;
+  --ink-2: #555f78;
+  --ink-3: #5c6579;
+  --accent: #34508f;
+  --accent-hover: #3d5ba0;
   --on-accent: #ffffff;
-  --ok: #157a4a;
-  --ok-bg: #e3f3ea;
-  --mid: #8a5a00;
-  --mid-bg: #fbefd2;
-  --bad: #b4232c;
-  --bad-bg: #fbe4e4;
-  --marker: rgb(255 209 102 / 0.6);
-  --marker-solid: #ffd166;
-  --elev-soft: 0 1px 2px rgb(0 0 0 / 0.05);
-  --elev-float: 0 8px 24px rgb(0 0 0 / 0.08);
+  --ok: #2a7a4b;
+  --ok-bg: #eaf3ec;
+  --mid: #8a5d14;
+  --mid-bg: #f8f0de;
+  --bad: #b04048;
+  --bad-bg: #f8eaea;
+  --marker: rgb(255 214 120 / 0.45);
+  --marker-solid: #f5c95c;
+  --elev-soft: 0 1px 2px rgb(42 53 80 / 0.04);
+  --elev-float: 0 6px 20px rgb(42 53 80 / 0.06);
 }
 
 :root[data-theme="dark"] {
-  --page: #161513;
-  --card: #1c1a18;
-  --raised: #262421;
-  --line: rgb(239 233 222 / 0.09);
-  --line-strong: rgb(239 233 222 / 0.16);
-  --ink: #efe9de;
-  --ink-2: #aaa398;
-  --ink-3: #999389;
-  --accent: #5b9bff;
-  --accent-hover: #78adff;
+  --page: #171b23;
+  --card: #1e232d;
+  --raised: #272d39;
+  --line: rgb(238 241 248 / 0.1);
+  --line-strong: rgb(238 241 248 / 0.18);
+  --ink: #eef1f8;
+  --ink-2: #b0bad0;
+  --ink-3: #98a3bb;
+  --accent: #8fb0ff;
+  --accent-hover: #a9c2ff;
   --on-accent: #0b1220;
-  --ok: #5cc994;
-  --ok-bg: #1b2b22;
-  --mid: #e5b54a;
-  --mid-bg: #2e2716;
-  --bad: #f0767c;
-  --bad-bg: #33201f;
-  --marker: rgb(255 209 102 / 0.28);
+  --ok: #5fd39b;
+  --ok-bg: #1d3229;
+  --mid: #f0c060;
+  --mid-bg: #383121;
+  --bad: #ff8a8f;
+  --bad-bg: #3b2430;
+  --marker: rgb(255 209 102 / 0.35);
   --marker-solid: #ffd166;
   --elev-soft: none;
-  --elev-float: 0 8px 24px rgb(0 0 0 / 0.4);
+  --elev-float: 0 8px 24px rgb(0 0 0 / 0.3);
 }
 
 @theme inline {
@@ -85,16 +85,20 @@
   --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Newsreader Variable", ui-serif, Georgia, serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
-  --text-body: 15px;
+  /* Tamanhos em rem: acompanham a escala do <html>, que cresce em telas grandes e TVs */
+  --text-body: 0.9375rem;
   --text-body--line-height: 1.6;
-  --text-meta: 13px;
+  --text-meta: 0.8125rem;
   --text-meta--line-height: 1.5;
-  --text-title: 28px;
+  --text-title: 1.75rem;
   --text-title--line-height: 1.2;
-  --text-hero: 56px;
+  --text-display: 2rem;
+  --text-display--line-height: 1.1;
+  --text-display--letter-spacing: -0.01em;
+  --text-hero: 3.5rem;
   --text-hero--line-height: 1.04;
   --text-hero--letter-spacing: -0.03em;
-  --text-hero-sm: 40px;
+  --text-hero-sm: 2.5rem;
   --text-hero-sm--line-height: 1.08;
   --text-hero-sm--letter-spacing: -0.02em;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -115,12 +119,34 @@
 
 @layer base {
   html {
-    scroll-padding-top: 80px;
+    scroll-padding-top: 5rem;
     -webkit-text-size-adjust: 100%;
+  }
+
+  /* Telas grandes e TVs: tudo em rem cresce junto (texto, espaços e largura máxima do conteúdo).
+     As quebras do Tailwind usam o tamanho padrão do navegador, então não mudam com isto */
+  @media (min-width: 1920px) {
+    html {
+      font-size: 112.5%;
+    }
+  }
+
+  @media (min-width: 2560px) {
+    html {
+      font-size: 137.5%;
+    }
+  }
+
+  @media (min-width: 3200px) {
+    html {
+      font-size: 175%;
+    }
   }
 
   body {
     @apply bg-page font-sans text-body text-ink antialiased;
+    /* Palavras e links longos quebram em vez de empurrar a página para o lado no celular */
+    overflow-wrap: break-word;
   }
 
   :focus-visible {
@@ -133,20 +159,23 @@
 }
 
 @layer components {
-  /* Marca-texto: a assinatura visual do Fakely, usada só na afirmação analisada */
-  .marker {
-    background-image: linear-gradient(transparent 12%, var(--marker) 12%, var(--marker) 88%, transparent 88%);
-    box-decoration-break: clone;
-    -webkit-box-decoration-break: clone;
-    padding-inline: 2px;
-  }
-
   .safe-top {
     padding-top: env(safe-area-inset-top, 0px);
   }
 
+  /* Área de toque de 44 px em controles que visualmente são menores (interruptor de tema) */
+  .touch-target::after {
+    content: "";
+    position: absolute;
+    inset: -0.375rem;
+  }
+
+  .safe-bottom {
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
   .toast-dock {
-    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
   }
 }
 

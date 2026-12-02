@@ -36,7 +36,7 @@ export function AchievementsPage() {
           ))}
         </ul>
       </section>
-      <div className="mt-12 flex flex-wrap gap-3">
+      <div className="mt-12 flex flex-wrap justify-center gap-3">
         <Link to={ROUTES.home} className={buttonClass("primary", "lg")}>
           Fazer uma análise
         </Link>

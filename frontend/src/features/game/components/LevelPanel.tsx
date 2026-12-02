@@ -4,12 +4,12 @@ import { levelFor } from "../lib/progress";
 export function LevelPanel({ xp }: { xp: number }) {
   const { level, title, xpInLevel, xpForNext } = levelFor(xp);
   return (
-    <section aria-labelledby="level-title" className="animate-enter mt-10 flex flex-wrap items-center gap-6 rounded-2xl border border-line bg-card p-6 shadow-soft sm:p-8">
+    <section aria-labelledby="level-title" className="animate-enter mt-10 flex flex-col items-center gap-5 rounded-2xl text-center border border-line bg-card p-5 shadow-soft sm:p-8">
       <div className="flex size-20 shrink-0 flex-col items-center justify-center rounded-xl bg-raised">
         <span className="text-xs text-ink-3">Nível</span>
         <span className="font-serif text-4xl leading-none text-ink tabular-nums">{level}</span>
       </div>
-      <div className="min-w-56 flex-1">
+      <div className="w-full max-w-md">
         <h1 id="level-title" className="font-serif text-title text-ink">
           {title}
         </h1>

@@ -18,7 +18,7 @@ const PAGE_LINKS = [
   { to: ROUTES.readings, label: "Leituras", icon: BookOpen },
 ];
 
-const linkClass = "flex h-9 items-center gap-2 rounded-lg px-3 text-sm text-ink-2 transition-colors duration-150 hover:bg-raised hover:text-ink";
+const linkClass = "flex h-9 pointer-coarse:h-11 items-center gap-2 rounded-lg px-3 text-sm text-ink-2 transition-colors duration-150 hover:bg-raised hover:text-ink";
 
 export function AppHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -63,7 +63,7 @@ export function AppHeader() {
   return (
     <header className="sticky top-0 z-10 border-b border-line bg-card safe-top">
       <div className="mx-auto flex h-16 max-w-5xl items-center gap-4 px-5">
-        <Link to={ROUTES.home} onClick={close} className="flex items-center gap-2 rounded-lg" aria-label="Fakely, página inicial">
+        <Link to={ROUTES.home} onClick={close} className="flex items-center gap-2 rounded-lg pointer-coarse:py-1.5" aria-label="Fakely, página inicial">
           <LogoMark />
           <span className="text-lg font-semibold text-ink">Fakely</span>
         </Link>
@@ -85,7 +85,7 @@ export function AppHeader() {
           <button
             ref={menuButton}
             type="button"
-            className="flex size-9 items-center justify-center rounded-lg text-ink-2 hover:bg-raised lg:hidden"
+            className="flex size-9 items-center justify-center rounded-lg text-ink-2 hover:bg-raised pointer-coarse:size-11 lg:hidden"
             aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"

@@ -6,7 +6,7 @@ import { toggleSavedBook, useSavedBooks } from "../hooks/useSavedBooks";
 type Props = { bookId: string };
 
 const actionClass =
-  "inline-flex h-8 items-center gap-2 rounded-md border px-3 text-sm font-medium transition-colors duration-150";
+  "inline-flex h-8 items-center gap-2 rounded-md border px-3 pointer-coarse:h-11 text-sm font-medium transition-colors duration-150";
 
 export function BookActions({ bookId }: Props) {
   const saved = useSavedBooks().includes(bookId);

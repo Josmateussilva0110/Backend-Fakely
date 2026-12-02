@@ -19,7 +19,7 @@ Use Bash apenas para leitura (`git diff/log/status`, `git ls-files`, `ls`, `npm 
 - O resultado é renderizado só como texto pelo React; **não há** `dangerouslySetInnerHTML`, markdown ou HTML cru vindo da API.
 - Toda URL vinda da API (evidências, link da notícia) passa por `safeExternalUrl` (`frontend/src/lib/url.ts`), que só aceita `http:`/`https:`; o que não passar vira texto sem link.
 - Links externos abrem com `target="_blank"` e `rel="noopener noreferrer"`.
-- Os links de "Fontes de pesquisa" são montados a partir de domínios fixos em código (`features/analysis/lib/factCheckers.ts`) com a busca em `encodeURIComponent`; o dado do usuário nunca muda o domínio.
+- Os links de "Confira você também" são montados a partir de domínios fixos em código (`features/analysis/lib/factCheckers.ts`, os mesmos sites de `app/data/verification_sources.json`) com a busca em `encodeURIComponent`; o dado do usuário nunca muda o domínio.
 - O frontend não tem login nem guarda token. A `ADMIN_API_KEY` do back-end (PATCH/DELETE) **nunca** vai para o frontend nem para variáveis `VITE_*`.
 - O `localStorage` guarda só histórico local (identificador público, rótulo e trecho da afirmação), progresso do jogo, leituras salvas e tema; a leitura tolera JSON corrompido ou adulterado sem quebrar a página.
 - O back-end valida a entrada (`NewsForm`: tamanho do texto, URL `http(s)`) e aplica limite de requisições; a validação do frontend é só UX.

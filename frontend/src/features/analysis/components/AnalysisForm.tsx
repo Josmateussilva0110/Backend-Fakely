@@ -57,7 +57,7 @@ export function AnalysisForm({ onSubmit, submitting, serverError }: Props) {
             type="button"
             aria-pressed={mode === item}
             onClick={() => selectMode(item)}
-            className={`flex h-8 items-center gap-2 rounded-md px-3 text-sm transition-colors duration-150 ${
+            className={`flex h-8 items-center gap-2 rounded-md px-3 pointer-coarse:h-11 text-sm transition-colors duration-150 ${
               mode === item ? "bg-raised font-medium text-ink" : "text-ink-2 hover:text-ink"
             }`}
           >

@@ -30,7 +30,7 @@ export function EvidenceSection({ analysis }: { analysis: NewsAnalysis }) {
         <div className="flex flex-col gap-8">
           {visible.map((group) => (
             <div key={group.key}>
-              <h3 className="mb-3 flex items-center gap-2 text-sm font-medium text-ink">
+              <h3 className="mb-3 flex items-center justify-center gap-2 text-sm font-medium text-ink">
                 <span aria-hidden="true" className={`size-2 rounded-full ${TONE_FILL[group.tone]}`} />
                 {group.title}
                 <span className="font-mono text-xs text-ink-3 tabular-nums">{group.items.length}</span>

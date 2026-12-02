@@ -1,4 +1,4 @@
-// Marca plana: o F em azul e o ponto amarelo, que é o mesmo marca-texto da afirmação analisada
+// Marca plana: o F em azul e um ponto amarelo
 export function LogoMark({ className = "size-8" }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" aria-hidden="true" className={className}>

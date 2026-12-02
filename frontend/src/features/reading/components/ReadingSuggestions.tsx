@@ -34,7 +34,7 @@ export function ReadingSuggestions() {
                   <button
                     type="button"
                     onClick={() => setRevealed((current) => [...current, book.id])}
-                    className="text-sm font-medium text-accent hover:underline"
+                    className="text-sm font-medium text-accent hover:underline pointer-coarse:py-3"
                   >
                     Ver pergunta para refletir
                   </button>

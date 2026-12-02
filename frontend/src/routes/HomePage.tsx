@@ -4,10 +4,10 @@ import { SectionHeading } from "../components/ui/SectionHeading";
 import { AnalysisForm } from "../features/analysis/components/AnalysisForm";
 import { AnalysisProgress } from "../features/analysis/components/AnalysisProgress";
 import { HistoryList } from "../features/analysis/components/HistoryList";
-import { ResultPreview } from "../features/analysis/components/ResultPreview";
 import { useCreateAnalysis } from "../features/analysis/hooks/useAnalysis";
 import { addToHistory } from "../features/analysis/hooks/useHistory";
 import { analysisErrorMessage } from "../features/analysis/lib/errors";
+import { searchedSourcesText } from "../features/analysis/lib/factCheckers";
 import { toneOf } from "../features/analysis/lib/labels";
 import type { InputMode } from "../features/analysis/schemas/analysisForm";
 import type { NewsAnalysisCreate } from "../features/analysis/types";
@@ -20,14 +20,18 @@ const preloadAnalysisPage = () => import("./AnalysisPage");
 
 const STEPS = [
   { title: "Envie o conteúdo", text: "Cole o texto da mensagem ou o link da notícia que você quer conferir." },
-  { title: "Buscamos as fontes", text: "Extraímos a afirmação principal e procuramos publicações de agências de checagem, órgãos oficiais e veículos jornalísticos." },
-  { title: "Veja o resultado", text: "Você recebe o veredito, as publicações que sustentam ou contradizem a afirmação e os sinais de alerta do texto." },
+  { title: "Buscamos as fontes", text: "Extraímos a afirmação principal e procuramos o que sites de checagem e veículos jornalísticos publicaram sobre ela." },
+  { title: "Veja o resultado", text: "Você recebe o veredito, o nível de confiança e as publicações que sustentam ou contradizem a afirmação." },
 ];
 
 const FAQ = [
   { question: "O resultado é uma certeza?", answer: "Não. É uma indicação baseada nas publicações encontradas. Sempre confira as referências e as agências de checagem." },
   { question: "O que eu envio fica guardado?", answer: "O conteúdo enviado e o resultado ficam registrados no servidor para auditoria das análises. Cada resultado só abre por quem tem o link, que é aleatório. O histórico desta página fica só no seu navegador, e você pode apagá-lo quando quiser." },
   { question: "O que significa “inconclusiva”?", answer: "Que não encontramos publicações suficientes para sustentar ou contradizer a afirmação. Vale buscar fontes primárias." },
+  {
+    question: "Quais sites o Fakely consulta?",
+    answer: `${searchedSourcesText}. No resultado, “Como esta verificação foi feita” mostra quais responderam naquela análise e quais estavam fora do ar.`,
+  },
   { question: "Por que a análise demora alguns segundos?", answer: "Porque consultamos vários sites de checagem e de notícias e comparamos cada publicação com a afirmação antes de responder." },
 ];
 
@@ -62,23 +66,20 @@ export function HomePage() {
       {waiting && <AnalysisProgress />}
       {/* O conteúdo fica montado (só escondido) durante a espera: se a API falhar, o texto colado continua no formulário */}
       <div hidden={waiting}>
-      <section className="grid items-center gap-10 pt-12 pb-8 lg:grid-cols-12 lg:pt-20">
-        <div className="animate-enter lg:col-span-7">
+      <section className="pt-12 pb-8 lg:pt-20">
+        <div className="animate-enter mx-auto max-w-3xl text-center">
           <h1 className="font-serif text-hero-sm font-medium text-ink sm:text-hero">Será que isso é verdade?</h1>
-          <p className="mt-4 max-w-xl text-lg text-ink-2">
-            Cole uma mensagem, manchete ou link. O Fakely procura o que agências de checagem, órgãos oficiais e jornais
-            publicaram sobre a afirmação e mostra se ela é sustentada ou contradita.
+          <p className="mx-auto mt-4 max-w-xl text-lg text-ink-2">
+            Cole uma mensagem, manchete ou link e veja o que sites de checagem e jornais publicaram sobre ela
           </p>
-          <div className="mt-8">
+          {/* O formulário fica centralizado, mas o conteúdo dele continua alinhado à esquerda */}
+          <div className="mt-8 text-left">
             <AnalysisForm
               onSubmit={handleSubmit}
               submitting={createAnalysis.isPending}
               serverError={createAnalysis.isError ? analysisErrorMessage(createAnalysis.error) : null}
             />
           </div>
-        </div>
-        <div className="hidden lg:col-span-5 lg:block">
-          <ResultPreview />
         </div>
       </section>
 

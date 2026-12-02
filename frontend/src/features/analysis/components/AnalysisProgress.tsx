@@ -37,7 +37,7 @@ export function AnalysisProgress() {
   const progress = MAX_PROGRESS_WHILE_WAITING * (1 - Math.exp(-elapsed / ANALYSIS_PROGRESS_TAU_MS));
 
   return (
-    <section aria-labelledby="progress-title" className="animate-enter mx-auto max-w-md py-24 text-center">
+    <section aria-labelledby="progress-title" className="animate-enter mx-auto max-w-md py-12 text-center sm:py-24">
       <Spinner label="Analisando" />
       <h1 id="progress-title" className="mt-6 font-serif text-title text-ink">
         Analisando a informação

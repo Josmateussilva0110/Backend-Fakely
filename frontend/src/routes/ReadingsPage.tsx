@@ -27,14 +27,14 @@ export function ReadingsPage() {
           title="Acervo de leituras"
           description="Obras literárias e filosóficas para treinar o pensamento crítico. Salve as que quiser ler e marque as concluídas para ganhar XP."
         />
-        <div role="group" aria-label="Filtrar por tema" className="mb-5 flex flex-wrap gap-2">
+        <div role="group" aria-label="Filtrar por tema" className="mb-5 flex flex-wrap justify-center gap-2">
           {FILTERS.map((item) => (
             <button
               key={item}
               type="button"
               aria-pressed={filter === item}
               onClick={() => setFilter(item)}
-              className={`h-8 rounded-md border px-3 text-sm transition-colors duration-150 ${
+              className={`h-8 rounded-md border px-3 pointer-coarse:h-11 text-sm transition-colors duration-150 ${
                 filter === item ? "border-ink bg-ink text-page" : "border-line-strong bg-card text-ink-2 hover:text-ink"
               }`}
             >
@@ -43,7 +43,7 @@ export function ReadingsPage() {
           ))}
         </div>
         {books.length === 0 ? (
-          <p className="text-ink-2">Nenhuma obra salva ainda.</p>
+          <p className="text-center text-ink-2">Nenhuma obra salva ainda.</p>
         ) : (
           <div className="grid gap-3 md:grid-cols-2">
             {books.map((book) => (

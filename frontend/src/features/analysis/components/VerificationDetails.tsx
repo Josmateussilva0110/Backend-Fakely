@@ -11,7 +11,7 @@ export function VerificationDetails({ verification }: { verification: Verificati
   ];
 
   return (
-    <details className="group mt-6 rounded-xl border border-line bg-card">
+    <details className="group mt-12 rounded-xl border border-line bg-card">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-sm font-medium text-ink">
         Como esta verificação foi feita
         <ChevronDown size={16} strokeWidth={1.5} aria-hidden="true" className="text-ink-3 transition-transform duration-200 group-open:rotate-180" />

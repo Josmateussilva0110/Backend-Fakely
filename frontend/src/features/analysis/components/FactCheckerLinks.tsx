@@ -8,7 +8,7 @@ export function FactCheckerLinks({ topic }: { topic: string }) {
       <SectionHeading
         id="checkers-title"
         title="Confira você também"
-        description="Cada link abre uma busca sobre o tema no site da agência de checagem."
+        description="Os mesmos sites que o Fakely consulta. Cada link abre uma busca sobre o tema no site."
       />
       <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {FACT_CHECKERS.map((checker) => (

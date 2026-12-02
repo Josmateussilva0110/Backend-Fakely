@@ -11,7 +11,7 @@ export function HistoryList() {
   const history = useHistory();
 
   if (history.length === 0) {
-    return <p className="text-ink-2">Nenhuma análise ainda. As que você fizer aparecem aqui.</p>;
+    return <p className="text-center text-ink-2">Nenhuma análise ainda. As que você fizer aparecem aqui.</p>;
   }
 
   return (
@@ -38,9 +38,11 @@ export function HistoryList() {
           );
         })}
       </ul>
-      <button type="button" onClick={clearHistory} className={buttonClass("secondary", "md", "mt-4")}>
-        Apagar histórico
-      </button>
+      <div className="mt-4 flex justify-center">
+        <button type="button" onClick={clearHistory} className={buttonClass("secondary", "md")}>
+          Apagar histórico
+        </button>
+      </div>
     </>
   );
 }

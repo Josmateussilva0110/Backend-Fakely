@@ -26,6 +26,7 @@ export const CATEGORY_LABELS: Record<EvidenceCategory, string> = {
   unknown: "Fonte não cadastrada",
 };
 
+
 export const STATUS_LABELS: Record<VerificationStatus, string> = {
   complete: "Todas as fontes consultadas responderam",
   partial: "Parte das fontes não respondeu",

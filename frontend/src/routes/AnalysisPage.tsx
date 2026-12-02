@@ -7,7 +7,6 @@ import { ClaimBlock } from "../features/analysis/components/ClaimBlock";
 import { CopyResultButton } from "../features/analysis/components/CopyResultButton";
 import { EvidenceSection } from "../features/analysis/components/EvidenceSection";
 import { FactCheckerLinks } from "../features/analysis/components/FactCheckerLinks";
-import { SignalsList } from "../features/analysis/components/SignalsList";
 import { VerdictPanel } from "../features/analysis/components/VerdictPanel";
 import { VerificationDetails } from "../features/analysis/components/VerificationDetails";
 import { useAnalysis } from "../features/analysis/hooks/useAnalysis";
@@ -77,16 +76,15 @@ export function AnalysisPage() {
       <VerdictPanel analysis={analysis} />
       <ClaimBlock analysis={analysis} />
       <EvidenceSection analysis={analysis} />
-      <SignalsList warnings={analysis.warnings} />
       <VerificationDetails verification={analysis.verification} />
       {topic && <FactCheckerLinks topic={topic} />}
       <ReadingSuggestions key={analysis.id} />
 
-      <div className="mt-12 flex flex-wrap gap-3">
+      <div className="mt-12 flex flex-wrap justify-center gap-3">
         {newAnalysisLink}
         <CopyResultButton analysis={analysis} />
       </div>
-      <p className="mt-6 max-w-2xl text-meta text-ink-3">{analysis.disclaimer}</p>
+      <p className="mx-auto mt-6 max-w-2xl text-meta text-ink-3">{analysis.disclaimer}</p>
     </div>
   );
 }
