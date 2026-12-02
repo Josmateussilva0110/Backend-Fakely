@@ -561,3 +561,106 @@ def test_judged_claim_must_cover_most_of_the_claim(evidence_service):
     claim_stems = evidence_service.stems("Pix acima de R$ 5 mil será taxado pela Receita Federal")
     assert evidence_service.covers_claim("Pix acima de R$ 5.000 será taxado pela Receita Federal", claim_stems)
     assert not evidence_service.covers_claim("Pix será taxado", claim_stems)
+
+
+# --- Rastreio dos candidatos (etapa 1 do plano: instrumentação) ---
+
+
+def assess(service, verification_config, claim, results):
+    return service.assess(make_outcome(verification_config, results), claim)
+
+
+def test_assess_returns_the_same_evidences_as_build(evidence_service, verification_config):
+    results = {"lupa": [make_result("É falso que a ivermectina tenha 70% de eficácia contra a Covid", URLS["lupa"])]}
+    assessment = assess(evidence_service, verification_config, CLAIM, results)
+    assert assessment.evidences == build(evidence_service, verification_config, results)
+    assert [(t.stance, t.reason) for t in assessment.traces] == [("contradicts", "verdict")]
+    assert assessment.evidences[0].reason == "verdict"
+
+
+def test_trace_names_the_lock_that_kept_the_verdict_neutral(evidence_service, verification_config):
+    # O mesmo caso do teste de mesmos nomes e outro fato: o rastreio diz qual trava segurou
+    assessment = assess(evidence_service, verification_config, "STF condena Bolsonaro a 27 anos de prisão", {
+        "lupa": [make_result("Bolsonaro no STF é falso", URLS["lupa"])],
+    })
+    trace = assessment.traces[0]
+    assert (trace.verdict, trace.stance, trace.reason) == ("false", "neutral", "fact_not_in_title")
+
+
+def test_trace_keeps_results_that_did_not_become_evidence(evidence_service, verification_config):
+    assessment = assess(evidence_service, verification_config, CLAIM, {
+        "folha": [
+            # Duas palavras em comum, mas pouca semelhança: candidato que não vira evidência
+            make_result("Covid: estudo sobre vacinas e ivermectina em idosos do interior paulista", URLS["folha"]),
+            # Nenhuma palavra em comum: nem chega a candidato
+            make_result("Paracetamol não causa autismo", "https://www1.folha.uol.com.br/y.shtml"),
+        ],
+    })
+    assert assessment.evidences == []
+    assert [(t.stance, t.reason) for t in assessment.traces] == [(None, "low_relevance")]
+    assert assessment.below_overlap == 1
+
+
+def test_trace_marks_the_dropped_copy_of_a_repeated_page(evidence_service, verification_config):
+    assessment = assess(evidence_service, verification_config, CLAIM, {
+        "lupa": [make_result("Ivermectina tem 70% de eficácia contra Covid, diz estudo",
+                             "https://www.agencialupa.org/checagem/x")],
+        "google_fact_check": [make_result("Ivermectina tem 70% de eficácia contra a Covid",
+                                          "https://agencialupa.org/checagem/x/", rating="Falso")],
+    })
+    dropped = [t for t in assessment.traces if t.reason == "duplicate_url"]
+    assert len(dropped) == 1
+    assert dropped[0].stance is None
+    assert len(assessment.traces) == 2
+    assert len(assessment.evidences) == 1
+
+
+@pytest.mark.parametrize(("kwargs", "expected"), [
+    ({"verdict": "false", "category": "fact_checker", "relevance": 0.9}, ("contradicts", "verdict")),
+    ({"verdict": "false", "category": "fact_checker", "relevance": 0.9, "same_fact": False,
+      "blocked_by": "numbers"}, ("neutral", "numbers")),
+    ({"verdict": "false", "category": "fact_checker", "relevance": 0.1}, ("neutral", "verdict_weak_match")),
+    ({"verdict": None, "category": "fact_checker", "relevance": 0.9}, ("neutral", "no_verdict")),
+    ({"verdict": None, "category": "unknown", "relevance": 0.9}, ("neutral", "unknown_source")),
+    ({"verdict": None, "category": "news_outlet", "relevance": 0.9, "denial": True}, ("neutral", "denial")),
+    ({"verdict": None, "category": "news_outlet", "relevance": 0.9, "out_of_window": True},
+     ("neutral", "out_of_window")),
+    ({"verdict": None, "category": "news_outlet", "relevance": 0.9, "numbers_match": False}, ("neutral", "numbers")),
+    ({"verdict": None, "category": "news_outlet", "relevance": 0.99}, ("supports", "identical")),
+    ({"verdict": None, "category": "news_outlet", "relevance": 0.6, "entailment": 0.9}, ("supports", "entailment")),
+    ({"verdict": None, "category": "news_outlet", "relevance": 0.6, "entailment": 0.1},
+     ("neutral", "entailment_low")),
+    ({"verdict": None, "category": "news_outlet", "relevance": 0.8}, ("supports", "relevance")),
+    ({"verdict": None, "category": "news_outlet", "relevance": 0.5}, ("neutral", "relevance_low")),
+])
+def test_classify_stance_explains_every_branch(evidence_service, kwargs, expected):
+    assert evidence_service.classify_stance(**kwargs) == expected
+    # A posição é sempre a mesma do detect_stance, que a decisão usa
+    kwargs.pop("blocked_by", None)
+    assert evidence_service.detect_stance(**kwargs) == expected[0]
+
+
+
+# --- Texto gritado ou em minúsculas (etapa 4) ---
+
+
+def test_shouted_claim_reaches_the_model_with_the_case_of_the_titles(settings, verification_config, registry, rules):
+    headline = "STF condena Bolsonaro a 27 anos de prisão"
+    model = FakeEntailmentModel({headline: 0.9})
+    service = EvidenceService(settings, verification_config, registry, rules.stopwords, entailment_model=model)
+    evidences = build_for(service, verification_config, "STF CONDENA BOLSONARO A 27 ANOS DE PRISÃO", {
+        "folha": [make_result(headline, URLS["folha"])],
+        # A primeira palavra de um título não conta: a sigla no meio deste diz que "STF" é sigla
+        "veja": [make_result("Defesa de Bolsonaro recorre ao STF", URLS["veja"])],
+    })
+    assert model.hypotheses == ["STF condena Bolsonaro a 27 anos de prisão"]
+    assert evidences[0].stance == "supports"
+
+
+def test_claim_with_normal_case_is_untouched(settings, verification_config, registry, rules):
+    model = FakeEntailmentModel({})
+    service = EvidenceService(settings, verification_config, registry, rules.stopwords, entailment_model=model)
+    build_for(service, verification_config, "Seedorf é o novo técnico do Corinthians", {
+        "folha": [make_result("CORINTHIANS ANUNCIA SEEDORF COMO NOVO TÉCNICO", URLS["folha"])],
+    })
+    assert model.hypotheses == ["Seedorf é o novo técnico do Corinthians"]

@@ -25,6 +25,9 @@ class VerificationSourceConfig(BaseModel):
     allowed_domains: tuple[str, ...]
     default_verdict: Verdict | None = None
     query: QueryMode = "keywords"
+    # Categorias do WordPress que são o veredito da agência (id → classificação, como "Falso"), na ordem
+    # de prioridade. O E-farsas escreve o título como pergunta e põe o veredito só na categoria do post
+    rating_categories: dict[int, str] = {}
 
 
 class VerdictPatterns(BaseModel):

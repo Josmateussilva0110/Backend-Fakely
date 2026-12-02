@@ -20,9 +20,11 @@ from app.services.text_processing_service import (
     extract_quantities,
     find_terms,
     is_shouting,
+    lacks_case,
     normalize_text,
     quantities_conflict,
     remove_accents,
+    restore_case,
     tokenize,
 )
 from app.services.verification_config_service import (
@@ -34,6 +36,30 @@ from app.services.verification_config_service import (
 
 Stance = Literal["supports", "contradicts", "neutral"]
 EvidenceCategory = Literal["official", "scientific", "fact_checker", "news_outlet", "unknown"]
+# Por que a evidência ficou com a posição que tem (rastreio para a avaliação; não pesa na decisão).
+# "verdict": checagem sobre a mesma afirmação. Travas do veredito: "names", "fact_not_in_title", "numbers",
+# "polarity", "claim_coverage"; "verdict_weak_match": o mesmo fato, com pouca semelhança. Reportagens:
+# "identical", "entailment" e "relevance" sustentam; "entailment_low" e "relevance_low" não chegam ao mínimo
+StanceReason = Literal[
+    "verdict",
+    "names",
+    "fact_not_in_title",
+    "numbers",
+    "polarity",
+    "claim_coverage",
+    "verdict_weak_match",
+    "no_verdict",
+    "unknown_source",
+    "denial",
+    "out_of_window",
+    "identical",
+    "entailment",
+    "entailment_low",
+    "relevance",
+    "relevance_low",
+]
+# Além dos motivos da posição: resultado pouco relevante, que nem vira evidência, e página repetida
+TraceReason = StanceReason | Literal["low_relevance", "duplicate_url"]
 
 # Prefixo usado como "radical" simples (ex.: eficacia/eficaz, vacina/vacinas)
 STEM_LENGTH = 5
@@ -93,6 +119,30 @@ class EvidenceItem:
     out_of_window: bool = False
     # Classificação dada pela agência ("Falso", "Enganoso"), quando vem de uma API de checagem
     rating: str | None = None
+    reason: StanceReason | None = None
+
+
+@dataclass(frozen=True)
+class CandidateTrace:
+    """Um resultado que passou no filtro de palavras e o que aconteceu com ele (diagnóstico, sem peso na decisão)."""
+
+    provider: str
+    url: str
+    title: str
+    relevance: float
+    entailment: float | None
+    verdict: Verdict | None
+    # None quando não virou evidência (pouco relevante ou página repetida)
+    stance: Stance | None
+    reason: TraceReason
+
+
+@dataclass(frozen=True)
+class EvidenceAssessment:
+    evidences: list[EvidenceItem]
+    traces: tuple[CandidateTrace, ...]
+    # Resultados descartados antes de tudo, por terem menos palavras em comum que o mínimo
+    below_overlap: int
 
 
 @dataclass(frozen=True)
@@ -187,31 +237,51 @@ class EvidenceService:
         self, outcome: SearchOutcome, claim: str, title: str | None = None, reference_date: date | None = None
     ) -> list[EvidenceItem]:
         """reference_date: data da notícia; sem ela, vale o dia da análise."""
+        return self.assess(outcome, claim, title, reference_date).evidences
+
+    def assess(
+        self, outcome: SearchOutcome, claim: str, title: str | None = None, reference_date: date | None = None
+    ) -> EvidenceAssessment:
+        """As evidências e, para cada candidato, por que virou ou não evidência e com que posição."""
         reference = reference_date or outcome.accessed_at.date()
         claim_text = normalize_text(f"{title or ''} {claim}")
         candidates, entailments = self.score_candidates(outcome, claim, title)
-        evidences = [
-            evidence
-            for candidate, entailment in zip(candidates, entailments, strict=True)
-            if (evidence := self._to_evidence(candidate, claim_text, entailment, reference, outcome.accessed_at))
-        ]
+        evidences, traces = [], []
+        for candidate, entailment in zip(candidates, entailments, strict=True):
+            evidence = self._to_evidence(candidate, claim_text, entailment, reference, outcome.accessed_at)
+            if evidence is None:
+                traces.append(candidate_trace(candidate, entailment))
+            else:
+                evidences.append(evidence)
         unique = self.deduplicate(evidences)
+        kept = {id(e) for e in unique}
+        traces += [evidence_trace(e, "duplicate_url") for e in evidences if id(e) not in kept]
         # Mais relevantes primeiro; com veredito explícito antes, em caso de empate
         unique.sort(key=lambda e: (e.relevance, e.verdict is not None), reverse=True)
-        return self.mark_independence(unique)
+        marked = self.mark_independence(unique)
+        traces += [evidence_trace(e) for e in marked]
+        total_results = sum(len(source_results.results) for source_results in outcome.results)
+        return EvidenceAssessment(marked, tuple(traces), total_results - len(candidates))
 
     def score_candidates(
         self, outcome: SearchOutcome, claim: str, title: str | None = None
     ) -> tuple[list[Candidate], list[float | None]]:
         """Resultados que passam no filtro de palavras e a nota do modelo de cada um (também usado na avaliação)."""
         claim_text = normalize_text(f"{title or ''} {claim}")
-        required = self.required_names([claim, title or ""], outcome.keywords)
+        # Texto gritado ou todo em minúsculas: os nomes e o modelo usam a caixa dos títulos encontrados
+        references = [result.title for source_results in outcome.results for result in source_results.results]
+        cased_claim, cased_title = self.cased(claim, references), self.cased(title or "", references)
+        required = self.required_names([cased_claim, cased_title], outcome.keywords)
         claim_stems = self.stems(claim_text)
         quantities = extract_quantities(claim_text)
         candidates = self._candidates(
             outcome, claim_stems, required, claim_stems - required.all, quantities, is_negated(main_clause(claim))
         )
-        return candidates, self.score_entailment(candidates, claim, outcome.keywords)
+        return candidates, self.score_entailment(candidates, cased_claim, outcome.keywords)
+
+    @staticmethod
+    def cased(text: str, references: list[str]) -> str:
+        return restore_case(text, references) if lacks_case(text) else text
 
     def required_names(self, texts: list[str], keywords: tuple[str, ...]) -> RequiredNames:
         """Nomes próprios da afirmação (a frase antes do título); sem nenhum, as palavras-chave mais específicas.
@@ -531,6 +601,18 @@ class EvidenceService:
         out_of_window = not self.is_within_window(result.published_at, reference)
 
         registered, category, verdict = candidate.registered, candidate.category, candidate.verdict
+        blocked_by = self.verdict_block(candidate)
+        stance, reason = self.classify_stance(
+            verdict,
+            category,
+            relevance,
+            entailment,
+            denial=self.is_denial(result.title, claim_text),
+            out_of_window=out_of_window,
+            same_fact=blocked_by is None,
+            numbers_match=candidate.same_numbers,
+            blocked_by=blocked_by,
+        )
         return EvidenceItem(
             position=0,
             source_name=registered.name if registered else (result.publisher_name or provider.name),
@@ -543,22 +625,28 @@ class EvidenceService:
             published_at=result.published_at,
             accessed_at=accessed_at,
             relevance=round(relevance, 3),
-            stance=self.detect_stance(
-                verdict,
-                category,
-                relevance,
-                entailment,
-                denial=self.is_denial(result.title, claim_text),
-                out_of_window=out_of_window,
-                same_fact=candidate.is_same_fact and self.names_allow_verdict(candidate),
-                numbers_match=candidate.same_numbers,
-            ),
+            stance=stance,
             verdict=verdict,
             independent=True,
             entailment=entailment,
             out_of_window=out_of_window,
             rating=result.rating,
+            reason=reason,
         )
+
+    def verdict_block(self, candidate: Candidate) -> StanceReason | None:
+        """A primeira trava que impede o veredito de valer para a afirmação; None se nenhuma impede."""
+        if not self.names_allow_verdict(candidate):
+            return "names"
+        if not candidate.fact_in_title:
+            return "fact_not_in_title"
+        if not candidate.same_numbers:
+            return "numbers"
+        if not candidate.same_polarity:
+            return "polarity"
+        if not candidate.covers_claim:
+            return "claim_coverage"
+        return None
 
     def is_within_window(self, published_at: date | None, reference: date) -> bool:
         # Sem data não há como comparar; a limitação "data não identificada" avisa o usuário
@@ -646,31 +734,58 @@ class EvidenceService:
         same_fact: bool = True,
         numbers_match: bool = True,
     ) -> Stance:
+        return self.classify_stance(
+            verdict, category, relevance, entailment, denial, out_of_window, same_fact, numbers_match
+        )[0]
+
+    def classify_stance(
+        self,
+        verdict: Verdict | None,
+        category: EvidenceCategory,
+        relevance: float,
+        entailment: float | None = None,
+        denial: bool = False,
+        out_of_window: bool = False,
+        same_fact: bool = True,
+        numbers_match: bool = True,
+        blocked_by: StanceReason | None = None,
+    ) -> tuple[Stance, StanceReason]:
+        """A posição e o motivo dela. blocked_by: a trava que fez same_fact ser falso, para o rastreio."""
+        verdict_reason: StanceReason | None = None
         # Veredito sobre outro assunto não decide; assim a posição exibida é a mesma que pesa na decisão.
         # same_fact: a manchete da checagem cita o fato, não só os nomes ("No STF, Bolsonaro repete
         # fakes sobre Pix" não desmente "STF condena Bolsonaro"), e com os mesmos números
-        if verdict is not None and same_fact and verdict_matches_claim(relevance, entailment, self.settings):
-            return "contradicts" if verdict == "false" else "supports"
+        if verdict is not None:
+            if not same_fact:
+                verdict_reason = blocked_by or "names"
+            elif verdict_matches_claim(relevance, entailment, self.settings):
+                return ("contradicts" if verdict == "false" else "supports"), "verdict"
+            else:
+                verdict_reason = "verdict_weak_match"
         # Só reportagens de fontes com apuração própria sustentam; manchete que desmente algo ou
         # publicada longe da data da notícia, nunca (o veredito acima vale sempre: boatos voltam a circular)
-        if category not in REPORTING_CATEGORIES or denial or out_of_window:
-            return "neutral"
+        if category not in REPORTING_CATEGORIES:
+            return "neutral", verdict_reason or ("no_verdict" if category == "fact_checker" else "unknown_source")
+        if denial:
+            return "neutral", "denial"
+        if out_of_window:
+            return "neutral", "out_of_window"
         # Idade, pena, porcentagem e valores diferentes são outro fato, mesmo com nota alta do modelo
         # ("STF condena Eduardo Bolsonaro a 1 ano de prisão" não sustenta a condenação a 27 anos)
         if not numbers_match:
-            return "neutral"
+            return "neutral", "numbers"
         # Manchete praticamente igual à afirmação: o modelo às vezes não reconhece nem o texto idêntico
         if relevance >= self.settings.evidence_identical_relevance:
-            return "supports"
+            return "supports", "identical"
         # Com o modelo, a manchete precisa implicar a afirmação; sem ele, vale a semelhança de palavras.
         # O modelo nunca gera "contradiz": contradição só vem do veredito das agências de checagem
         if entailment is not None:
             supported = (
                 entailment >= self.settings.nli_min_entailment and relevance >= self.settings.report_min_relevance
             )
-        else:
-            supported = relevance >= self.settings.decision_min_relevance
-        return "supports" if supported else "neutral"
+            return ("supports", "entailment") if supported else ("neutral", "entailment_low")
+        supported = relevance >= self.settings.decision_min_relevance
+        return ("supports", "relevance") if supported else ("neutral", "relevance_low")
 
     @staticmethod
     def deduplicate(evidences: list[EvidenceItem]) -> list[EvidenceItem]:
@@ -742,6 +857,35 @@ def main_clause(claim: str) -> str:
     """Primeira oração, normalizada: em "confirmou a volta do horário de verão, não esqueçam..." o "não" é
     um pedido ao leitor, não parte do fato."""
     return normalize_text(_CLAUSE_END.split(claim, maxsplit=1)[0])
+
+
+def candidate_trace(candidate: Candidate, entailment: float | None) -> CandidateTrace:
+    """Candidato que não virou evidência por ser pouco relevante."""
+    result = candidate.result
+    return CandidateTrace(
+        provider=candidate.provider.name,
+        url=result.url,
+        title=result.title,
+        relevance=round(candidate.relevance, 3),
+        entailment=entailment,
+        verdict=candidate.verdict,
+        stance=None,
+        reason="low_relevance",
+    )
+
+
+def evidence_trace(evidence: EvidenceItem, reason: TraceReason | None = None) -> CandidateTrace:
+    """Evidência como rastreio; reason troca o motivo da posição (página repetida não vira evidência)."""
+    return CandidateTrace(
+        provider=evidence.retrieved_via,
+        url=evidence.url,
+        title=evidence.title,
+        relevance=evidence.relevance,
+        entailment=evidence.entailment,
+        verdict=evidence.verdict,
+        stance=None if reason == "duplicate_url" else evidence.stance,
+        reason=reason or evidence.reason or "relevance_low",
+    )
 
 
 def canonical_url(url: str) -> str:

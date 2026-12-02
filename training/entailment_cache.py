@@ -25,11 +25,14 @@ class EntailmentStore:
         self.lock = Lock()
         self.scores: dict[str, dict[str, float]] = {}
         self.computed = 0
+        # Sem nota nova o arquivo já está igual ao que seria gravado: não precisa regravar
+        self.changed = True
         if path.exists():
             saved = json.loads(path.read_text(encoding="utf-8"))
             # Outro modelo ou outra revisão dá outras notas: começa do zero
             if saved.get("model") == model_id:
                 self.scores = saved["scores"]
+                self.changed = False
 
     def get(self, premise: str, hypothesis: str) -> float | None:
         with self.lock:
@@ -39,8 +42,11 @@ class EntailmentStore:
         with self.lock:
             self.scores.setdefault(hypothesis, {})[premise] = round(score, SCORE_DIGITS)
             self.computed += 1
+            self.changed = True
 
     def save(self) -> None:
+        if not self.changed:
+            return
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.lock:
             content = json.dumps({"model": self.model_id, "scores": self.scores}, ensure_ascii=False, sort_keys=True)

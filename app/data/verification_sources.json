@@ -30,7 +30,8 @@
       "client": "wordpress",
       "search_url": "https://www.e-farsas.com/wp-json/wp/v2/posts",
       "allowed_domains": ["e-farsas.com"],
-      "default_verdict": null
+      "default_verdict": null,
+      "rating_categories": {"49": "Falso", "9576": "Fora de contexto", "73": "Montagem", "123": "Verdadeiro"}
     },
     {
       "key": "agencia_publica",

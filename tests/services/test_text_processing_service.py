@@ -4,9 +4,11 @@ from app.services.text_processing_service import (
     describe_style_signals,
     extract_features,
     extract_quantities,
+    lacks_case,
     normalize_text,
     parse_number,
     quantities_conflict,
+    restore_case,
 )
 
 
@@ -77,3 +79,45 @@ def test_conflict_only_when_both_texts_have_the_same_kind():
     assert not quantities_conflict(quantities("aos 93 anos"), quantities("morreu em São Paulo"))
     assert not quantities_conflict(quantities("aos 93 anos"), quantities("50% dos votos"))
     assert not quantities_conflict(quantities("R$ 5 mil"), quantities("5.000 reais"))
+
+
+# --- Caixa das letras recuperada pelos títulos (etapa 4 do plano: texto informal) ---
+
+TITLES = [
+    "STF condena Bolsonaro a 27 anos e 3 meses de prisão",
+    "Defesa de Bolsonaro recorre ao STF contra a prisão",
+]
+
+
+@pytest.mark.parametrize(("text", "expected"), [
+    ("STF CONDENA BOLSONARO A 27 ANOS DE PRISÃO.", True),
+    ("stf condena bolsonaro a 27 anos de prisão", True),
+    ("STF condena Bolsonaro a 27 anos", False),
+    ("27/11", False),
+])
+def test_lacks_case(text, expected):
+    assert lacks_case(text) == expected
+
+
+@pytest.mark.parametrize("text", [
+    "STF CONDENA BOLSONARO A 27 ANOS DE PRISÃO.",
+    "stf condena bolsonaro a 27 anos de prisão.",
+])
+def test_restore_case_follows_the_titles(text):
+    # Os acentos da frase original ficam; só a caixa muda
+    assert restore_case(text, TITLES) == "STF condena Bolsonaro a 27 anos de prisão."
+
+
+def test_word_missing_from_titles_stays_lowercase_and_first_letter_is_capital():
+    assert restore_case("ZAGALLO MORREU AOS 92 ANOS", ["Morte comove o futebol"]) == "Zagallo morreu aos 92 anos"
+
+
+@pytest.mark.parametrize("reference", [
+    # Primeira palavra do título é maiúscula em qualquer frase
+    "Lula fala sobre o assunto",
+    # Título gritado ou com toda palavra em maiúscula não diz quem é nome
+    "LULA FALA SOBRE O ASSUNTO",
+    "O Presidente Lula Fala Sobre Assunto Importante",
+])
+def test_titles_that_say_nothing_about_names_are_ignored(reference):
+    assert restore_case("O PRESIDENTE DISSE", [reference]) == "O presidente disse"

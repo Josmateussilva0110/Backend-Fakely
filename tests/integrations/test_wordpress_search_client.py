@@ -5,7 +5,7 @@ import httpx
 import pytest
 
 from app.integrations.search_client import HttpFetcher, SearchError
-from app.integrations.wordpress_search_client import WordpressSearchClient
+from app.integrations.wordpress_search_client import WordpressSearchClient, rating_from_categories
 
 SEARCH_URL = "https://www.example-checker.org/wp-json/wp/v2/posts"
 DOMAINS = ("example-checker.org",)
@@ -78,3 +78,38 @@ def test_period_becomes_after_and_before():
     client = build_client(handler)
     assert client.supports_period
     assert client.search("croacia brasil", 5, (date(2022, 11, 9), date(2023, 1, 8))) == []
+
+
+def test_verdict_category_becomes_the_rating():
+    # O E-farsas escreve o título como pergunta; o veredito está na categoria do post
+    categories = {49: "Falso", 123: "Verdadeiro"}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.params["_fields"] == "title,link,date,excerpt,categories"
+        return httpx.Response(200, json=[
+            {"title": {"rendered": "O governo vai confiscar a poupança?"}, "link": "https://www.example-checker.org/a",
+             "date": None, "excerpt": {"rendered": ""}, "categories": [8, 49]},
+            {"title": {"rendered": "Sem veredito"}, "link": "https://www.example-checker.org/b",
+             "date": None, "excerpt": {"rendered": ""}, "categories": [8]},
+            # Formato inesperado nas categorias não derruba a busca
+            {"title": {"rendered": "Categorias estranhas"}, "link": "https://www.example-checker.org/c",
+             "date": None, "excerpt": {"rendered": ""}, "categories": "49"},
+        ])
+
+    http = httpx.Client(transport=httpx.MockTransport(handler))
+    client = WordpressSearchClient(HttpFetcher(http, 100_000), SEARCH_URL, DOMAINS, categories)
+    assert [r.rating for r in client.search("poupança", 5)] == ["Falso", None, None]
+
+
+def test_without_verdict_categories_nothing_changes():
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.params["_fields"] == "title,link,date,excerpt"
+        return httpx.Response(200, json=[{"title": {"rendered": "T"}, "link": "https://www.example-checker.org/a",
+                                          "date": None, "excerpt": {"rendered": ""}, "categories": [49]}])
+
+    assert build_client(handler).search("x", 5)[0].rating is None
+
+
+def test_first_verdict_category_in_config_order_wins():
+    assert rating_from_categories([123, 49], {49: "Falso", 123: "Verdadeiro"}) == "Falso"
+    assert rating_from_categories([7], {49: "Falso"}) is None

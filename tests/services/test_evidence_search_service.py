@@ -1,9 +1,12 @@
+import threading
+import time
 from datetime import date, timedelta
 
 import httpx
 import pytest
 from pydantic import SecretStr
 
+from app.integrations.search_client import SearchError, SearchResult
 from app.services.evidence_search_service import EvidenceSearchService, SearchProvider
 from tests.fakes import FakeSearchClient, FakeTagger, make_result
 
@@ -145,6 +148,32 @@ def test_failed_source_is_reported_without_breaking(settings, verification_confi
     assert outcome.sources_checked == ("Folha de S.Paulo",)
 
 
+def test_each_source_reports_how_long_it_took(settings, verification_config, rules):
+    clients = {
+        "lupa": FakeSearchClient(error=True),
+        "folha": FakeSearchClient([make_result("Ivermectina covid", "https://www1.folha.uol.com.br/a")]),
+    }
+    outcome = build_service(settings, verification_config, rules, clients).search(USER_CLAIM, USER_TITLE)
+    timings = {t.source: t for t in outcome.timings}
+    assert (timings["Agência Lupa"].status, timings["Agência Lupa"].results) == ("error", 0)
+    assert (timings["Folha de S.Paulo"].status, timings["Folha de S.Paulo"].results) == ("ok", 1)
+    assert all(t.seconds >= 0 for t in outcome.timings)
+
+
+def test_source_over_the_total_time_is_reported_as_timeout(settings, verification_config, rules):
+    class Slow(FakeSearchClient):
+        def search(self, query, limit, period=None):
+            time.sleep(0.3)
+            return super().search(query, limit, period)
+
+    fast = settings.model_copy(update={"verification_total_timeout_seconds": 0.05})
+    service = build_service(fast, verification_config, rules, {"folha": Slow([])})
+    outcome = service.search(USER_CLAIM, USER_TITLE)
+    service.close()
+    assert outcome.sources_failed == ("Folha de S.Paulo",)
+    assert [(t.source, t.status) for t in outcome.timings] == [("Folha de S.Paulo", "timeout")]
+
+
 def test_retries_with_fewer_keywords_when_empty(settings, verification_config, rules):
     lupa = FakeSearchClient([])
     service = build_service(without_extra_query(settings), verification_config, rules, {"lupa": lupa})
@@ -187,7 +216,7 @@ def test_news_date_adds_a_search_within_the_publication_window(settings, verific
     service.search("Brasil perde para a Croácia nos pênaltis", reference_date=date(2022, 12, 9))
     window = timedelta(days=settings.evidence_support_window_days)
     # A busca sem data continua: checagens de boatos antigos são de anos antes
-    assert veja.periods[0] is None
+    assert None in veja.periods
     assert (date(2022, 12, 9) - window, date(2022, 12, 9) + window) in veja.periods
     assert all(period is None for period in folha.periods)
     # Sem a data da notícia, nenhuma busca por período
@@ -228,4 +257,57 @@ def test_sentence_provider_searches_the_whole_claim_once(settings, verification_
     )
     # Só a afirmação, sem nova tentativa nem janela de data
     assert google.queries == [USER_CLAIM]
-    assert folha.queries[0] == " ".join(outcome.keywords)
+    # A consulta extra sai em paralelo: a ordem de chegada ao site não é fixa
+    assert " ".join(outcome.keywords) in folha.queries
+
+
+class ParallelOnlySite(FakeSearchClient):
+    """Site que só responde quando as três consultas já chegaram: em sequência, a barreira esgota o tempo.
+
+    A principal responde por último, para conferir que a ordem dos resultados não depende da chegada.
+    """
+
+    def __init__(self, main_query: str, pages: dict[str, list[SearchResult]]):
+        super().__init__()
+        self.main_query = main_query
+        self.pages = pages
+        self.all_arrived = threading.Barrier(3, timeout=5)
+
+    def search(self, query, limit, period=None):
+        super().search(query, limit, period)
+        self.all_arrived.wait()
+        kind = "period" if period else "main" if query == self.main_query else "extra"
+        if kind == "main":
+            time.sleep(0.05)
+        return self.pages[kind]
+
+
+def test_extra_and_period_queries_run_in_parallel_and_keep_the_order(settings, verification_config, rules):
+    service = build_service(with_extra_query(settings), verification_config, rules, {})
+    keywords = service.extract_keywords(USER_CLAIM, USER_TITLE)
+    # A manchete principal cita as palavras mais específicas: sem nova tentativa com menos palavras
+    main = make_result(" ".join(keywords).title(), "https://veja.abril.com.br/main")
+    extra = make_result("Outra manchete", "https://veja.abril.com.br/extra")
+    period = make_result("Manchete da época", "https://veja.abril.com.br/period")
+    veja = ParallelOnlySite(" ".join(keywords), {"main": [main], "extra": [extra, main], "period": [period, extra]})
+    service = build_service(with_extra_query(settings), verification_config, rules, {"veja": veja})
+    outcome = service.search(USER_CLAIM, USER_TITLE, reference_date=date(2026, 8, 13))
+    service.close()
+    assert outcome.sources_failed == ()
+    # Principal, extra e janela, nessa ordem e sem repetir páginas
+    assert [r.url for r in outcome.results[0].results] == [main.url, extra.url, period.url]
+
+
+def test_failure_in_a_parallel_query_fails_the_source(settings, verification_config, rules):
+    class FailsWithPeriod(FakeSearchClient):
+        def search(self, query, limit, period=None):
+            if period is not None:
+                raise SearchError("site indisponível")
+            return super().search(query, limit, period)
+
+    veja = FailsWithPeriod([make_result("Ivermectina covid", "https://veja.abril.com.br/a")])
+    service = build_service(settings, verification_config, rules, {"veja": veja})
+    outcome = service.search(USER_CLAIM, USER_TITLE, reference_date=date(2026, 8, 13))
+    service.close()
+    assert outcome.sources_failed == ("Veja",)
+    assert outcome.results == ()

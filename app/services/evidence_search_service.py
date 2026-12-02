@@ -1,9 +1,11 @@
 """Pesquisa a afirmação nos provedores de busca e checagem, em paralelo."""
 
 import logging
+import time
 from concurrent.futures import ThreadPoolExecutor, wait
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
+from typing import Literal
 
 import httpx
 
@@ -31,12 +33,27 @@ FACT_VERB_CLASSES = frozenset({"VERB", "ADJ"})
 PROPER_NOUN_CLASS = "PROPN"
 # Ligam as partes de um nome composto ("Luiz Inácio Lula da Silva", "Banco Central do Brasil")
 NAME_CONNECTORS = frozenset({"da", "de", "do", "das", "dos"})
+# Consultas de um site que não dependem da principal: a extra e a da janela de publicação
+PARALLEL_QUERIES_PER_SOURCE = 2
 
 
 @dataclass(frozen=True)
 class SourceResults:
     source: VerificationSourceConfig
     results: tuple[SearchResult, ...]
+
+
+SourceStatus = Literal["ok", "error", "timeout"]
+
+
+@dataclass(frozen=True)
+class SourceTiming:
+    """Quanto um site levou para responder, todas as consultas dele somadas (rastreio, sem peso na decisão)."""
+
+    source: str
+    seconds: float
+    status: SourceStatus
+    results: int = 0
 
 
 @dataclass(frozen=True)
@@ -46,6 +63,7 @@ class SearchOutcome:
     sources_checked: tuple[str, ...]
     sources_failed: tuple[str, ...]
     accessed_at: datetime
+    timings: tuple[SourceTiming, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -73,6 +91,11 @@ class EvidenceSearchService:
         self.ignored = stopwords | generic_terms
         self.fact_verb_stems = tuple(sorted(fact_verb_stems))
         self.executor = ThreadPoolExecutor(max_workers=max(len(providers), 1), thread_name_prefix="search")
+        # Consultas extra e por período de cada site, em paralelo com a principal. Cada site em andamento
+        # abre no máximo 2, e só len(providers) sites rodam ao mesmo tempo: a fila nunca espera
+        self.query_executor = ThreadPoolExecutor(
+            max_workers=max(len(providers) * PARALLEL_QUERIES_PER_SOURCE, 1), thread_name_prefix="search-query"
+        )
 
     @classmethod
     def build(
@@ -100,7 +123,7 @@ class EvidenceSearchService:
     ) -> SearchClient | None:
         url, domains = str(source.search_url), source.allowed_domains
         if source.client == "wordpress":
-            return WordpressSearchClient(fetcher, url, domains)
+            return WordpressSearchClient(fetcher, url, domains, source.rating_categories)
         if source.client == "folha":
             return FolhaSearchClient(fetcher, url, domains)
         # Google Fact Check só é usado quando há chave configurada
@@ -116,6 +139,7 @@ class EvidenceSearchService:
 
     def close(self) -> None:
         self.executor.shutdown(wait=False, cancel_futures=True)
+        self.query_executor.shutdown(wait=False, cancel_futures=True)
 
     def search(self, claim: str, title: str | None = None, reference_date: date | None = None) -> SearchOutcome | None:
         """reference_date: data da notícia; com ela, a busca também procura dentro da janela de publicação."""
@@ -125,35 +149,63 @@ class EvidenceSearchService:
 
         period = self.period_around(reference_date) if reference_date else None
         extra = self.extra_query(claim, title, keywords)
+        started = time.perf_counter()
+        # Cada site anota quanto levou ao terminar, com resultado ou com erro
+        elapsed: dict[str, float] = {}
         futures = {
-            self.executor.submit(self._search_provider, p, keywords, period, extra, claim): p for p in self.providers
+            self.executor.submit(self._timed_search, elapsed, p, keywords, period, extra, claim): p
+            for p in self.providers
         }
         done, _ = wait(futures, timeout=self.settings.verification_total_timeout_seconds)
+        waited = time.perf_counter() - started
 
-        results, checked, failed = [], [], []
+        results, checked, failed, timings = [], [], [], []
         for future, provider in futures.items():
             name = provider.config.name
             if future not in done:
                 future.cancel()
                 failed.append(name)
+                timings.append(SourceTiming(name, waited, "timeout"))
                 logger.warning("Tempo esgotado ao consultar %s", name)
                 continue
             try:
                 found = future.result()
             except SearchError as exc:
                 failed.append(name)
+                timings.append(SourceTiming(name, elapsed.get(name, waited), "error"))
                 logger.warning("Falha ao consultar %s: %s", name, exc)
                 continue
             checked.append(name)
+            timings.append(SourceTiming(name, elapsed.get(name, waited), "ok", len(found)))
             results.append(SourceResults(provider.config, tuple(found)))
 
+        logger.info(
+            "Busca em %.2f s: %s", waited, ", ".join(f"{t.source} {t.seconds:.2f} s ({t.status})" for t in timings)
+        )
         return SearchOutcome(
             keywords=tuple(keywords),
             results=tuple(results),
             sources_checked=tuple(checked),
             sources_failed=tuple(failed),
             accessed_at=datetime.now(UTC),
+            timings=tuple(timings),
         )
+
+    def _timed_search(
+        self,
+        elapsed: dict[str, float],
+        provider: SearchProvider,
+        keywords: list[str],
+        period: Period | None,
+        extra: list[str] | None,
+        claim: str,
+    ) -> list[SearchResult]:
+        started = time.perf_counter()
+        try:
+            return self._search_provider(provider, keywords, period, extra, claim)
+        finally:
+            # Cada site escreve só a própria chave: não há disputa entre as threads
+            elapsed[provider.config.name] = time.perf_counter() - started
 
     def extract_keywords(self, claim: str, title: str | None = None) -> list[str]:
         """Palavras mais específicas da afirmação, completadas pelo título.
@@ -280,21 +332,29 @@ class EvidenceSearchService:
     ) -> list[SearchResult]:
         # A Google Fact Check compara a frase com as alegações julgadas: com só as palavras-chave
         # ("pix receita federal taxado") a checagem exata do boato do Pix ficava de fora
+        limit = self.settings.verification_max_results
         if provider.config.query == "sentence" and claim:
-            return provider.client.search(claim, self.settings.verification_max_results)
-        results = self._search_keywords(provider, keywords)
+            return provider.client.search(claim, limit)
+        # A consulta extra e a da janela não dependem da principal: saem junto com ela. Em sequência,
+        # as até 4 consultas de um site lento (a Folha leva até 9 s) estouravam o limite total de tempo
+        side = []
         if extra:
-            known = {r.url for r in results}
-            limit = self.settings.verification_max_results
-            results += [r for r in provider.client.search(" ".join(extra), limit) if r.url not in known]
+            side.append(self.query_executor.submit(provider.client.search, " ".join(extra), limit))
         # Eventos antigos ficam enterrados por matérias recentes com os mesmos nomes ("Croácia" na Copa
         # de 2026 tomava o lugar da eliminação de 2022). A busca sem data continua: checagens de boatos
         # que voltam a circular são de anos antes da notícia
         if period is not None and provider.client.supports_period:
-            known = {r.url for r in results}
-            query = " ".join(keywords)
-            limit = self.settings.verification_max_results
-            results += [r for r in provider.client.search(query, limit, period) if r.url not in known]
+            side.append(self.query_executor.submit(provider.client.search, " ".join(keywords), limit, period))
+        try:
+            results = self._search_keywords(provider, keywords)
+            # Junta na mesma ordem de antes (principal, extra, janela), sem repetir páginas
+            for future in side:
+                known = {r.url for r in results}
+                results += [r for r in future.result() if r.url not in known]
+        finally:
+            # Falha numa consulta derruba o site inteiro, como antes: as que ainda não começaram nem saem
+            for future in side:
+                future.cancel()
         return results
 
     def _search_keywords(self, provider: SearchProvider, keywords: list[str]) -> list[SearchResult]:
