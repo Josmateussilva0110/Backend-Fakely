@@ -71,13 +71,18 @@ Na primeira execução, a API baixa o modelo de inferência textual (~1,1 GB) pa
 
 ### 5. Front-end
 
-Página de teste (com a API rodando, em outro terminal com o venv ativo):
+O front-end fica em `frontend/` (React, Vite e Tailwind) e precisa do Node.js 22 ou mais novo. Com a API rodando, em outro terminal:
 
 ```bash
-python scripts/playground.py       # http://localhost:5173
+cd frontend
+npm install
+cp .env.example .env               # no Windows: copy .env.example .env
+npm run dev                        # http://localhost:5173
 ```
 
-Projeto React: use a URL base `http://localhost:8000/api/v1` e coloque a origem do front em `CORS_ORIGINS` no `.env`.
+- `VITE_API_URL` no `frontend/.env` aponta para a API (padrão `http://localhost:8000/api/v1`).
+- A origem do front (`http://localhost:5173`) precisa estar em `CORS_ORIGINS` no `.env` do back-end.
+- Outros comandos: `npm run build` (gera `frontend/dist`), `npm test`, `npm run lint` e `npm run typecheck`.
 
 ### 6. Testes
 
@@ -97,6 +102,19 @@ python -m training.tune_parameters                                   # procura o
 ```
 
 Rode os dois primeiros comandos uma vez antes do `pytest`, para a trava de erros graves funcionar. O `tune_parameters` mostra as linhas para colocar no `.env`.
+
+## Acesso às análises
+
+Os textos enviados podem ter dados pessoais (uma mensagem de WhatsApp encaminhada, por exemplo), então:
+
+| Rota | Acesso |
+|---|---|
+| `POST /api/v1/news-analyses` | Público (com limite de requisições) |
+| `GET /api/v1/news-analyses/{id}` | Quem tem o link. O `id` é um identificador aleatório de 22 caracteres, devolvido no `POST` (campo `id` e header `Location`); o id numérico do banco não sai da API e não abre a análise |
+| `GET /api/v1/news-analyses` (listagem) | Só administração, com o header `X-API-Key: <ADMIN_API_KEY>` |
+| Todas as rotas de `/api/v1/news` | Só administração, com o mesmo header |
+
+Sem `ADMIN_API_KEY` no `.env`, as rotas administrativas respondem `403`.
 
 ## Produção
 

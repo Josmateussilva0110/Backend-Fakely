@@ -30,6 +30,17 @@ def test_save_and_find_with_ordered_evidences(db_session):
     assert found.news.text == "texto"
 
 
+def test_find_by_public_id(db_session):
+    repository = NewsAnalysisRepository(db_session)
+    first = repository.save(make_analysis(News(text="a"), Classification.LIKELY_FALSE))
+    second = repository.save(make_analysis(News(text="b"), Classification.LIKELY_FALSE))
+    # Gerado no servidor, aleatório e único por análise
+    assert first.public_id and first.public_id != second.public_id
+    db_session.expunge_all()
+    assert repository.find_by_public_id(first.public_id).id == first.id
+    assert repository.find_by_public_id(str(first.id)) is None
+
+
 def test_find_page_filters_by_news_and_classification(db_session):
     repository = NewsAnalysisRepository(db_session)
     first, second = News(text="a"), News(text="b")

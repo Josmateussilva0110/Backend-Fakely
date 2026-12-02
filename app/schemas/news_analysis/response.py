@@ -127,7 +127,8 @@ class VerificationResponse(BaseModel):
 
 
 class NewsAnalysisSummaryResponse(BaseModel):
-    id: int
+    # Identificador público (aleatório) da análise; o id interno sequencial não é exposto
+    id: str
     analyzed_at: UtcDateTime
     news: NewsReferenceResponse
     claim: str | None
@@ -190,7 +191,7 @@ class NewsAnalysisResponse(NewsAnalysisSummaryResponse):
 def summary_fields(analysis: NewsAnalysis) -> dict:
     intent = analysis.intent
     return {
-        "id": analysis.id,
+        "id": analysis.public_id,
         "analyzed_at": analysis.analyzed_at,
         "news": analysis.news,
         "claim": analysis.claim,

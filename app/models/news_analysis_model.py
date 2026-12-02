@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import secrets
 from datetime import UTC, datetime
 from enum import Enum
 
@@ -45,6 +46,15 @@ class Confidence(str, Enum):
     LOW = "low"
 
 
+# 16 bytes aleatórios (128 bits) viram 22 caracteres URL-safe: impossível de adivinhar ou percorrer
+PUBLIC_ID_BYTES = 16
+PUBLIC_ID_MAX_LENGTH = 32
+
+
+def new_public_id() -> str:
+    return secrets.token_urlsafe(PUBLIC_ID_BYTES)
+
+
 def _enum_column(enum: type[Enum], length: int) -> SAEnum:
     return SAEnum(enum, native_enum=False, length=length, values_callable=lambda e: [m.value for m in e])
 
@@ -55,6 +65,10 @@ class NewsAnalysis(Base):
     __tablename__ = "news_analyses"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    # Identificador do link da análise; o id sequencial não sai da API para não permitir enumeração
+    public_id: Mapped[str] = mapped_column(
+        String(PUBLIC_ID_MAX_LENGTH), default=new_public_id, nullable=False, unique=True
+    )
     news_id: Mapped[int] = mapped_column(ForeignKey("news.id", ondelete="CASCADE"), nullable=False, index=True)
     claim: Mapped[str | None] = mapped_column(Text)
     classification: Mapped[Classification] = mapped_column(_enum_column(Classification, 20), nullable=False, index=True)

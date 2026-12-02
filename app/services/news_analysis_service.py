@@ -41,8 +41,8 @@ class NewsAnalysisService:
             raise NotFoundError("Notícia não encontrada.")
         return self._analyze(news, refresh=True)
 
-    def get_by_id(self, analysis_id: int) -> NewsAnalysis:
-        analysis = self.repository.find_by_id(analysis_id)
+    def get_by_public_id(self, public_id: str) -> NewsAnalysis:
+        analysis = self.repository.find_by_public_id(public_id)
         if analysis is None:
             raise NotFoundError("Análise não encontrada.")
         return analysis

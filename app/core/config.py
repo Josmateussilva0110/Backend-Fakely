@@ -25,7 +25,7 @@ class Settings(BaseSettings):
 
     database_url: str
 
-    # Chave para operações administrativas (PATCH/DELETE); sem chave, elas ficam desabilitadas
+    # Chave das rotas administrativas (listagem de análises e /news); sem chave, elas ficam desabilitadas
     admin_api_key: SecretStr | None = None
 
     rate_limit_enabled: bool = True
