@@ -21,6 +21,8 @@ então a medição é repetível e só buscas novas vão à internet.
     python -m training.evaluate_verification --split validation # validação: só números agregados
     python -m training.evaluate_verification --split test       # teste: só ao fechar uma versão
     python -m training.evaluate_verification --split out_of_time  # casos de 2026: só os totais
+    python -m training.evaluate_verification --split out_of_time --without-origin  # sem a fonte de cada caso
+    python -m training.evaluate_verification --split distortion  # fatos com um dado trocado: só erros graves
     python -m training.evaluate_verification --trace rastreio.jsonl  # cada candidato de cada caso (só treino)
 
 Por padrão avalia só o treinamento (split "train"). Validação e teste servem para conferir se as
@@ -57,6 +59,7 @@ from app.services.verification_service import VerificationReport, VerificationSe
 from tests.claim_dataset import (
     CATEGORIES,
     CHECKABLE_VERACITIES,
+    DISTORTION_SPLIT,
     OUT_OF_TIME_SPLIT,
     SPLITS,
     TEST_SPLIT,
@@ -145,6 +148,8 @@ class SearchStore:
         self.fetched = 0
         # Segundos de cada consulta feita agora, por fonte (as gravadas não têm tempo de rede)
         self.latencies: dict[str, list[float]] = defaultdict(list)
+        # Fonte de onde o caso em andamento saiu, desligada nele (--without-origin)
+        self.muted_source: str | None = None
 
     @staticmethod
     def key(source: str, query: str, limit: int, period: Period | None = None) -> str:
@@ -175,9 +180,10 @@ class SearchStore:
         with self.lock:
             self.case_results.extend(results)
 
-    def start_case(self) -> None:
+    def start_case(self, muted_source: str | None = None) -> None:
         with self.lock:
             self.case_results = []
+            self.muted_source = muted_source
 
     def save(self) -> None:
         if not self.changed:
@@ -198,6 +204,9 @@ class RecordingSearchClient:
         self.supports_period = client.supports_period
 
     def search(self, query: str, limit: int, period: Period | None = None) -> list[SearchResult]:
+        # Fonte de onde o caso saiu: responde sem nada, como um site que não tem a página
+        if self.store.muted_source == self.source:
+            return []
         key = SearchStore.key(self.source, query, limit, period)
         results = self.store.get(key)
         if results is None:
@@ -370,12 +379,15 @@ def evaluate(
     cases: list[ClaimCase],
     use_event_date: bool,
     quiet: bool = False,
+    without_origin: bool = False,
 ) -> list[CaseOutcome]:
+    """without_origin: cada caso é verificado sem a fonte de onde saiu (origin_source), para medir sem o
+    viés de o boato ter sido escolhido justamente numa fonte que o sistema consulta."""
     assert service.evidence_service is not None
     stems = service.evidence_service.stems
     outcomes = []
     for number, case in enumerate(cases, start=1):
-        store.start_case()
+        store.start_case(case.origin_source if without_origin else None)
         published_at = parse_event_date(case.event) if use_event_date else None
         report = service.verify(case.text, case.title, published_at=published_at, refresh=True)
         expected = EXPECTED[case.veracity]
@@ -515,6 +527,7 @@ def format_report(
         VALIDATION_SPLIT: "validação",
         TEST_SPLIT: "teste",
         OUT_OF_TIME_SPLIT: "fora do tempo",
+        DISTORTION_SPLIT: "distorções",
         ALL_SPLITS: "todos",
     }
     sections = [
@@ -580,9 +593,14 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--limit", type=int, help="avalia só os primeiros N casos")
     parser.add_argument(
         "--split",
-        choices=(*SPLITS, OUT_OF_TIME_SPLIT, ALL_SPLITS),
+        choices=(*SPLITS, OUT_OF_TIME_SPLIT, DISTORTION_SPLIT, ALL_SPLITS),
         default=TRAIN_SPLIT,
-        help="treinamento (padrão), validação, teste, fora do tempo (casos de 2026) ou todos",
+        help="treinamento (padrão), validação, teste, fora do tempo (casos de 2026), distorções ou todos",
+    )
+    parser.add_argument(
+        "--without-origin",
+        action="store_true",
+        help="verifica cada caso sem a fonte de onde ele foi tirado (origin_source), como se ela não existisse",
     )
     parser.add_argument(
         "--trace", type=Path, help="grava cada candidato de cada caso em JSON Lines (só no treinamento)"
@@ -614,7 +632,8 @@ def main() -> None:
     entailments = EntailmentStore(ENTAILMENT_CACHE_PATH, entailment_model_id())
     service = build_service(store, http_client, entailments)
     try:
-        outcomes = evaluate(service, store, select_cases(args.split, args.category, args.limit), args.event_date)
+        cases = select_cases(args.split, args.category, args.limit)
+        outcomes = evaluate(service, store, cases, args.event_date, without_origin=args.without_origin)
     finally:
         # Grava o que já foi buscado mesmo se a execução for interrompida
         store.save()

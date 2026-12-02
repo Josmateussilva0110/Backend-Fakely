@@ -33,9 +33,10 @@ CALL_TO_ACTION_PENALTY = 3
 
 
 class ClaimExtractionService:
-    def __init__(self, rules: AnalysisRules, min_words: int, max_length: int):
+    def __init__(self, rules: AnalysisRules, min_words: int, max_length: int, short_text_min_content_words: int = 0):
         self.rules = rules
         self.min_words = min_words
+        self.short_text_min_content_words = short_text_min_content_words
         self.max_length = max_length
         # Prefixos mais longos primeiro: "é verdade mesmo que" antes de "é verdade que"
         self.prefixes = sorted((tuple(tokenize(p)) for p in rules.claim_prefixes), key=len, reverse=True)
@@ -50,9 +51,20 @@ class ClaimExtractionService:
         elif title and self._content_words(title) >= MIN_TITLE_CONTENT_WORDS and not self._is_opinion(title):
             # Título vago, mas é o único trecho com tamanho suficiente
             claim = self.to_claim(title)
+        elif short := self._short_text(text):
+            claim = self.to_claim(short)
         else:
             claim = None
         return claim[: self.max_length] if claim else None
+
+    def _short_text(self, text: str) -> str | None:
+        """O texto inteiro é uma frase curta com fato ("Lula morreu?", "Pelé morreu"): ela é a afirmação."""
+        if not self.short_text_min_content_words:
+            return None
+        sentences = self.split_sentences(text)
+        if len(sentences) != 1 or self._is_opinion(sentences[0]):
+            return None
+        return sentences[0] if self._content_words(sentences[0]) >= self.short_text_min_content_words else None
 
     def is_long_enough(self, sentence: str) -> bool:
         return self._word_count(sentence) >= self.min_words

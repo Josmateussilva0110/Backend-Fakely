@@ -42,6 +42,9 @@ class Settings(BaseSettings):
     max_text_length: int = 100_000
     # Abaixo deste número de palavras não há afirmação verificável (RN07)
     min_words: int = 5
+    # Texto que é uma frase curta só ("Lula morreu?"): aceito a partir deste número de palavras de conteúdo.
+    # Entre várias frases, continua valendo min_words (frases curtas soltas costumam ser comentário)
+    short_text_min_content_words: int = 2
     claim_max_length: int = 500
 
     # Busca de evidências (provedores em app/data/verification_sources.json)
@@ -55,8 +58,11 @@ class Settings(BaseSettings):
     # 10 e não 5: a matéria certa ficava logo abaixo dos 5 primeiros ("papa francisco morre vaticano" trazia
     # só o conclave). Com o piso de relevância das reportagens, a validação subiu sem erro grave novo
     verification_max_results: int = 10
-    # Texto com várias afirmações: quantas são verificadas, na ordem (cada uma faz uma busca completa)
+    # Texto com várias afirmações: quantas são verificadas, na ordem (cada uma faz uma busca completa, em paralelo)
     multiple_claims_max_checked: int = 3
+    # Buscas completas ao mesmo tempo (análises simultâneas e partes de um texto com várias afirmações).
+    # Cada uma consulta todos os sites; com menos vagas, a espera na fila contava nos 12 s do limite total
+    verification_concurrent_searches: int = Field(3, ge=1)
     verification_max_keywords: int = 4
     verification_min_keywords: int = 2
     # Google Fact Check Tools API (gratuita); sem chave, o provedor fica desativado

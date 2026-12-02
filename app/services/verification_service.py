@@ -1,5 +1,6 @@
 """Pipeline: afirmação → busca → evidências → decisão → relatório (com cache)."""
 
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime
 
@@ -14,7 +15,7 @@ from app.services.evidence_service import CandidateTrace, EvidenceItem, Evidence
 from app.services.intent_service import IntentService
 from app.services.report_service import ReportService
 from app.services.source_registry_service import SourceAssessment, SourceRegistry
-from app.services.text_processing_service import describe_style_signals, extract_features
+from app.services.text_processing_service import clean_for_analysis, describe_style_signals, extract_features
 
 METHOD_EVIDENCE_RULES = "evidence_rules"
 VERIFICATION_DISABLED_NOTICE = "A busca de evidências está desativada neste ambiente."
@@ -72,12 +73,18 @@ class VerificationService:
         self.registry = registry
         self.search_service = search_service
         self.evidence_service = evidence_service
-        self.claim_service = ClaimExtractionService(rules, settings.min_words, settings.claim_max_length)
+        self.claim_service = ClaimExtractionService(
+            rules, settings.min_words, settings.claim_max_length, settings.short_text_min_content_words
+        )
         # A classe gramatical da busca ajuda a separar várias afirmações na mesma frase
         tagger = search_service.tagger if search_service is not None else None
         self.intent_service = IntentService(rules, self.claim_service, tagger)
         self.decision_service = DecisionService(settings)
         self.report_service = ReportService(settings)
+        # As partes de um texto com várias afirmações são checadas ao mesmo tempo
+        self.parts_executor = ThreadPoolExecutor(
+            max_workers=max(settings.multiple_claims_max_checked, 1), thread_name_prefix="claim-parts"
+        )
         # Mesmo conteúdo gera a mesma análise; evita repetir buscas externas
         self.cache = ThreadSafeTTLCache(settings.analysis_cache_max_entries, settings.analysis_cache_ttl_seconds)
 
@@ -98,6 +105,8 @@ class VerificationService:
         published_at: date | None = None,
         refresh: bool = False,
     ) -> VerificationReport:
+        # HTML, formatação do WhatsApp, emojis e invisíveis saem antes de escolher a frase e buscar
+        text, title = clean_for_analysis(text), clean_for_analysis(title) if title else title
         cache_key = build_cache_key(text, title, url, source, published_at.isoformat() if published_at else None)
         # refresh: reanálise pedida para buscar publicações novas, ignorando o cache
         cached = None if refresh else self.cache.get(cache_key)
@@ -179,11 +188,22 @@ class VerificationService:
         if whole.decision.classification != Classification.INCONCLUSIVE:
             return whole
         parts = self.intent_service.claims_to_verify(claim)[: self.settings.multiple_claims_max_checked]
-        for part in parts:
-            checked = self.check_claim(part, title, published_at)
-            if checked is not None and checked.decision.classification == Classification.LIKELY_FALSE:
-                return checked
+        # Em paralelo, mas decide a primeira desmentida na ordem da frase, como antes (eram ~6 s por parte)
+        futures = [self.parts_executor.submit(self.check_claim, part, title, published_at) for part in parts]
+        try:
+            for future in futures:
+                checked = future.result()
+                if checked is not None and checked.decision.classification == Classification.LIKELY_FALSE:
+                    return checked
+        finally:
+            for future in futures:
+                future.cancel()
         return whole
+
+    def close(self) -> None:
+        self.parts_executor.shutdown(wait=False, cancel_futures=True)
+        if self.search_service is not None:
+            self.search_service.close()
 
     def detect_style(self, text: str, title: str | None) -> list[str]:
         """Sinais de estilo: alertas exibidos ao usuário, sem peso na decisão."""

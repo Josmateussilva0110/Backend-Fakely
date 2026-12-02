@@ -37,6 +37,10 @@ VALIDATION_SPLIT = "validation"
 TEST_SPLIT = "test"
 SPLITS = (TRAIN_SPLIT, VALIDATION_SPLIT, TEST_SPLIT)
 OUT_OF_TIME_SPLIT = "out_of_time"
+# Fatos verdadeiros de 2026 com um dado trocado (número, nome, sentido). Não há checagem publicada, então o
+# certo é inconclusivo: o grupo mede só erro grave (sair "provavelmente verdadeira")
+DISTORTION_SPLIT = "distortion"
+OUT_OF_TIME_SPLITS = (OUT_OF_TIME_SPLIT, DISTORTION_SPLIT)
 MIN_CLAIM_F1 = 0.6
 # "cirurgia|operado": qualquer uma das formas conta (sinônimos e flexões que o radical não junta)
 KEYWORD_ALTERNATIVE_SEPARATOR = "|"
@@ -54,6 +58,9 @@ class ClaimCase:
     text: str
     expected_claim: str | None
     expected_keywords: tuple[str, ...]
+    # Fonte consultada pelo sistema de onde o caso foi tirado (chave em verification_sources.json); None
+    # quando veio de fora delas. Com --without-origin, a avaliação desliga essa fonte no caso
+    origin_source: str | None = None
 
     @property
     def checkable(self) -> bool:
@@ -83,8 +90,8 @@ def has_keyword(expected: str, keywords: tuple[str, ...]) -> bool:
 
 
 def load_cases(split: str | None = None) -> list[ClaimCase]:
-    """Todos os casos do conjunto principal, ou só os de um grupo (train, validation, test ou out_of_time)."""
-    path = OUT_OF_TIME_PATH if split == OUT_OF_TIME_SPLIT else CASES_PATH
+    """Todos os casos do conjunto principal, ou só os de um grupo (train, validation, test, out_of_time, distortion)."""
+    path = OUT_OF_TIME_PATH if split in OUT_OF_TIME_SPLITS else CASES_PATH
     with path.open(encoding="utf-8") as file:
         raw = json.load(file)
     cases = [ClaimCase(**{**item, "expected_keywords": tuple(item["expected_keywords"])}) for item in raw]

@@ -1,6 +1,9 @@
+import time
+
 import pytest
 
 from app.services.text_processing_service import (
+    clean_for_analysis,
     describe_style_signals,
     extract_features,
     extract_quantities,
@@ -8,6 +11,7 @@ from app.services.text_processing_service import (
     normalize_text,
     parse_number,
     quantities_conflict,
+    remove_control_chars,
     restore_case,
 )
 
@@ -74,6 +78,22 @@ def test_prison_sentence_is_a_quantity():
     assert not quantities_conflict(quantities("27 anos e 3 meses de prisão"), quantities("27 anos de prisão"))
 
 
+def test_deaths_and_cases_are_quantities():
+    assert quantities("Surto de ebola deixa 65 mortos no Congo") == {"deaths": {65}}
+    assert quantities("o ebola já matou mais de 40 mil pessoas") == {"deaths": {40000}}
+    assert quantities("5,3 mil mortes; 11 mil casos") == {"deaths": {5300}, "cases": {11000}}
+    # "pessoas" sem o verbo de matar não diz o que conta
+    assert quantities("evento reuniu 40 mil pessoas") == {}
+
+
+def test_counts_tolerate_updates_but_not_invented_numbers():
+    # O número inventado (40 mil x 65) é outro fato
+    assert quantities_conflict(quantities("matou mais de 40 mil pessoas"), quantities("deixa 65 mortos"))
+    # Contagem atualizada dias depois continua sendo o mesmo fato
+    assert not quantities_conflict(quantities("mais de 4 mil mortes"), quantities("5,3 mil mortos"))
+    assert quantities_conflict(quantities("11 mil casos"), quantities("110 mil casos"))
+
+
 def test_conflict_only_when_both_texts_have_the_same_kind():
     assert quantities_conflict(quantities("aos 93 anos"), quantities("aos 86 anos"))
     assert not quantities_conflict(quantities("aos 93 anos"), quantities("morreu em São Paulo"))
@@ -121,3 +141,41 @@ def test_word_missing_from_titles_stays_lowercase_and_first_letter_is_capital():
 ])
 def test_titles_that_say_nothing_about_names_are_ignored(reference):
     assert restore_case("O PRESIDENTE DISSE", [reference]) == "O presidente disse"
+
+
+# --- Limpeza do texto colado (entrega: qualquer texto) ---
+
+
+@pytest.mark.parametrize(("text", "expected"), [
+    ("<script>alert(1)</script><p>O <b>STF</b> condenou Bolsonaro.</p>", "O STF condenou Bolsonaro."),
+    ("*URGENTE* _compartilhem_ ~antes que apaguem~ ```o pix```", "URGENTE compartilhem antes que apaguem o pix"),
+    ("O\u200b governo\u200b vai\u00a0taxar\ufeff o Pix", "O governo vai taxar o Pix"),
+    ("O governo\x07 vai\x1b taxar o Pix\x00", "O governo vai taxar o Pix"),
+    # Emoji marca fim de frase, mesmo antes de minúscula, como nas mensagens reais
+    ("o Pelé morreu no Einstein 😢 o rei do futebol se foi", "o Pelé morreu no Einstein\no rei do futebol se foi"),
+    # Valores, comparações e entidades HTML ficam com o sentido
+    ("R$ 5.000,00 e 50% &amp; mais", "R$ 5.000,00 e 50% & mais"),
+    ("2 < 3 e 5 > 4", "2 < 3 e 5 > 4"),
+    # Símbolos que não são emoji ficam: temperatura, marca registrada, potência
+    ("Hoje faz 40°C em São Paulo", "Hoje faz 40°C em São Paulo"),
+    ("Marca® nova e 2^10", "Marca® nova e 2^10"),
+])
+def test_clean_for_analysis(text, expected):
+    assert clean_for_analysis(text) == expected
+
+
+def test_remove_control_chars_keeps_line_breaks():
+    assert remove_control_chars("a\x00b\u200bc\nd\te") == "abc\nd\te"
+
+
+def test_remove_control_chars_drops_lone_surrogates():
+    # "\\ud800" num JSON vira um caractere que não é UTF-8 válido: o PostgreSQL recusaria ao gravar
+    assert remove_control_chars("a\ud800b\udfffc") == "abc"
+
+
+def test_clean_for_analysis_long_text_after_lone_less_than_is_fast():
+    # Com o padrão antigo de tag HTML, isto levava 47 s de CPU (retrocesso quadrático)
+    text = "<" + " " * 99_999
+    started = time.perf_counter()
+    assert clean_for_analysis(text) == "<"
+    assert time.perf_counter() - started < 1

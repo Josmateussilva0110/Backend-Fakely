@@ -13,7 +13,8 @@
       "dino",
       "emendas",
       "suspende|suspendeu"
-    ]
+    ],
+    "origin_source": null
   },
   {
     "id": "oot-dolar-trabuco",
@@ -29,7 +30,8 @@
       "dolar",
       "trabuco",
       "cai|caiu"
-    ]
+    ],
+    "origin_source": null
   },
   {
     "id": "oot-desemprego-5-1",
@@ -44,7 +46,8 @@
     "expected_keywords": [
       "desemprego",
       "taxa"
-    ]
+    ],
+    "origin_source": null
   },
   {
     "id": "oot-bandeira-verde-dezembro",
@@ -60,7 +63,8 @@
       "bandeira",
       "verde",
       "dezembro"
-    ]
+    ],
+    "origin_source": null
   },
   {
     "id": "oot-superavit-outubro",
@@ -75,7 +79,8 @@
     "expected_keywords": [
       "superavit",
       "outubro"
-    ]
+    ],
+    "origin_source": null
   },
   {
     "id": "oot-expectativa-vida-mulheres",
@@ -91,7 +96,8 @@
       "expectativa",
       "vida",
       "mulheres"
-    ]
+    ],
+    "origin_source": null
   },
   {
     "id": "oot-apagao-norte",
@@ -106,7 +112,8 @@
     "expected_keywords": [
       "apagao",
       "amazonas|roraima|para"
-    ]
+    ],
+    "origin_source": null
   },
   {
     "id": "oot-anvisa-tirzepatida",
@@ -122,7 +129,8 @@
       "anvisa",
       "tirzepatida|retatrutida",
       "proibe"
-    ]
+    ],
+    "origin_source": null
   },
   {
     "id": "oot-rio-suspende-aulas",
@@ -138,7 +146,8 @@
       "aulas",
       "suspende|suspendeu",
       "chuva|chuvas"
-    ]
+    ],
+    "origin_source": null
   },
   {
     "id": "oot-stf-piso-professores",
@@ -153,7 +162,8 @@
     "expected_keywords": [
       "piso",
       "professores"
-    ]
+    ],
+    "origin_source": null
   },
   {
     "id": "oot-lula-sanciona-ajuste",
@@ -169,7 +179,8 @@
       "lula",
       "sanciona|sancionou",
       "ajuste"
-    ]
+    ],
+    "origin_source": null
   },
   {
     "id": "oot-pgr-gayer",
@@ -185,7 +196,8 @@
       "gayer",
       "denuncia|denunciou",
       "cota"
-    ]
+    ],
+    "origin_source": null
   },
   {
     "id": "oot-matriculas-ensino-superior",
@@ -201,7 +213,8 @@
       "matriculas",
       "superior",
       "recorde"
-    ]
+    ],
+    "origin_source": null
   },
   {
     "id": "oot-fachin-brb",
@@ -217,7 +230,8 @@
       "fachin",
       "brb",
       "prisao"
-    ]
+    ],
+    "origin_source": null
   },
   {
     "id": "oot-jogador-vasco-preso",
@@ -233,7 +247,8 @@
       "vasco",
       "preso",
       "homicidio"
-    ]
+    ],
+    "origin_source": null
   },
   {
     "id": "oot-embaixador-argentina",
@@ -248,7 +263,8 @@
     "expected_keywords": [
       "embaixador",
       "argentina"
-    ]
+    ],
+    "origin_source": null
   },
   {
     "id": "oot-tcu-multas-dilma",
@@ -264,7 +280,8 @@
       "tcu",
       "dilma",
       "multas"
-    ]
+    ],
+    "origin_source": null
   },
   {
     "id": "oot-iphan-doi-codi",
@@ -280,7 +297,8 @@
       "iphan",
       "doi|codi",
       "tombamento"
-    ]
+    ],
+    "origin_source": null
   },
   {
     "id": "oot-mp-corinthians",
@@ -295,7 +313,8 @@
     "expected_keywords": [
       "corinthians",
       "intervencao"
-    ]
+    ],
+    "origin_source": null
   },
   {
     "id": "oot-rendimento-3-5",
@@ -310,7 +329,8 @@
     "expected_keywords": [
       "rendimento",
       "trabalhador"
-    ]
+    ],
+    "origin_source": null
   },
   {
     "id": "oot-anvisa-remedios-cancer",
@@ -326,7 +346,8 @@
       "anvisa",
       "falsificados",
       "cancer"
-    ]
+    ],
+    "origin_source": null
   },
   {
     "id": "oot-lider-milicia-preso",
@@ -342,7 +363,8 @@
       "milicia",
       "prende|preso",
       "lider"
-    ]
+    ],
+    "origin_source": null
   },
   {
     "id": "oot-camara-racismo-escolas",
@@ -358,7 +380,8 @@
       "racismo",
       "escolas",
       "protocolo"
-    ]
+    ],
+    "origin_source": null
   },
   {
     "id": "oot-tesouro-direto-outubro",
@@ -374,7 +397,8 @@
       "tesouro",
       "direto",
       "outubro"
-    ]
+    ],
+    "origin_source": null
   },
   {
     "id": "oot-fibra-optica-sp",
@@ -390,7 +414,8 @@
       "fibra",
       "cabos",
       "instabilidade"
-    ]
+    ],
+    "origin_source": null
   },
   {
     "id": "oot-operacao-fictor",
@@ -405,7 +430,8 @@
     "expected_keywords": [
       "fictor",
       "operacao"
-    ]
+    ],
+    "origin_source": null
   },
   {
     "id": "oot-uniao-conjugal-criancas",
@@ -420,7 +446,8 @@
     "expected_keywords": [
       "conjugal",
       "criancas|adolescentes"
-    ]
+    ],
+    "origin_source": null
   },
   {
     "id": "oot-pm-jacarepagua",
@@ -435,7 +462,8 @@
     "expected_keywords": [
       "jacarepagua",
       "ocupa|ocupou"
-    ]
+    ],
+    "origin_source": null
   },
   {
     "id": "oot-andre-aires-reu",
@@ -451,7 +479,8 @@
       "aires",
       "reu",
       "professor"
-    ]
+    ],
+    "origin_source": null
   },
   {
     "id": "oot-filosofia-sociologia",
@@ -466,7 +495,8 @@
     "expected_keywords": [
       "filosofia",
       "sociologia"
-    ]
+    ],
+    "origin_source": null
   },
   {
     "id": "oot-navio-caixas-inteligentes",
@@ -481,7 +511,8 @@
     "expected_keywords": [
       "navio",
       "caixas"
-    ]
+    ],
+    "origin_source": "boatos"
   },
   {
     "id": "oot-enamed-nota-zero",
@@ -497,7 +528,8 @@
       "enamed",
       "medicos",
       "zero"
-    ]
+    ],
+    "origin_source": "boatos"
   },
   {
     "id": "oot-lais-souza-polilaminina",
@@ -513,7 +545,8 @@
       "lais",
       "polilaminina",
       "andar"
-    ]
+    ],
+    "origin_source": "boatos"
   },
   {
     "id": "oot-radares-nuvens",
@@ -528,7 +561,8 @@
     "expected_keywords": [
       "radares",
       "nuvens"
-    ]
+    ],
+    "origin_source": "boatos"
   },
   {
     "id": "oot-petistas-hospital-bolsonaro",
@@ -544,7 +578,8 @@
       "petistas",
       "hospital",
       "invadir"
-    ]
+    ],
+    "origin_source": "boatos"
   },
   {
     "id": "oot-lula-comitiva-cop31",
@@ -560,7 +595,8 @@
       "lula",
       "comitiva",
       "cop31|cop"
-    ]
+    ],
+    "origin_source": "boatos"
   },
   {
     "id": "oot-lula-internado-filipinas",
@@ -576,7 +612,8 @@
       "lula",
       "filipinas",
       "internado"
-    ]
+    ],
+    "origin_source": "boatos"
   },
   {
     "id": "oot-nota-100-lula",
@@ -592,7 +629,8 @@
       "moeda",
       "lula",
       "nota"
-    ]
+    ],
+    "origin_source": "boatos"
   },
   {
     "id": "oot-trump-bunker",
@@ -607,7 +645,8 @@
     "expected_keywords": [
       "trump",
       "bunker"
-    ]
+    ],
+    "origin_source": "boatos"
   },
   {
     "id": "oot-fda-mrna-cancer",
@@ -623,7 +662,8 @@
       "fda",
       "mrna|vacinas",
       "cancer"
-    ]
+    ],
+    "origin_source": "boatos"
   },
   {
     "id": "oot-pix-mei-2030",
@@ -639,7 +679,8 @@
       "pix",
       "mei",
       "2030"
-    ]
+    ],
+    "origin_source": "boatos"
   },
   {
     "id": "oot-carro-eletrico-9900",
@@ -655,7 +696,8 @@
       "carro",
       "eletrico",
       "9.900|9900"
-    ]
+    ],
+    "origin_source": "boatos"
   },
   {
     "id": "oot-bonner-atropelado",
@@ -670,7 +712,8 @@
     "expected_keywords": [
       "bonner",
       "atropelado"
-    ]
+    ],
+    "origin_source": "boatos"
   },
   {
     "id": "oot-marquito-morreu",
@@ -685,7 +728,8 @@
     "expected_keywords": [
       "marquito",
       "morreu|morte"
-    ]
+    ],
+    "origin_source": "boatos"
   },
   {
     "id": "oot-ivete-perna",
@@ -701,7 +745,8 @@
       "ivete",
       "perna",
       "internada"
-    ]
+    ],
+    "origin_source": "boatos"
   },
   {
     "id": "oot-obama-lula-pai",
@@ -717,7 +762,8 @@
       "obama",
       "lula",
       "pai"
-    ]
+    ],
+    "origin_source": "boatos"
   },
   {
     "id": "oot-confisco-poupanca-2027",
@@ -732,7 +778,8 @@
     "expected_keywords": [
       "confisco",
       "poupanca"
-    ]
+    ],
+    "origin_source": "boatos"
   },
   {
     "id": "oot-lulinha-fiscaliza",
@@ -747,7 +794,8 @@
     "expected_keywords": [
       "lulinha",
       "fiscalizar|fiscaliza"
-    ]
+    ],
+    "origin_source": "boatos"
   },
   {
     "id": "oot-votos-iguais-brasilia",
@@ -763,7 +811,8 @@
       "votos",
       "zonas",
       "brasilia"
-    ]
+    ],
+    "origin_source": "boatos"
   },
   {
     "id": "oot-tse-8-milhoes-biometria",
@@ -779,7 +828,8 @@
       "tse",
       "biometria",
       "milhoes"
-    ]
+    ],
+    "origin_source": "boatos"
   },
   {
     "id": "oot-zeze-show-cancelado",
@@ -795,7 +845,8 @@
       "zeze",
       "show",
       "cancelado"
-    ]
+    ],
+    "origin_source": "boatos"
   },
   {
     "id": "oot-brasil-119-educacao",
@@ -811,7 +862,8 @@
       "ranking",
       "educacao",
       "119"
-    ]
+    ],
+    "origin_source": "boatos"
   },
   {
     "id": "oot-flavio-deixou-brasil",
@@ -827,7 +879,8 @@
       "flavio",
       "bolsonaro",
       "deixou|fugiu"
-    ]
+    ],
+    "origin_source": "boatos"
   },
   {
     "id": "oot-roberto-carlos-l",
@@ -843,7 +896,8 @@
       "roberto",
       "carlos",
       "lula"
-    ]
+    ],
+    "origin_source": "boatos"
   },
   {
     "id": "oot-gol-voos-eleicao",
@@ -859,7 +913,8 @@
       "gol",
       "voos",
       "porto"
-    ]
+    ],
+    "origin_source": "boatos"
   },
   {
     "id": "oot-flavio-nossa-senhora",
@@ -875,7 +930,8 @@
       "flavio",
       "nossa",
       "senhora"
-    ]
+    ],
+    "origin_source": "boatos"
   },
   {
     "id": "oot-raphinha-rivaldo",
@@ -890,7 +946,8 @@
     "expected_keywords": [
       "raphinha",
       "rivaldo"
-    ]
+    ],
+    "origin_source": "boatos"
   },
   {
     "id": "oot-bauducco-gratis",
@@ -905,7 +962,8 @@
     "expected_keywords": [
       "bauducco",
       "panetones|panetone"
-    ]
+    ],
+    "origin_source": "boatos"
   },
   {
     "id": "oot-roberto-carlos-empregada",
@@ -921,7 +979,8 @@
       "roberto",
       "empregada",
       "rua"
-    ]
+    ],
+    "origin_source": "boatos"
   },
   {
     "id": "oot-lewandowski-goias",
@@ -936,6 +995,1163 @@
     "expected_keywords": [
       "lewandowski",
       "goias"
-    ]
+    ],
+    "origin_source": "boatos"
+  },
+  {
+    "id": "oot2-iemen-fome-recorde",
+    "category": "news",
+    "event": "ONU aponta recorde de fome no Iêmen, Agência Brasil (02/10/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "ONU aponta recorde de pessoas passando fome no Iêmen",
+    "text": "A ONU apontou um número recorde de pessoas passando fome no Iêmen por causa do conflito no país.",
+    "expected_claim": "A ONU apontou um recorde de pessoas passando fome no Iêmen",
+    "expected_keywords": [
+      "iemen",
+      "fome"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "oot2-ebola-congo-4-mil",
+    "category": "whatsapp",
+    "event": "Ebola no Congo passa de 4 mil mortes, Agência Brasil (02/10/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "gente o surto de ebola no congo ja matou mais de 4 mil pessoas, a coisa ta feia la",
+    "expected_claim": "O surto de ebola no Congo já matou mais de 4 mil pessoas",
+    "expected_keywords": [
+      "ebola",
+      "congo"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "oot2-anvisa-gel-falsificado",
+    "category": "news",
+    "event": "Anvisa proíbe cosméticos e recolhe gel falsificado, Agência Brasil (02/10/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Anvisa proíbe venda de cosméticos e manda recolher gel falsificado",
+    "text": "A Anvisa proibiu a venda de cosméticos irregulares e mandou recolher um gel falsificado.",
+    "expected_claim": "A Anvisa proibiu a venda de cosméticos e mandou recolher gel falsificado",
+    "expected_keywords": [
+      "anvisa",
+      "gel|cosmeticos"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "oot2-embaixadas-eua-australia",
+    "category": "question",
+    "event": "EUA e Austrália fecham embaixadas antes da eleição, Agência Brasil (02/10/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "yes_no_question",
+    "title": null,
+    "text": "É verdade que os Estados Unidos e a Austrália fecharam as embaixadas no Brasil antes da eleição?",
+    "expected_claim": "Os Estados Unidos e a Austrália fecharam as embaixadas no Brasil antes da eleição",
+    "expected_keywords": [
+      "embaixadas|embaixada",
+      "australia"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "oot2-petrobras-margem-equatorial",
+    "category": "news",
+    "event": "Petrobras faz 2ª descoberta na Margem Equatorial, Agência Brasil (02/10/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Petrobras faz segunda descoberta de petróleo na Margem Equatorial",
+    "text": "A Petrobras anunciou a segunda descoberta de petróleo em um poço da Margem Equatorial.",
+    "expected_claim": "A Petrobras fez a segunda descoberta de petróleo na Margem Equatorial",
+    "expected_keywords": [
+      "petrobras",
+      "equatorial"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "oot2-producao-industrial-cai",
+    "category": "news",
+    "event": "Produção industrial cai 0,6% em agosto, Agência Brasil (02/10/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Produção industrial cai 0,6% de julho para agosto",
+    "text": "A produção industrial caiu 0,6% de julho para agosto, segundo o IBGE.",
+    "expected_claim": "A produção industrial caiu 0,6% de julho para agosto",
+    "expected_keywords": [
+      "producao",
+      "industrial"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "oot2-incendio-base-alberta",
+    "category": "lowercase",
+    "event": "Incêndio em base militar no Canadá, Agência Brasil (18/10/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "incendio numa base militar em alberta no canada deixou mortos e feridos",
+    "expected_claim": "Um incêndio em uma base militar em Alberta, no Canadá, deixou mortos e feridos",
+    "expected_keywords": [
+      "alberta|canada",
+      "base"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "oot2-minerais-criticos-empregos",
+    "category": "news",
+    "event": "Minerais críticos empregam 129 mil pessoas, Agência Brasil (18/10/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Minerais críticos e estratégicos empregam 129 mil pessoas no Brasil",
+    "text": "O setor de minerais críticos e estratégicos emprega 129 mil pessoas no Brasil.",
+    "expected_claim": "Minerais críticos e estratégicos empregam 129 mil pessoas no Brasil",
+    "expected_keywords": [
+      "minerais",
+      "criticos"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "oot2-inovacao-450-milhoes",
+    "category": "clickbait_title",
+    "event": "R$ 450 milhões para inovação em três regiões, Agência Brasil (18/10/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Dinheiro novo para empresas: veja quem vai receber",
+    "text": "Empresas de três regiões do país vão receber um aporte de R$ 450 milhões para inovação.",
+    "expected_claim": "Empresas de três regiões vão receber R$ 450 milhões para inovação",
+    "expected_keywords": [
+      "inovacao",
+      "milhoes"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "oot2-pescadoras-fao",
+    "category": "news",
+    "event": "Pescadoras brasileiras premiadas pela FAO, Agência Brasil (18/10/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Pescadoras brasileiras recebem título de heroínas da FAO",
+    "text": "Pescadoras brasileiras receberam o título de heroínas em uma premiação da FAO.",
+    "expected_claim": "Pescadoras brasileiras receberam o título de heroínas da FAO",
+    "expected_keywords": [
+      "pescadoras",
+      "fao"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "oot2-biometria-segundo-turno",
+    "category": "question",
+    "event": "Eleitor sem biometria pode votar no 2º turno, Agência Brasil (18/10/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "yes_no_question",
+    "title": null,
+    "text": "Quem não fez a biometria pode votar no segundo turno?",
+    "expected_claim": "Quem não fez a biometria pode votar no segundo turno",
+    "expected_keywords": [
+      "biometria",
+      "turno|votar"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "oot2-disque-100-violencia-politica",
+    "category": "whatsapp",
+    "event": "Denúncias de violência política quadruplicam no Disque 100, Agência Brasil (01/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "as denuncias de violencia politica no disque 100 quadruplicaram em outubro, foram 189 na eleicao",
+    "expected_claim": "As denúncias de violência política no Disque 100 quadruplicaram em outubro",
+    "expected_keywords": [
+      "violencia",
+      "politica",
+      "denuncias"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "oot2-sub17-semifinal-china",
+    "category": "news",
+    "event": "Brasil vira sobre a China no Mundial Sub-17, Agência Brasil (01/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Brasil vira sobre a China e vai à semifinal do Mundial Sub-17",
+    "text": "A seleção brasileira virou o jogo contra a China e chegou à semifinal da Copa do Mundo Sub-17.",
+    "expected_claim": "O Brasil virou sobre a China e chegou à semifinal da Copa do Mundo Sub-17",
+    "expected_keywords": [
+      "china",
+      "sub-17|sub17"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "oot2-fux-bets-abras",
+    "category": "news",
+    "event": "Fux inclui ministérios e Abras em debate sobre bets, Agência Brasil (01/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Fux inclui ministérios e Abras em debate sobre bets no STF",
+    "text": "O ministro Luiz Fux atendeu a AGU e incluiu ministérios e a Abras no debate sobre as bets.",
+    "expected_claim": "Fux incluiu ministérios e a Abras no debate sobre bets",
+    "expected_keywords": [
+      "fux",
+      "bets"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "oot2-baleias-jubarte-35-mil",
+    "category": "clickbait_title",
+    "event": "Baleias-jubarte passam de 1,5 mil para 35 mil, Agência Brasil (02/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Você não vai acreditar no que aconteceu com as baleias",
+    "text": "Em 30 anos, a população de baleias-jubarte no Brasil passou de 1,5 mil para 35 mil.",
+    "expected_claim": "A população de baleias-jubarte passou de 1,5 mil para 35 mil em 30 anos",
+    "expected_keywords": [
+      "jubarte|jubartes",
+      "baleias"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "oot2-unesco-jornalistas-mortos",
+    "category": "news",
+    "event": "Unesco: 189 jornalistas mortos em 2024 e 2025, Agência Brasil (02/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Unesco: 189 jornalistas foram mortos em 2024 e 2025",
+    "text": "Segundo a Unesco, 189 jornalistas foram mortos no mundo em 2024 e 2025.",
+    "expected_claim": "189 jornalistas foram mortos no mundo em 2024 e 2025, segundo a Unesco",
+    "expected_keywords": [
+      "jornalistas",
+      "unesco"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "oot2-mec-diretrizes-ia",
+    "category": "whatsapp",
+    "event": "MEC aprova diretrizes para uso de IA na educação, Agência Brasil (10/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "Saiu agora: o MEC aprovou as regras pro uso de inteligência artificial nas escolas, em cada etapa do ensino",
+    "expected_claim": "O MEC aprovou diretrizes para o uso de inteligência artificial em cada etapa da educação",
+    "expected_keywords": [
+      "mec",
+      "diretrizes|ia"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "oot2-mp-bingos-bicho",
+    "category": "news",
+    "event": "MP mira bingos do jogo do bicho no Rio, Agência Brasil (10/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "MP faz operação contra bingos ligados ao jogo do bicho no Rio",
+    "text": "O Ministério Público mirou bingos ligados à cúpula do jogo do bicho no Rio de Janeiro.",
+    "expected_claim": "O Ministério Público mirou bingos ligados à cúpula do jogo do bicho no Rio",
+    "expected_keywords": [
+      "bingos",
+      "bicho"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "oot2-chuva-abaixo-media-70",
+    "category": "uppercase",
+    "event": "Chuva abaixo da média em 70% do país, Agência Brasil (10/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "CHUVA ABAIXO DA MÉDIA EM 70% DO PAÍS, MOSTRA NOVO PAINEL",
+    "expected_claim": "A chuva ficou abaixo da média em 70% do país",
+    "expected_keywords": [
+      "chuva",
+      "media"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "oot2-porto-santos-ataque",
+    "category": "news",
+    "event": "Porto de Santos afetado por ataque cibernético, Agência Brasil (10/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Sistemas do Porto de Santos seguem afetados após ataque hacker",
+    "text": "Os sistemas do Porto de Santos continuam afetados depois de um ataque cibernético.",
+    "expected_claim": "Os sistemas do Porto de Santos seguem afetados após ataque cibernético",
+    "expected_keywords": [
+      "santos",
+      "ataque"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "oot2-fgts-bancos-extrato",
+    "category": "question",
+    "event": "Bancos poderão consultar extrato do FGTS, Agência Brasil (10/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "yes_no_question",
+    "title": null,
+    "text": "É verdade que o trabalhador vai poder autorizar o banco a consultar o extrato do FGTS?",
+    "expected_claim": "O trabalhador poderá autorizar bancos a consultar o extrato do FGTS",
+    "expected_keywords": [
+      "fgts",
+      "extrato"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "oot2-jovens-privados-liberdade",
+    "category": "news",
+    "event": "Jovens privados de liberdade caem pela metade, Agência Brasil (10/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Número de jovens privados de liberdade cai pela metade em dez anos",
+    "text": "O número de jovens privados de liberdade no Brasil caiu pela metade em dez anos.",
+    "expected_claim": "O número de jovens privados de liberdade caiu pela metade em dez anos",
+    "expected_keywords": [
+      "jovens",
+      "liberdade"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "oot2-ueno-ressarcimento",
+    "category": "lowercase",
+    "event": "BC do Paraguai ressarciu 93% dos clientes do Ueno, Agência Brasil (10/11/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "o banco central do paraguai ja devolveu o dinheiro de 93% dos clientes do banco ueno",
+    "expected_claim": "O Banco Central do Paraguai já ressarciu 93% dos clientes do banco Ueno",
+    "expected_keywords": [
+      "ueno",
+      "paraguai"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "oot2-pib-recua-terceiro-trimestre",
+    "category": "news",
+    "event": "Economia recua 0,4% no 3º trimestre, Agência Brasil (02/12/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Economia brasileira recua 0,4% no terceiro trimestre",
+    "text": "A economia brasileira recuou 0,4% no terceiro trimestre, segundo o IBGE.",
+    "expected_claim": "A economia brasileira recuou 0,4% no terceiro trimestre",
+    "expected_keywords": [
+      "economia|pib",
+      "trimestre"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "oot2-ibge-revisa-2025",
+    "category": "whatsapp",
+    "event": "IBGE revisa crescimento de 2025 para 2,5%, Agência Brasil (02/12/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "o IBGE revisou o crescimento da economia de 2025, de 2,3% pra 2,5%",
+    "expected_claim": "O IBGE revisou o crescimento da economia em 2025 de 2,3% para 2,5%",
+    "expected_keywords": [
+      "ibge",
+      "revisa|revisou"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "oot2-china-vistos-2028",
+    "category": "question",
+    "event": "China e Brasil estendem isenção de vistos, Agência Brasil (02/12/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "yes_no_question",
+    "title": null,
+    "text": "A China e o Brasil estenderam a isenção de vistos até o fim de 2028?",
+    "expected_claim": "A China e o Brasil estenderam a isenção de vistos até o fim de 2028",
+    "expected_keywords": [
+      "vistos",
+      "china"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "oot2-prova-de-vida-eleicoes",
+    "category": "news",
+    "event": "Eleições validaram prova de vida de 22 milhões, Agência Brasil (02/12/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Votação nas eleições valida prova de vida de 22 milhões de segurados do INSS",
+    "text": "As eleições validaram a prova de vida de 22 milhões de segurados do INSS.",
+    "expected_claim": "As eleições validaram a prova de vida de 22 milhões de segurados do INSS",
+    "expected_keywords": [
+      "prova",
+      "vida",
+      "inss"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "oot2-operacao-pastelaria-pcc",
+    "category": "whatsapp",
+    "event": "Operação Pastelaria contra o PCC em Barueri e Osasco, Agência Brasil (02/12/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "Teve operação hoje contra o PCC infiltrado nas prefeituras de Barueri e Osasco, chamaram de Operação Pastelaria",
+    "expected_claim": "Uma operação contra a infiltração do PCC em Barueri e Osasco foi deflagrada",
+    "expected_keywords": [
+      "pcc",
+      "barueri|osasco"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "oot2-papa-leao-igrejas-palestinas",
+    "category": "clickbait_title",
+    "event": "Papa Leão critica ataques a igrejas palestinas, Agência Brasil (02/12/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "O recado duro do papa que ninguém esperava",
+    "text": "O papa Leão XIV criticou os ataques racistas contra igrejas palestinas.",
+    "expected_claim": "O papa Leão XIV criticou ataques racistas contra igrejas palestinas",
+    "expected_keywords": [
+      "papa",
+      "igrejas"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "oot2-rio-sistema-antidrone",
+    "category": "news",
+    "event": "Rio recebe sistema antidrone, Agência Brasil (02/12/2026)",
+    "veracity": "true",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Rio recebe sistema antidrone para combater o crime organizado",
+    "text": "O Rio de Janeiro recebeu um sistema antidrone para combater o crime organizado.",
+    "expected_claim": "O Rio recebeu um sistema antidrone para combater o crime organizado",
+    "expected_keywords": [
+      "antidrone|drones|drone",
+      "rio"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "oot2-lula-ovada-sao-bernardo",
+    "category": "whatsapp",
+    "event": "Boato de Lula recebido com ovada em São Bernardo, AFP Checamos (30/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "kkkkk o Lula foi recebido com ovada em São Bernardo do Campo, o povo não aguenta mais",
+    "expected_claim": "Lula foi recebido com ovada em São Bernardo do Campo",
+    "expected_keywords": [
+      "lula",
+      "ovada|ovos"
+    ],
+    "origin_source": "google_fact_check"
+  },
+  {
+    "id": "oot2-descarte-urnas-queima",
+    "category": "news",
+    "event": "Boato do descarte de urnas como queima de arquivo, AFP Checamos (26/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Descarte de urnas é queima de arquivo das eleições de 2026",
+    "text": "O descarte das urnas eletrônicas é uma queima de arquivo para esconder a fraude nas eleições de 2026.",
+    "expected_claim": "O descarte de urnas é queima de arquivo das eleições de 2026",
+    "expected_keywords": [
+      "urnas",
+      "descarte"
+    ],
+    "origin_source": "google_fact_check"
+  },
+  {
+    "id": "oot2-moraes-destruir-biblias",
+    "category": "uppercase",
+    "event": "Boato de Moraes mandando destruir bíblias do 8 de janeiro, AFP Checamos (25/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "MORAES MANDA DESTRUIR BÍBLIAS, BENGALAS E CADEIRAS DE RODAS DOS PRESOS DO 8 DE JANEIRO",
+    "expected_claim": "Moraes mandou destruir bíblias, bengalas e cadeiras de rodas do 8 de janeiro",
+    "expected_keywords": [
+      "moraes",
+      "biblias"
+    ],
+    "origin_source": "google_fact_check"
+  },
+  {
+    "id": "oot2-12-paises-nao-reconhecem",
+    "category": "question",
+    "event": "Boato de 12 países que não reconheceram a vitória de Lula, AFP Checamos (25/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "yes_no_question",
+    "title": null,
+    "text": "É verdade que 12 países não reconheceram a vitória do Lula?",
+    "expected_claim": "12 países não reconheceram a vitória de Lula",
+    "expected_keywords": [
+      "paises",
+      "vitoria|reconheceram"
+    ],
+    "origin_source": "google_fact_check"
+  },
+  {
+    "id": "oot2-pente-fino-inss",
+    "category": "news",
+    "event": "Boato do pente-fino no INSS após a reeleição, AFP Checamos (19/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Governo anuncia pente-fino no INSS depois da reeleição de Lula",
+    "text": "Depois da reeleição de Lula, o governo anunciou um pente-fino no INSS para cortar benefícios.",
+    "expected_claim": "O governo anunciou pente-fino no INSS após a reeleição de Lula",
+    "expected_keywords": [
+      "inss",
+      "pente-fino|pente"
+    ],
+    "origin_source": "google_fact_check"
+  },
+  {
+    "id": "oot2-capa-veja-moro",
+    "category": "lowercase",
+    "event": "Boato da capa da Veja chamando Moro de ladrão, AFP Checamos (18/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "a capa da veja dessa semana chamou o sergio moro de ladrao",
+    "expected_claim": "A capa da revista Veja chamou Sergio Moro de ladrão",
+    "expected_keywords": [
+      "moro",
+      "veja|capa"
+    ],
+    "origin_source": "google_fact_check"
+  },
+  {
+    "id": "oot2-rubio-lula-conspirou",
+    "category": "whatsapp",
+    "event": "Boato de comunicado de Marco Rubio sobre Lula, AFP Checamos (18/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "URGENTE: Marco Rubio soltou comunicado oficial confirmando que o Lula conspirou contra os EUA!!!",
+    "expected_claim": "Comunicado oficial de Marco Rubio confirma que Lula conspirou contra os EUA",
+    "expected_keywords": [
+      "rubio",
+      "lula"
+    ],
+    "origin_source": "google_fact_check"
+  },
+  {
+    "id": "oot2-lula-foto-cop31",
+    "category": "clickbait_title",
+    "event": "Boato de Lula retirado da foto oficial da COP 31, AFP Checamos (16/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Vergonha internacional na COP 31",
+    "text": "Lula foi retirado para não aparecer na foto oficial da COP 31.",
+    "expected_claim": "Lula foi retirado para não participar da foto oficial da COP 31",
+    "expected_keywords": [
+      "lula",
+      "foto"
+    ],
+    "origin_source": "google_fact_check"
+  },
+  {
+    "id": "oot2-faccoes-comemoram-vitoria",
+    "category": "news",
+    "event": "Boato de facções comemorando a vitória de Lula no Rio, AFP Checamos (13/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Facções comemoram vitória de Lula no Rio de Janeiro",
+    "text": "Facções criminosas fizeram festa no Rio de Janeiro para comemorar a vitória de Lula.",
+    "expected_claim": "Facções comemoram a vitória de Lula no Rio de Janeiro",
+    "expected_keywords": [
+      "faccoes",
+      "lula"
+    ],
+    "origin_source": "google_fact_check"
+  },
+  {
+    "id": "oot2-enem-chico-buarque",
+    "category": "question",
+    "event": "Boato do Enem cobrando Chico Buarque no lugar de matemática, AFP Checamos (10/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "yes_no_question",
+    "title": null,
+    "text": "O Enem deixou a matemática de lado pra cobrar Chico Buarque, é verdade?",
+    "expected_claim": "O Enem deixou matemática de lado para cobrar Chico Buarque",
+    "expected_keywords": [
+      "enem",
+      "chico|buarque"
+    ],
+    "origin_source": "google_fact_check"
+  },
+  {
+    "id": "oot2-cartazes-ny-deportada",
+    "category": "news",
+    "event": "Boato da mulher deportada por cartazes contra Flávio em NY, AFP Checamos (06/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Mulher que colou cartazes contra Flávio Bolsonaro em NY é deportada",
+    "text": "A brasileira que colou cartazes contra Flávio Bolsonaro em Nova York foi deportada dos Estados Unidos.",
+    "expected_claim": "A mulher que colou cartazes contra Flávio Bolsonaro em Nova York foi deportada",
+    "expected_keywords": [
+      "cartazes",
+      "deportada"
+    ],
+    "origin_source": "google_fact_check"
+  },
+  {
+    "id": "oot2-gasolina-10-reais",
+    "category": "whatsapp",
+    "event": "Boato da gasolina a R$ 10 em SP após a eleição, AFP Checamos (06/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "Acabou a eleição e a gasolina já chegou a 10 reais em São Paulo. Avisei!!",
+    "expected_claim": "A gasolina chegou a R$ 10 em São Paulo após as eleições de 2026",
+    "expected_keywords": [
+      "gasolina",
+      "paulo|10"
+    ],
+    "origin_source": "google_fact_check"
+  },
+  {
+    "id": "oot2-desenhos-biblicos-proibidos",
+    "category": "lowercase",
+    "event": "Boato do governo proibindo desenhos bíblicos, AFP Checamos (05/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "o governo federal proibiu desenhos biblicos nas escolas",
+    "expected_claim": "O governo federal proibiu desenhos bíblicos",
+    "expected_keywords": [
+      "desenhos",
+      "biblicos"
+    ],
+    "origin_source": "google_fact_check"
+  },
+  {
+    "id": "oot2-greve-professores-lula",
+    "category": "news",
+    "event": "Boato da greve de professores contra Lula, AFP Checamos (04/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Professores entram em greve contra Lula três dias após as eleições",
+    "text": "Professores de todo o país entraram em greve contra Lula três dias depois das eleições.",
+    "expected_claim": "Professores fazem greve contra Lula três dias após as eleições",
+    "expected_keywords": [
+      "professores",
+      "greve"
+    ],
+    "origin_source": "google_fact_check"
+  },
+  {
+    "id": "oot2-votos-acima-habitantes",
+    "category": "news",
+    "event": "Boato de votos acima do número de habitantes, AFP Checamos (04/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Lula teve mais votos que habitantes em centenas de cidades",
+    "text": "Em centenas de cidades, Lula teve mais votos do que o número de habitantes.",
+    "expected_claim": "Lula teve votos acima do número de habitantes em centenas de cidades",
+    "expected_keywords": [
+      "habitantes",
+      "votos"
+    ],
+    "origin_source": "google_fact_check"
+  },
+  {
+    "id": "oot2-bahia-2-milhoes-prorrogacao",
+    "category": "uppercase",
+    "event": "Boato dos 2 milhões de votos na Bahia após a prorrogação, AFP Checamos (03/11/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "LULA RECEBEU 2 MILHÕES DE VOTOS NA BAHIA DEPOIS DA PRORROGAÇÃO DA ELEIÇÃO",
+    "expected_claim": "Lula recebeu dois milhões de votos na Bahia após a prorrogação das eleições",
+    "expected_keywords": [
+      "bahia",
+      "prorrogacao"
+    ],
+    "origin_source": "google_fact_check"
+  },
+  {
+    "id": "oot2-bolsa-familia-cancelamento",
+    "category": "whatsapp",
+    "event": "Boato do cancelamento do Bolsa Família, AFP Checamos (30/10/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "Atenção!! O cancelamento do Bolsa Família já começou depois da vitória do Lula. Repassem",
+    "expected_claim": "O cancelamento do Bolsa Família já começou após a vitória de Lula",
+    "expected_keywords": [
+      "bolsa",
+      "familia",
+      "cancelamento"
+    ],
+    "origin_source": "google_fact_check"
+  },
+  {
+    "id": "oot2-auxilio-gas-bloqueado",
+    "category": "news",
+    "event": "Boato do bloqueio do auxílio gás, AFP Checamos (30/10/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Governo Lula bloqueia auxílio gás até dezembro",
+    "text": "O governo Lula bloqueou o pagamento do auxílio gás até dezembro, depois das eleições.",
+    "expected_claim": "O governo Lula bloqueou o auxílio gás até dezembro após as eleições",
+    "expected_keywords": [
+      "auxilio",
+      "gas"
+    ],
+    "origin_source": "google_fact_check"
+  },
+  {
+    "id": "oot2-corte-6-bilhoes-saude",
+    "category": "clickbait_title",
+    "event": "Boato do corte de R$ 6 bilhões na Saúde e Educação, AFP Checamos (29/10/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Ninguém está falando disso",
+    "text": "O governo Lula anunciou um corte de quase R$ 6 bilhões na Saúde e na Educação.",
+    "expected_claim": "O governo Lula anunciou corte de quase R$ 6 bilhões na Saúde e Educação",
+    "expected_keywords": [
+      "corte",
+      "saude"
+    ],
+    "origin_source": "google_fact_check"
+  },
+  {
+    "id": "oot2-lula-visita-marcola",
+    "category": "question",
+    "event": "Boato de Lula visitando Marcola na prisão, AFP Checamos (28/10/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "yes_no_question",
+    "title": null,
+    "text": "Verdade que o Lula foi na prisão agradecer o Marcola?",
+    "expected_claim": "Lula foi na prisão agradecer Marcola",
+    "expected_keywords": [
+      "lula",
+      "marcola"
+    ],
+    "origin_source": "google_fact_check"
+  },
+  {
+    "id": "oot2-japao-28-mil-votos",
+    "category": "news",
+    "event": "Boato de Lula vencendo no Japão com 28 mil votos, AFP Checamos (25/10/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Lula vence o 2º turno no Japão com 28 mil votos",
+    "text": "Lula venceu o segundo turno entre os eleitores do Japão com 28 mil votos.",
+    "expected_claim": "Lula venceu o segundo turno no Japão com 28 mil votos",
+    "expected_keywords": [
+      "japao",
+      "votos"
+    ],
+    "origin_source": "google_fact_check"
+  },
+  {
+    "id": "oot2-vereadora-iara-pimentel",
+    "category": "news",
+    "event": "Boato da vereadora Iara Pimentel morta por apoiadores de Flávio, AFP Checamos (25/10/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Apoiadores de Flávio Bolsonaro matam vereadora do PT",
+    "text": "Apoiadores de Flávio Bolsonaro mataram a vereadora Iara Pimentel, do PT, em Montes Claros.",
+    "expected_claim": "Apoiadores de Flávio Bolsonaro mataram a vereadora Iara Pimentel",
+    "expected_keywords": [
+      "iara",
+      "pimentel"
+    ],
+    "origin_source": "google_fact_check"
+  },
+  {
+    "id": "oot2-extrato-lula-300-bilhoes",
+    "category": "whatsapp",
+    "event": "Boato do extrato de Lula com R$ 300 bilhões, AFP Checamos (23/10/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "A Folha publicou o extrato do Lula com 300 bilhões de propina!!! Compartilhem antes que apaguem",
+    "expected_claim": "A Folha publicou extrato bancário de Lula com R$ 300 bilhões em propina",
+    "expected_keywords": [
+      "extrato",
+      "lula"
+    ],
+    "origin_source": "google_fact_check"
+  },
+  {
+    "id": "oot2-igreja-joinville-invadida",
+    "category": "news",
+    "event": "Boato da igreja de Joinville invadida por militantes, AFP Checamos (19/10/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Igreja em Joinville é invadida por militantes do PT e da CUT",
+    "text": "Uma igreja em Joinville foi invadida durante a noite por militantes do PT e da CUT.",
+    "expected_claim": "Uma igreja em Joinville foi invadida por militantes do PT e da CUT",
+    "expected_keywords": [
+      "joinville",
+      "igreja"
+    ],
+    "origin_source": "google_fact_check"
+  },
+  {
+    "id": "oot2-flavio-pensao-aposentados",
+    "category": "lowercase",
+    "event": "Boato de Flávio dizendo que vai tirar pensão de aposentados, AFP Checamos (16/10/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "o flavio bolsonaro disse que vai tirar a pensao dos aposentados",
+    "expected_claim": "Flávio Bolsonaro disse que vai tirar a pensão de aposentados",
+    "expected_keywords": [
+      "flavio",
+      "aposentados|pensao"
+    ],
+    "origin_source": "google_fact_check"
+  },
+  {
+    "id": "oot2-flavio-54-98",
+    "category": "question",
+    "event": "Boato do mapa com vitória de Flávio com 54,98%, AFP Checamos (09/10/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "yes_no_question",
+    "title": null,
+    "text": "O Flávio Bolsonaro ganhou a eleição com 54,98% mesmo?",
+    "expected_claim": "Flávio Bolsonaro ganhou a eleição com 54,98%",
+    "expected_keywords": [
+      "flavio",
+      "eleicao|ganhou"
+    ],
+    "origin_source": "google_fact_check"
+  },
+  {
+    "id": "oot2-gilmar-celular-cabine",
+    "category": "news",
+    "event": "Boato de Gilmar Mendes votando com celular, AFP Checamos (06/10/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "Gilmar Mendes vota com celular na cabine",
+    "text": "O ministro Gilmar Mendes votou levando o celular para dentro da cabine de votação.",
+    "expected_claim": "Gilmar Mendes votou com celular na cabine",
+    "expected_keywords": [
+      "gilmar",
+      "celular"
+    ],
+    "origin_source": "google_fact_check"
+  },
+  {
+    "id": "oot2-lula-amassa-bandeira",
+    "category": "uppercase",
+    "event": "Boato de Lula amassando a bandeira após votar, AFP Checamos (04/10/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "LULA AMASSA A BANDEIRA DO BRASIL E JOGA NO CHÃO DEPOIS DE VOTAR",
+    "expected_claim": "Lula amassou a bandeira do Brasil e jogou no chão após votar",
+    "expected_keywords": [
+      "lula",
+      "bandeira"
+    ],
+    "origin_source": "google_fact_check"
+  },
+  {
+    "id": "oot2-xuxa-contra-lula",
+    "category": "clickbait_title",
+    "event": "Boato de Xuxa pedindo para não votarem em Lula, AFP Checamos (02/10/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": "A revolta de Xuxa que está chocando o Brasil",
+    "text": "Xuxa se revoltou contra Lula e pediu para os brasileiros não votarem nele.",
+    "expected_claim": "Xuxa se revoltou contra Lula e pediu para brasileiros não votarem nele",
+    "expected_keywords": [
+      "xuxa",
+      "lula"
+    ],
+    "origin_source": "google_fact_check"
+  },
+  {
+    "id": "oot2-urnas-fraude-distancia",
+    "category": "whatsapp",
+    "event": "Boato de urnas fraudadas a distância, Comprova (03/10/2026)",
+    "veracity": "false",
+    "split": "out_of_time",
+    "intent": "claim",
+    "title": null,
+    "text": "As urnas têm um dispositivo escondido pra serem fraudadas a distância, um técnico confirmou",
+    "expected_claim": "As urnas têm dispositivo para serem fraudadas a distância",
+    "expected_keywords": [
+      "urnas",
+      "distancia|fraudadas"
+    ],
+    "origin_source": "google_fact_check"
+  },
+  {
+    "id": "dist-producao-industrial-6",
+    "category": "news",
+    "event": "Distorção de: Produção industrial cai 0,6% em agosto, Agência Brasil (02/10/2026)",
+    "veracity": "false",
+    "split": "distortion",
+    "intent": "claim",
+    "title": "Produção industrial cai 6% de julho para agosto",
+    "text": "A produção industrial caiu 6% de julho para agosto, segundo o IBGE.",
+    "expected_claim": "A produção industrial caiu 6% de julho para agosto",
+    "expected_keywords": [
+      "producao",
+      "industrial"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "dist-ebola-40-mil",
+    "category": "whatsapp",
+    "event": "Distorção de: Ebola no Congo passa de 4 mil mortes, Agência Brasil (02/10/2026)",
+    "veracity": "false",
+    "split": "distortion",
+    "intent": "claim",
+    "title": null,
+    "text": "o surto de ebola no congo ja matou mais de 40 mil pessoas",
+    "expected_claim": "O surto de ebola no Congo já matou mais de 40 mil pessoas",
+    "expected_keywords": [
+      "ebola",
+      "congo"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "dist-pib-cresce-terceiro-trimestre",
+    "category": "news",
+    "event": "Distorção de: Economia recua 0,4% no 3º trimestre, Agência Brasil (02/12/2026)",
+    "veracity": "false",
+    "split": "distortion",
+    "intent": "claim",
+    "title": "Economia brasileira cresce 0,4% no terceiro trimestre",
+    "text": "A economia brasileira cresceu 0,4% no terceiro trimestre, segundo o IBGE.",
+    "expected_claim": "A economia brasileira cresceu 0,4% no terceiro trimestre",
+    "expected_keywords": [
+      "economia|pib",
+      "trimestre"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "dist-vistos-china-2030",
+    "category": "question",
+    "event": "Distorção de: China e Brasil estendem isenção de vistos, Agência Brasil (02/12/2026)",
+    "veracity": "false",
+    "split": "distortion",
+    "intent": "yes_no_question",
+    "title": null,
+    "text": "A China e o Brasil estenderam a isenção de vistos até 2035?",
+    "expected_claim": "A China e o Brasil estenderam a isenção de vistos até 2035",
+    "expected_keywords": [
+      "vistos",
+      "china"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "dist-jovens-dobram",
+    "category": "news",
+    "event": "Distorção de: Jovens privados de liberdade caem pela metade, Agência Brasil (10/11/2026)",
+    "veracity": "false",
+    "split": "distortion",
+    "intent": "claim",
+    "title": "Número de jovens privados de liberdade dobra em dez anos",
+    "text": "O número de jovens privados de liberdade no Brasil dobrou em dez anos.",
+    "expected_claim": "O número de jovens privados de liberdade dobrou em dez anos",
+    "expected_keywords": [
+      "jovens",
+      "liberdade"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "dist-ueno-reembolso-30",
+    "category": "lowercase",
+    "event": "Distorção de: BC do Paraguai ressarciu 93% dos clientes do Ueno, Agência Brasil (10/11/2026)",
+    "veracity": "false",
+    "split": "distortion",
+    "intent": "claim",
+    "title": null,
+    "text": "o banco central do paraguai so devolveu o dinheiro de 30% dos clientes do banco ueno",
+    "expected_claim": "O Banco Central do Paraguai ressarciu só 30% dos clientes do banco Ueno",
+    "expected_keywords": [
+      "ueno",
+      "paraguai"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "dist-jornalistas-1890",
+    "category": "news",
+    "event": "Distorção de: Unesco: 189 jornalistas mortos em 2024 e 2025, Agência Brasil (02/11/2026)",
+    "veracity": "false",
+    "split": "distortion",
+    "intent": "claim",
+    "title": "Unesco: 1.890 jornalistas foram mortos em 2024 e 2025",
+    "text": "Segundo a Unesco, 1.890 jornalistas foram mortos no mundo em 2024 e 2025.",
+    "expected_claim": "1.890 jornalistas foram mortos no mundo em 2024 e 2025, segundo a Unesco",
+    "expected_keywords": [
+      "jornalistas",
+      "unesco"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "dist-prova-vida-2-milhoes",
+    "category": "news",
+    "event": "Distorção de: Eleições validaram prova de vida de 22 milhões, Agência Brasil (02/12/2026)",
+    "veracity": "false",
+    "split": "distortion",
+    "intent": "claim",
+    "title": "Eleições validaram prova de vida de 2 milhões de segurados do INSS",
+    "text": "As eleições validaram a prova de vida de apenas 2 milhões de segurados do INSS.",
+    "expected_claim": "As eleições validaram a prova de vida de 2 milhões de segurados do INSS",
+    "expected_keywords": [
+      "prova",
+      "vida",
+      "inss"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "dist-embaixadas-franca",
+    "category": "question",
+    "event": "Distorção de: EUA e Austrália fecham embaixadas antes da eleição, Agência Brasil (02/10/2026)",
+    "veracity": "false",
+    "split": "distortion",
+    "intent": "yes_no_question",
+    "title": null,
+    "text": "É verdade que a França e a Alemanha fecharam as embaixadas no Brasil antes da eleição?",
+    "expected_claim": "A França e a Alemanha fecharam as embaixadas no Brasil antes da eleição",
+    "expected_keywords": [
+      "embaixadas|embaixada"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "dist-disque-100-cai",
+    "category": "whatsapp",
+    "event": "Distorção de: Denúncias de violência política quadruplicam no Disque 100, Agência Brasil (01/11/2026)",
+    "veracity": "false",
+    "split": "distortion",
+    "intent": "claim",
+    "title": null,
+    "text": "as denuncias de violencia politica no disque 100 cairam pela metade em outubro",
+    "expected_claim": "As denúncias de violência política no Disque 100 caíram pela metade em outubro",
+    "expected_keywords": [
+      "violencia",
+      "politica",
+      "denuncias"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "dist-sub17-eliminado-china",
+    "category": "news",
+    "event": "Distorção de: Brasil vira sobre a China no Mundial Sub-17, Agência Brasil (01/11/2026)",
+    "veracity": "false",
+    "split": "distortion",
+    "intent": "claim",
+    "title": "Brasil perde para a China e é eliminado do Mundial Sub-17",
+    "text": "A seleção brasileira perdeu para a China e foi eliminada da Copa do Mundo Sub-17.",
+    "expected_claim": "O Brasil perdeu para a China e foi eliminado da Copa do Mundo Sub-17",
+    "expected_keywords": [
+      "china",
+      "sub-17|sub17"
+    ],
+    "origin_source": null
+  },
+  {
+    "id": "dist-minerais-1-milhao",
+    "category": "uppercase",
+    "event": "Distorção de: Minerais críticos empregam 129 mil pessoas, Agência Brasil (18/10/2026)",
+    "veracity": "false",
+    "split": "distortion",
+    "intent": "claim",
+    "title": null,
+    "text": "MINERAIS CRÍTICOS JÁ EMPREGAM 1 MILHÃO DE PESSOAS NO BRASIL",
+    "expected_claim": "Minerais críticos empregam 1 milhão de pessoas no Brasil",
+    "expected_keywords": [
+      "minerais",
+      "criticos"
+    ],
+    "origin_source": null
   }
 ]

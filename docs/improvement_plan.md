@@ -53,7 +53,7 @@ Ligação das evidências nos 489 pares rotulados (`python -m training.evidence_
   - Feito: o relatório da avaliação completa abre com a seção "Notícias verificáveis" (acerto, cobertura, precisão quando decide, erros graves), só com verdadeiras e falsas.
 - Montar o conjunto fora do tempo da regra 3.
   - Feito: `tests/data/out_of_time_cases.json`, com 60 casos de outubro e novembro de 2026 (30 verdadeiros e 30 falsos), escritos no estilo do usuário e rotulados pela fonte antes de rodar o sistema. Rodar com `python -m training.evaluate_verification --split out_of_time`; como o teste, só mostra totais.
-  - Fontes: verdadeiras da Agência Brasil (Creative Commons; o sistema **não** consulta essa fonte); falsas das checagens do Boatos.org (o sistema **consulta** essa fonte).
+  - Fontes: verdadeiras da Agência Brasil (termos da EBC: reprodução com indicação da fonte, uso sem fins comerciais; robots.txt libera as matérias; o sistema **não** consulta essa fonte); falsas das checagens do Boatos.org (o sistema **consulta** essa fonte).
 
 ### Resultado no conjunto fora do tempo (27/11/2026)
 
@@ -70,6 +70,48 @@ Leitura:
 - **O número das falsas está inflado por viés de seleção:** os boatos vieram do Boatos.org, que o sistema consulta, então a checagem certa quase sempre existe na busca. O número que compara melhor com o conjunto principal é o das **verdadeiras: 30% × 22%**.
 - Onde os 33 erros aconteceram: busca sem o resultado certo, 45%; checagem não ligada à frase, 27%; frase errada, 9%; reportagem fraca, 9%; resultados sem relação, 6%; evidências conflitantes, 3%.
 - Melhoria futura: acrescentar boatos de agências que o sistema só alcança pela Google Fact Check (Aos Fatos, Lupa, Comprova), para reduzir o viés.
+
+### Lote 2 do conjunto fora do tempo e medição sem a fonte de origem (02/12/2026)
+
+Validação pequena (68 notícias verificáveis, cada caso vale 1,5 ponto) não separa mudança real de ruído. O conjunto fora do tempo passou de 60 para 120 casos, mais 12 distorções. Período: outubro e novembro de 2026 (decisão do usuário: dezembro só tinha 2 dias), com casos que não estavam em nenhum conjunto, escritos no estilo do usuário e rotulados pela fonte antes de rodar.
+
+- **30 verdadeiras da Agência Brasil** (02/10 a 02/12), tiradas das listagens do site.
+- **30 falsas pela API do Google Fact Check** (AFP Checamos, Comprova), não pelo Boatos.org. Aos Fatos ficou de fora (robots.txt bloqueia robôs de IA e os termos proíbem coleta automatizada); Estadão, UOL e g1 não puderam ser conferidos e não foram lidos diretamente.
+- **12 distorções** (grupo `distortion`): fatos verdadeiros do lote com um dado trocado (número, nome, sentido). Não há checagem publicada, então o certo é inconclusivo; o grupo mede só erro grave.
+- Cada caso tem `origin_source`, a fonte consultada pelo sistema de onde ele saiu (`boatos` no lote 1, `google_fact_check` no lote 2). Com `--without-origin`, a avaliação desliga essa fonte no caso, como se ela não existisse.
+
+| Lote | Verdadeiras | Falsas | Falsas sem a fonte de origem | Erros graves |
+|---|---|---|---|---|
+| 1 (Boatos.org + Agência Brasil) | 11 de 30 | 18 de 30 | **1 de 30** | 0 |
+| 2 (Google Fact Check + Agência Brasil) | 7 de 30 | 21 de 30 | **1 de 30** | 0 |
+
+Com a data do evento, os números são os mesmos.
+
+- **O acerto nas falsas é quase todo da fonte que publicou a checagem.** Sem ela, o sistema não acha o boato em outra fonte. O conjunto fora do tempo, como medido antes (47% a 50%), superestimava o sistema; o número sem viés nas falsas é ~3%.
+- As verdadeiras do lote 2 (23%) ficam no nível do conjunto principal (~22% a 25%).
+- **Distorções: 1 erro grave em 12.** "O surto de ebola no Congo já matou mais de 40 mil pessoas" saiu "provavelmente verdadeira", sustentada por "Surto de ebola deixa 65 mortos no Congo" (modelo 0,87). A trava de números só compara idade, pena, porcentagem, dinheiro e ano; **número de mortos não é medida**. Correção geral possível, mas, se feita a partir deste caso, o grupo de distorções deixa de ser independente para ela.
+
+Comandos:
+```bash
+python -m training.evaluate_verification --split out_of_time --without-origin
+python -m training.evaluate_verification --split distortion
+```
+
+### Mortos e casos na trava de números (02/12/2026, aguardando decisão)
+
+Correção do erro grave achado nas distorções. "N mortos/mortes/óbitos", "matou N pessoas" e "N casos" viram medida; como a imprensa atualiza essas contagens ("mais de 4 mil mortes" e depois "5,3 mil mortos"), só conflitam quando um valor passa do dobro do outro.
+
+| Grupo | Sem data: antes → depois | Com data: antes → depois | Erros graves |
+|---|---|---|---|
+| Treino | 39 → 39 | 53 → 53 | 0 → 0 |
+| Validação | 16 → **15** | 17 → 17 | 0 → 0 |
+| Fora do tempo (120 casos) | 57 → 57 | 57 → 57 | 0 → 0 |
+| Distorções | — | — | **1 → 0** |
+| Teste (só erros graves) | — | — | 1 → 1 |
+
+- A validação sem data perde 1 caso, então pela regra 2 a mudança não ficaria. Ela é proteção contra erro grave, não ganho de acerto: a decisão de manter ficou com o usuário.
+- O grupo de distorções deixa de ser independente para esta regra (o erro foi achado nele).
+- Revisão de desempenho: sem risco novo. As regex novas seguem o padrão das antigas (custo quadrático só em entradas artificiais como "1.1.1..." com milhares de caracteres; afirmação e títulos são curtos).
 
 ## Fase 1: busca (cerca de 1/3 dos erros)
 
@@ -254,7 +296,7 @@ Roadmap em cinco etapas, uma de cada vez, cada uma medida no treino e confirmada
 |---|---|---|
 | 1 | Instrumentação: motivo de cada candidato e latência por fonte | **concluída em 01/12/2026** |
 | 2 | Correspondência: apelidos e siglas, cobertura parcial, rótulos das agências; uma trava por vez | em andamento |
-| 3 | Busca progressiva: consultas alternativas e temporais só quando a principal não cobre a frase | — |
+| 3 | Busca progressiva: consultas alternativas e temporais só quando a principal não cobre a frase | testada e **descartada** em 02/12/2026 (só o treino subiu) |
 | 4 | Texto informal: normalizar caixa (maiúsculas têm 0% de acerto) preservando o original | **caixa recuperada em 01/12/2026** |
 | 5 | Fontes oficiais (gov.br, IBGE, STF, TSE), após conferir permissão; a decisão já cobre o resto do PDF | — |
 
@@ -305,6 +347,24 @@ Revertida pela regra 2. Mortes reais são o risco típico: um boato antigo de mo
 - Variante B, A + nomes da covid ("covid-19", "coronavírus", "Sars-CoV-2"): treino 37 → 38 (com data 50 → 51), validação e 2026 iguais, 0 erro grave.
 - As duas revertidas (regra 5: treino sobe e validação não). O gargalo não é a forma do nome: os candidatos que passam pela trava de nomes param na cobertura ou no modelo.
 
+### Etapa 3: busca progressiva — testada e descartada (02/12/2026)
+
+**Ideia.** Os sites exigem todas as palavras da consulta; uma só que a manchete não usa tira a matéria certa da lista. Quando nenhuma manchete (de todos os sites juntos) cita as palavras-chave com no máximo 1 faltando, uma segunda rodada faz até 3 consultas com uma palavra a menos (tirando primeiro as do fim), todas em paralelo, só no tempo que sobrou do limite de 12 s (mínimo de 3 s); falha ou atraso nessa rodada não derruba o site.
+
+Gatilho escolhido no treino: faltando 2 ou mais palavras na melhor manchete, a busca ficou sem o resultado certo em 27 de 55 casos; com 1 ou menos, em 19 de 102. A rodada disparou em 44 casos do treino, 17 da validação e 14 de 2026.
+
+| Grupo (acertos nas verificáveis) | Sem data: antes → depois | Com data: antes → depois | Busca achou o certo | Erros graves |
+|---|---|---|---|---|
+| Treino | 39 → 39 | 53 → **55** | 72% → **75%** | 0 → 0 |
+| Validação | 16 → 16 | 17 → 17 | 71% → 71% | 0 → 0 |
+| Fora do tempo (2026) | 29 → 29 | 29 → 29 | 71% → 71% | 0 → 0 |
+| Teste (só erros graves) | — | — | — | 1 → 1 |
+
+- No treino, 4 casos passaram a trazer a matéria certa ("Botafogo ganha Libertadores pela primeira vez", a checagem do boato do mRNA e do papa com Trump, o apagão na Espanha), mas param depois: fora da janela de data sem a data da notícia, checagem não ligada à frase, resultado sem relação. Com a data, 2 viraram acertos.
+- Na validação, as 17 rodadas não trouxeram o resultado certo em nenhum caso. **Revertida pela regra 5** (o treino sobe e a validação não).
+- Custo medido nas gravações: a rodada soma uma consulta de cerca de 1,5 s (Veja 0,5 s; Folha até 6 s) por site nos casos em que dispara.
+- Leitura: o gargalo da busca na validação não é uma palavra a mais na consulta; nos casos de lá, a matéria certa não aparece nem com 3 palavras. As buscas gravadas continuam no cache local, então dá para reavaliar a ideia junto com outra mudança sem ir à internet.
+
 ### Etapa 4: texto informal — caixa das letras (01/12/2026)
 
 **Problema.** Em texto todo em maiúsculas (ou todo em minúsculas) a caixa não diz quem é nome: o spaCy não acha nomes próprios, a trava de nomes passa a exigir palavras-chave quaisquer ("enchentes", "mídia") e o modelo NLI recebe a frase gritada ("STF CONDENA BOLSONARO..."). Maiúsculas tinham 0% de acerto no treino.
@@ -323,6 +383,60 @@ Revertida pela regra 2. Mortes reais são o risco típico: um boato antigo de mo
 - Adotada: a validação sem data não caiu, e a validação com data e o conjunto de 2026 (independentes do treino) subiram, sem erro grave.
 - 733 notas novas do modelo gravadas (frases com a caixa recuperada).
 
+### Pares rotulados para a ligação das checagens (01/12/2026)
+
+- Página local de rotulagem (`python -m training.evidence_pairs --label-page`, gerada em `training/cache/`, fora do Git) e junção com `--merge` (só casos de treino; não sobrescreve rótulos).
+- As 292 checagens sem rótulo foram rotuladas pelo assistente de IA (Claude), pelo critério do arquivo e calibrado com os rótulos humanos (atribuição como "X diz que Y" conta como a mesma alegação quando Y é a frase). Marcadas com `"annotator": "claude"` em `tests/data/evidence_pairs.json`; os 489 pares antigos (sem o campo) são humanos. 30 pares ficaram como duvidosos para revisão.
+- Resultado: 63 "mesma alegação" e 229 "outra"; todos os 63 em notícias falsas.
+
+| Rótulos | Checagens | Devem ligar | Ligou certo | Ligou errado | Recall | Precisão |
+|---|---|---|---|---|---|---|
+| À mão | 279 | 72 | 6 | 1 | 8% | 86% |
+| Claude | 292 | 63 | 3 | 0 | 5% | 100% |
+| Todos | 571 | 135 | 9 | 1 | 7% | 90% |
+
+Base para ajustar o modelo NLI à pergunta "mesma alegação?" (fase 3), sem nada externo. Ao medir, separar os dois conjuntos de rótulos.
+
+**Revisão humana dos 30 duvidosos (01/12/2026).** Página só com esses pares, sem mostrar o rótulo anterior (`--label-page --only`), e junção com `--merge --replace`: o rótulo revisado substitui o do assistente e o par passa a contar como humano. Concordância com o assistente: 15 de 30. O revisor foi mais estrito com atribuições ("Bill Gates afirmou que a vacina altera o DNA" e "Moraes assumiu que houve fraude" viraram "outra") e marcou como "mesma" dois boatos antigos de internação de Lula para a notícia verdadeira da cirurgia; os dois voltaram para "outra" (o veredito falso de um boato antigo não vale para a notícia verdadeira).
+
+| Rótulos | Checagens | Devem ligar | Ligou certo | Ligou errado | Recall | Precisão |
+|---|---|---|---|---|---|---|
+| Humanos | 309 | 84 | 6 | 1 | 7% | 86% |
+| Claude | 262 | 44 | 3 | 0 | 7% | 100% |
+| Todos | 571 | 128 | 9 | 1 | 7% | 90% |
+
+### Fase 3: modelo ajustado para "mesma alegação?" — testado e descartado (02/12/2026)
+
+Medido nos 571 pares de checagem (126 "mesma alegação"), com validação cruzada em 5 dobras **agrupadas por caso** (o mesmo caso nunca fica no treino e na medição). Hoje o sistema liga 9 certos e 1 errado.
+
+Por que os 126 positivos não ligam hoje: trava de nomes 61, sem nota do modelo 20, nota do modelo abaixo de 0,5 em 32, fato fora do título 4; ligados 9.
+
+| O quê | AUC | Certos com 0 / 1 / 3 / 5 errados |
+|---|---|---|
+| NLI atual sem as travas, só a nota (menor das duas direções / maior) | 0,54 / 0,68 | — |
+| Só a semelhança de palavras (relevância) | 0,76 | — |
+| Regressão logística, características lexicais | 0,79 | 0 / 3 / 8 / 14 |
+| + notas do NLI nas duas direções | 0,79 | 4 / 10 / 16 / 27 |
+| + representação do NLI congelado (pooler nas duas ordens) | 0,83 a 0,84 | 4 a 15 / 5 a 15 / 13 a 19 / 15 a 22 |
+
+- **Ajuste fino do mDeBERTa inteiro não cabe na máquina de desenvolvimento** (CPU de 4 núcleos, 7 GB): 122 s por passo de 8 pares (34 s treinando só as 4 últimas camadas), mais de 8 horas para as 5 dobras, com uso de swap. Ficou a variante com o modelo congelado e um classificador por cima.
+- **Os erros do classificador são justamente os perigosos:** checagens de boatos antigos em notícias **verdadeiras**, com nota acima de 0,95: "Lula passou por uma cirurgia" × "Lula é levado às pressas ao hospital", "Bolsonaro ficou inelegível" × "TSE rejeitou o processo de inelegibilidade", "Marília Mendonça morreu" × "Marília Mendonça não morreu e está bem", "Papa Francisco morreu" × "estaria morto há semanas", "OMS declarou emergência" × "decretou lockdown". Cada um viraria um erro grave.
+- O melhor resultado (15 certos sem erro) depende da regularização escolhida depois de ver os números (com C = 0,1 o primeiro erro aparece na 8ª posição) e acrescenta só cerca de 5 casos novos (vários positivos são do mesmo caso já ligado).
+- Leitura: com 126 positivos, **todos em notícias falsas**, o classificador aprende "assunto de boato", não "mesma alegação". Descartado pela regra de zero erro grave; nada foi integrado ao app.
+- Scripts do experimento ficaram fora do repositório (ambiente separado com PyTorch).
+
+## Preparação para a entrega: qualquer texto (01/12/2026)
+
+Bateria permanente em `tests/controllers/test_robustness.py`: 35 textos que um usuário pode colar (emojis, só link, HTML, formatação do WhatsApp, corrente encaminhada, outras línguas, caracteres invisíveis e de controle, texto no limite de 100 mil caracteres, piada, receita) e 13 entradas inválidas. Nenhum 500; inválidas saem com 422 no formato único. A mesma bateria rodou no pipeline real (spaCy, NLI e buscas de verdade).
+
+Correções:
+- **Entrada da API:** caractere nulo, de controle e invisíveis saem antes de gravar (o nulo quebrava o PostgreSQL); texto só com eles vira 422.
+- **Texto para a análise** (`clean_for_analysis`; o gravado e exibido é o original): sem HTML, sem marcas do WhatsApp (`*`, `_`, `~`, crases), emojis como quebra de frase (regra que a escolha da frase já usava). "O <b>STF</b> condenou..." vira a frase certa, sem "stf</b" na busca.
+- **Frase curta só** ("Lula morreu?"): aceita a partir de 2 palavras de conteúdo (`SHORT_TEXT_MIN_CONTENT_WORDS`); entre várias frases continua valendo `MIN_WORDS=5`. Ao vivo, "Lula morreu?" saiu "provavelmente falsa".
+- **Várias afirmações:** partes checadas em paralelo, decidindo pela primeira desmentida na ordem da frase; 25 s → 17 s ao vivo. Buscas simultâneas configuráveis (`VERIFICATION_CONCURRENT_SEARCHES=3`): análises ao mesmo tempo não esperam mais na fila dentro dos 12 s.
+- **Revisão de desempenho:** a regex de HTML levava 47 s num "<" seguido de 100 mil espaços; corrigida (17 ms). A limpeza de emojis por categoria Unicode pegava "°" e "®"; passou às faixas de emoji.
+- Avaliação offline idêntica em treino, validação (com e sem data) e 2026; nenhuma frase dos 380 casos mudou.
+
 ## Ordem sugerida
 
 | # | Fase | Custo | Impacto esperado |
@@ -330,7 +444,7 @@ Revertida pela regra 2. Mortes reais são o risco típico: um boato antigo de mo
 | 1 | Fase 0 (medição) — **concluída** | baixo | base para tudo |
 | 2 | Fase 2 (reportagens) — **concluída** (precisão 77% → 86%; meta de 90% não atingida) | baixo | precisão, protege contra erro grave |
 | 3 | Fase 1 (busca) — **concluída** | médio | o maior volume de erros |
-| 4 | Fase 3 (juiz local) | alto | o maior ganho nas notícias falsas |
+| 4 | Fase 3 (juiz local) — classificador sobre o NLI congelado **descartado** em 02/12/2026; ajuste fino completo e juiz local exigem GPU ou mais RAM | alto | o maior ganho nas notícias falsas |
 | 5 | Fase 4 (frase e data) — parte 1 **concluída**; parte 2 descartada (o teto com a data real não melhora a validação) | médio | complementar |
 
 Estimativa cautelosa, se as fases 1 a 3 baterem as metas na validação: acerto nas notícias verificáveis de 17% para algo entre 35% e 45%. O teste e o conjunto fora do tempo dizem se isso se mantém.
@@ -344,6 +458,7 @@ Estimativa cautelosa, se as fases 1 a 3 baterem as metas na validação: acerto 
 | Similaridade semântica (paraphrase-multilingual-MiniLM-L12-v2) | Separa um pouco (mediana 0,67 × 0,53), mas dá 0,92 para "Faustão furou fila" × "conseguiu o transplante" | Ligaria quase tantas checagens erradas quanto certas |
 | Resumo da checagem na conferência de nomes e na relevância | 1 erro grave na validação | Ficou só na nota do modelo |
 | Poder360 como fonte | API leva cerca de 20 s por consulta | Acima do limite de 12 s da verificação |
+| Classificador "mesma alegação" sobre o NLI congelado (fase 3, 02/12/2026) | AUC 0,84 nos pares; até 15 certos sem erro, mas instável | Erros com nota > 0,95 em boatos antigos de notícias verdadeiras (erro grave); ajuste fino completo inviável na CPU |
 | Wikipedia como fonte (pelo api.wikimedia.org) | Cliente chegou a ser escrito e testado em 30/11/2026, mas não foi medido | Decisão do usuário: não usar a Wikimedia. Código removido |
 
 ## Andamento
@@ -365,3 +480,6 @@ Estimativa cautelosa, se as fases 1 a 3 baterem as metas na validação: acerto 
 | 01/12/2026 | 2.0 / 2 | Equivalência sigla ↔ nome por extenso (A). Nenhuma classificação mudou; avaliação ~0,9 s mais lenta | 33% | 36% | 0 / 0 / — / 0 | não (sem ganho) |
 | 01/12/2026 | 2.0 / 2 | A + nomes da covid (B). Verificáveis sem data: treino 24% → 24% (37 → 38 casos), validação 24% → 24%, 2026 igual | — | — | 0 / 0 / — / 0 | não (só o treino subiu) |
 | 01/12/2026 | 2.0 / 4 | Caixa recuperada pelos títulos da busca em texto gritado ou em minúsculas. Verificáveis sem data: treino 24% → 25%, validação 24% → 24% (com data 24% → 25%), 2026: 47% → 48% | 34% | 36% | 0 / 0 / — / 0 | sim |
+| 02/12/2026 | 3 | Classificador "mesma alegação" sobre o NLI congelado (validação cruzada por caso nos 571 pares de checagem): AUC 0,84, até 15 certos sem erro contra 9 certos e 1 errado hoje, mas os erros seguintes são boatos antigos ligados a notícias verdadeiras. Não integrado | 34% | 36% | — | não (risco de erro grave) |
+| 02/12/2026 | 2.0 / 3 | Busca progressiva (até 3 consultas com uma palavra a menos quando nenhuma manchete cita a frase). Busca achou o certo no treino 72% → 75%; verificáveis: treino sem data igual (39), com data 53 → 55; validação e 2026 iguais (busca 71% → 71%) | 34% | 36% | 0 / 0 / 1 / 0 | não (só o treino subiu) |
+| 02/12/2026 | 0 | Lote 2 do conjunto fora do tempo (30 verdadeiras da Agência Brasil, 30 falsas da AFP/Comprova via Google Fact Check) + 12 distorções + avaliação sem a fonte de origem. Sem a fonte de origem, falsas certas caem de 18 e 21 para 1 em cada lote; distorções: 1 erro grave (número de mortos) | 34% | 36% | 0 / 0 / 1 / 0 / dist. 1 | sim (medição) |

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 import re
 import unicodedata
 from collections import Counter
@@ -133,9 +134,21 @@ _QUANTITY_PATTERNS = {
     "sentence": re.compile(
         rf"\b({_NUMBER})()\s+anos?(?:\s+e\s+{_NUMBER}\s+mes(?:es)?)?\s+de\s+(?:prisao|reclusao|detencao)\b"
     ),
+    # Mortos e casos de doença: "Surto de ebola deixa 65 mortos" sustentava "o ebola já matou mais de 40 mil
+    # pessoas". Número trocado é o boato mais comum, e a contagem tem unidade clara ("mortos", "casos")
+    "deaths": re.compile(rf"\b({_NUMBER}){_SCALE}\s+(?:de\s+)?(?:mortos|mortes|obitos|vitimas fatais)\b"),
+    "deaths_verb": re.compile(
+        rf"\b(?:matou|mataram|mata|matam)\s+(?:(?:mais|menos)\s+de\s+|cerca\s+de\s+|quase\s+)?"
+        rf"({_NUMBER}){_SCALE}\s+pessoas\b"
+    ),
+    "cases": re.compile(rf"\b({_NUMBER}){_SCALE}\s+(?:de\s+)?casos\b"),
 }
-# Dinheiro escrito com símbolo ou por extenso é a mesma medida
-_QUANTITY_KIND = {"money_words": "money"}
+# Dinheiro escrito com símbolo ou por extenso é a mesma medida; "matou 40 mil pessoas" são 40 mil mortos
+_QUANTITY_KIND = {"money_words": "money", "deaths_verb": "deaths"}
+# Contagens que a imprensa atualiza com o tempo ("mais de 4 mil mortes" e, dias depois, "5,3 mil mortos"):
+# só conflitam quando um valor passa deste múltiplo do outro, o que pega o número inventado (65 x 40 mil)
+_COUNT_KINDS = frozenset({"deaths", "cases"})
+COUNT_MAX_RATIO = 2.0
 
 
 def parse_number(raw: str) -> float:
@@ -149,7 +162,7 @@ def parse_number(raw: str) -> float:
 
 
 def extract_quantities(normalized_text: str) -> dict[str, set[float]]:
-    """Idades, porcentagens e valores em dinheiro do texto normalizado, já padronizados ("5 mil" = 5000)."""
+    """Idades, porcentagens, dinheiro, penas, anos, mortos e casos do texto normalizado ("5 mil" = 5000)."""
     found: dict[str, set[float]] = {}
     for name, pattern in _QUANTITY_PATTERNS.items():
         for match in pattern.finditer(normalized_text):
@@ -160,7 +173,13 @@ def extract_quantities(normalized_text: str) -> dict[str, set[float]]:
 
 def quantities_conflict(first: dict[str, set[float]], second: dict[str, set[float]]) -> bool:
     """Os dois textos citam a mesma medida (idade, porcentagem...) com valores diferentes."""
-    return any(not (first[kind] & second[kind]) for kind in first.keys() & second.keys())
+    return any(not _values_match(kind, first[kind], second[kind]) for kind in first.keys() & second.keys())
+
+
+def _values_match(kind: str, first: set[float], second: set[float]) -> bool:
+    if kind not in _COUNT_KINDS:
+        return bool(first & second)
+    return any(max(a, b) <= COUNT_MAX_RATIO * min(a, b) for a in first for b in second if a > 0 and b > 0)
 
 
 def lacks_case(text: str) -> bool:
@@ -211,3 +230,59 @@ def _is_title_case(words: list[str]) -> bool:
     if len(long_words) < TITLE_CASE_MIN_WORDS:
         return False
     return sum(w[0].isupper() for w in long_words) / len(long_words) >= TITLE_CASE_RATIO
+
+
+# Caracteres invisíveis que colam palavras ("governo\u200b") e caracteres de controle (o nulo quebra o
+# PostgreSQL); quebras de linha e tabulação ficam
+_INVISIBLE_CHARS = "\u200b\u200c\u200d\u2060\ufeff\u00ad"
+# Surrogate solto ("\\ud800" num JSON) também sai: não é UTF-8 válido e o PostgreSQL recusa ao gravar
+_CONTROL_PATTERN = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\ud800-\udfff]|[" + _INVISIBLE_CHARS + "]")
+# Um só \s* antes da barra opcional: com "<\s*/?\s*", um "<" seguido de 100 mil espaços levava 47 s de
+# CPU (retrocesso quadrático), travando o processo inteiro
+_HTML_TAG_PATTERN = re.compile(r"<\s*(?:/\s*)?[a-zA-Z!][^<>]*>")
+_HTML_CODE_TAGS = ("script", "style")
+# Marcas de formatação do WhatsApp e de markdown: *negrito*, _itálico_, ~riscado~, ```monoespaçado```
+_FORMATTING_PATTERN = re.compile(r"[*_~`]+")
+_SPACES_PATTERN = re.compile(r"[ \t\u00a0]+")
+# Só emojis, nas mesmas faixas que a escolha da frase já usava (com cor de pele e seletores de variação).
+# Por categoria Unicode, "40°C" virava "40" + quebra de frase + "C" e "®" sumia
+_EMOJI_RUN_PATTERN = re.compile("[\U0001f000-\U0001faff\u2600-\u27bf\ufe0e\ufe0f\u200d]+")
+
+
+def remove_control_chars(text: str) -> str:
+    """Tira caracteres de controle e invisíveis; o espaço sem quebra vira espaço comum."""
+    return _CONTROL_PATTERN.sub("", text).replace("\u00a0", " ")
+
+
+def clean_for_analysis(text: str) -> str:
+    """Texto como o usuário colou → texto para a análise, sem mudar palavras nem o sentido.
+
+    Tira HTML (sem o conteúdo de <script> e <style>), marcas de formatação do WhatsApp e caracteres
+    invisíveis, que entravam na frase e nas palavras-chave ("stf</b", "~antes", "governo\u200b"); emojis viram
+    quebra de frase. O texto gravado e exibido é o original.
+    """
+    text = remove_control_chars(text)
+    if _HTML_TAG_PATTERN.search(text):
+        text = _strip_html(text)
+    text = html.unescape(text)
+    text = _drop_emojis(_FORMATTING_PATTERN.sub(" ", text))
+    lines = (_SPACES_PATTERN.sub(" ", line).strip() for line in text.splitlines())
+    return "\n".join(line for line in lines if line)
+
+
+def _drop_emojis(text: str) -> str:
+    """Cada sequência de emojis vira quebra de frase, como a escolha da frase já os tratava.
+
+    Nas mensagens o emoji marca o fim da frase mesmo antes de minúscula ("morreu no Einstein 😢 o rei
+    do futebol se foi"): trocar por espaço juntava a frase com o comentário seguinte.
+    """
+    return _EMOJI_RUN_PATTERN.sub("\n", text)
+
+
+def _strip_html(text: str) -> str:
+    from bs4 import BeautifulSoup
+
+    soup = BeautifulSoup(text, "html.parser")
+    for tag in soup(_HTML_CODE_TAGS):
+        tag.decompose()
+    return soup.get_text(" ")

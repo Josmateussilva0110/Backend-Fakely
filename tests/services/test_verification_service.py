@@ -179,8 +179,23 @@ def test_debunked_part_decides_a_text_with_several_claims(make_verification_serv
     assert report.classification == Classification.LIKELY_FALSE
     # O resultado mostra a parte que decidiu
     assert report.claim == part
-    # A frase inteira vem antes; a terceira parte nem é buscada
-    assert search.claims[1:] == ["O PT vai fechar as igrejas", part]
+    # A frase inteira vem antes; as partes são buscadas ao mesmo tempo
+    assert search.claims[0].startswith("O PT vai fechar as igrejas, distribuir mamadeira")
+    assert sorted(search.claims[1:]) == sorted(["O PT vai fechar as igrejas", part, "O PT vai acabar com o Pix"])
+
+
+def test_first_debunked_part_in_sentence_order_decides(make_verification_service, verification_config):
+    # Com as partes em paralelo, a ordem da frase continua decidindo, não a que terminou primeiro
+    empty = make_outcome(verification_config, {"lupa": []})
+    second = "O PT vai distribuir mamadeira nas creches"
+    third = "O PT vai acabar com o Pix"
+    pix_false = make_result("É falso que o PT vai acabar com o Pix", "https://www.agencialupa.org/checagem/pix")
+    outcomes = {
+        second: make_outcome(verification_config, {"lupa": [MAMADEIRA_FALSE]}),
+        third: make_outcome(verification_config, {"lupa": [pix_false]}),
+    }
+    report = make_verification_service(SearchByClaim(PT_TAGS, outcomes, empty)).verify(PT_TEXT)
+    assert report.claim == second
 
 
 def test_decided_whole_claim_is_not_replaced_by_a_part(make_verification_service, verification_config):

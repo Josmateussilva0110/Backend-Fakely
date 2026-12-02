@@ -1,5 +1,5 @@
 {
- "description": "Pares (caso de treinamento, publicação) rotulados à mão: label=true quando a checagem julga a mesma alegação da frase (mesmo sujeito e mesma ação; detalhe a mais não impede, desmentido só do detalhe sim) ou quando a reportagem afirma o fato da frase com detalhes compatíveis. Previsões (not_checkable) ficam sempre false. Títulos e trechos não ficam aqui: vêm do cache local (veja training/evidence_pairs.py).",
+ "description": "Pares (caso de treinamento, publicação) rotulados à mão: label=true quando a checagem julga a mesma alegação da frase (mesmo sujeito e mesma ação; detalhe a mais não impede, desmentido só do detalhe sim) ou quando a reportagem afirma o fato da frase com detalhes compatíveis. Previsões (not_checkable) ficam sempre false. Títulos e trechos não ficam aqui: vêm do cache local (veja training/evidence_pairs.py). Pares com \"annotator\": \"claude\" foram rotulados pelo assistente de IA (Claude) pelo mesmo critério, em 01/12/2026; os sem o campo foram rotulados à mão.",
  "pairs": [
   {
    "case_id": "news-bolsonaro-condenado-stf",
@@ -2934,6 +2934,2020 @@
    "kind": "check",
    "url": "https://www.boatos.org/ciencia/nasa-biblia-terra-escuridao-dezembro.html",
    "label": true
+  },
+  {
+   "case_id": "news-bolsonaro-condenado-stf",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/idosa-flagrada-em-atos-golpistas-de-8-de-janeiro-de-2023-com-biblia-na-mao-pegou-17-anos-de-prisao.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-tarifa-trump-50",
+   "kind": "check",
+   "url": "https://www.boatos.org/esporte/copa-do-mundo-vai-ter-repescagem-com-o-brasil-de-volta-a-competicao-para-jogar-contra-os-eua.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-tarifa-trump-50",
+   "kind": "check",
+   "url": "https://www.boatos.org/fast-checking/fake-news-danone-anunciou-saida-do-brasil.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-tarifa-trump-50",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-presidente-dos-estados-unidos-soltou-um-pum-durante-coletiva.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-tarifa-trump-50",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-presidente-da-petrobras-disse-que-a-alta-da-gasolina-e-culpa-de-uma-divida-que-temos-com-os-estados-unidos.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-tarifa-trump-50",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/presidente-dos-eua-segurando-um-livro-de-cabeca-para-baixo.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-tarifa-trump-50",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/a-musica-tema-de-filme-sobre-bolsonaro-e-sucesso-nos-estados-unidos.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-tarifa-trump-50",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/donald-trump-ligou-para-michelle-bolsonaro-para-saber-sobre-a-saude-do-ex-presidente.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-morte-papa-francisco",
+   "kind": "check",
+   "url": "https://www.boatos.org/religiao/papa-francisco-enviou-carta-para-bolsonaro-antes-de-morrer.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-morte-papa-francisco",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/uma-foto-do-papa-francisco-em-lago-revelou-espirito-refletido-ao-seu-lado.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-morte-papa-francisco",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-papa-francisco-e-um-holograma.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-morte-papa-francisco",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-papa-francisco-cancelou-a-biblia-e-propos-um-novo-livro.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-morte-papa-francisco",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-video-do-papa-francisco-impedindo-que-fieis-beijassem-seu-anel-e-real.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-morte-papa-francisco",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-papa-francisco-escreveu-uma-mensagem-para-lula.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-morte-papa-francisco",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-papa-francisco-deu-um-terco-de-presente-para-o-lula.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-morte-papa-francisco",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-papa-francisco-disse-que-o-cern-ira-abrir-as-portas-do-inferno.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-morte-papa-francisco",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/papa-francisco-no-muro-com-a-imagem-de-david-bowie.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-morte-papa-francisco",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-papa-francisco-bebe-coca-cola-em-garrafa-pet.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-eleicao-leao-xiv",
+   "kind": "check",
+   "url": "https://www.boatos.org/religiao/papa-leao-xiv-disse-que-estava-zangado-com-deus-e-que-ele-sussurra-na-dor.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-eleicao-leao-xiv",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-papa-leao-xiv-disse-que-a-igreja-vai-excomungar-os-comunistas.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-oscar-ainda-estou-aqui",
+   "kind": "check",
+   "url": "https://www.boatos.org/entretenimento/ainda-estou-aqui-foi-financiado-com-dinheiro-da-lei-rouanet.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-queda-aviao-voepass",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/passageiros-reclamam-de-calor-no-interior-do-aviao-que-caiu-em-vinhedo-sera-verdade.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-mapa-da-fome",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/os-eua-e-onu-sugerem-intervencao-militar-no-brasil.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-mapa-da-fome",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/a-onu-recusou-us-6-bilhoes-de-elon-musk-para-acabar-com-fome-no-mundo.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-metanol-sao-paulo",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/ministerio-da-saude-incentiva-estupradores-a-usarem-camisinha-diz-noticia-falsa.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-metanol-sao-paulo",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/ex-ministro-nelson-teich-aceitou-o-cargo-de-secretario-de-saude-do-estado-de-sao-paulo.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-metanol-sao-paulo",
+   "kind": "check",
+   "url": "https://www.estadao.com.br/estadao-verifica/hospital-vila-nova-star-20-casos-intoxicacao-metanol-falso/",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-cirurgia-lula",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/morte-cerebral-de-lula-e-confirmada-pelo-hospital-sirio-libanes.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-cirurgia-lula",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/cancer-lula-voltou-ele-esta-internado-hospital-sirio-libanes.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-cirurgia-lula",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/lula-levado-sirio-libanes-morte.html",
+   "label": false
+  },
+  {
+   "case_id": "news-cirurgia-lula",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/lula-esta-muito-ruim-foi-para-hospital.html",
+   "label": false
+  },
+  {
+   "case_id": "news-cirurgia-lula",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/e-verdade-que-o-presidente-lula-construiu-uma-ponte-gigante-em-sao-paulo.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-cirurgia-lula",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-aviao-presidencial-caiu-transportando-o-presidente-lula.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-cirurgia-lula",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-presidente-lula-disse-que-a-transposicao-do-rio-sao-francisco-pode-ser-vista-da-lua.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-cirurgia-lula",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-presidente-lula-aumentou-o-auxilio-reclusao-para-r-175418.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-taxacao-pix",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/lula-caixa-cobrar-taxa-pix-r-800-19-de-julho.html",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-taxacao-pix",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/e-verdade-que-geraldo-alckmin-vice-de-lula-disse-que-vai-taxar-o-pix.html",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-doacoes-rs-barradas",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-governo-do-rio-grande-do-sul-esta-barrando-caminhoes-com-doacoes-sem-nota-fiscal.html",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-vacina-chip",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/luc-montagnier-diz-todas-pessoas-vacinadas-morrerao-dois-anos.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-vacina-chip",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/moeda-gruda-braco-quem-tomou-vacina-contra-covid-19.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-vacina-chip",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/grupo-de-enfermeiros-de-hospital-de-massachusetts-foi-diagnosticado-com-cancer-por-causa-de-vacina-contra-covid-19.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-vacina-chip",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/bill-gates-criou-uma-vacina-com-chip-liquido-para-controlar-a-humanidade.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-vacina-chip",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/primeira-linha-ucraniana-o-povo-se-rebelou-contra-as-vacinas-da-covid-na-ucrania.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-vacina-chip",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/um-homem-foi-vacinado-duas-vezes-contra-a-covid-19-na-argentina.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-vacina-chip",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/camelos-estao-vendendo-vacina-contra-a-covid-19-no-rio-de-janeiro.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-vacina-chip",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/foto-nao-mostra-o-inventor-da-vacina-da-pfizer-contra-a-covid-19-quando-crianca.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-vacina-chip",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/fotos-mostram-uma-vacinacao-obrigatoria-contra-a-covid-19-no-peru.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-lula-fechar-igrejas",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/lula-acaba-declarar-vai-fechar-igrejas-2023.html",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-confisco-poupanca",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/governo-plano-michel-congelar-poupanca.html",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-confisco-poupanca",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/temer-confiscara-poupanca.html",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-confisco-poupanca",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/dilma-vai-confiscar-a-poupanca-em-18-de-marco-afirma-boato.html",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-confisco-poupanca",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/lula-vai-confiscar-o-dinheiro-das-poupancas-para-cobrir-rombo-de-400-bilhoes-deixado-por-bolsonaro.html",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-confisco-poupanca",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/sera-que-bolsonaro-vai-confiscar-o-dinheiro-da-poupanca-dos-brasileiros.html",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-confisco-poupanca",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-governo-vai-mesmo-confiscar-todas-poupancas.html",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-confisco-poupanca",
+   "kind": "check",
+   "url": "https://www.estadao.com.br/estadao-verifica/fernando-haddad-confiscar-poupancas-2024/",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-confisco-poupanca",
+   "kind": "check",
+   "url": "https://noticias.uol.com.br/confere/ultimas-noticias/2023/06/01/lula-nao-sugeriu-confisco-de-poupanca-dos-brasileiros.htm",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-papa-apoia-trump",
+   "kind": "check",
+   "url": "https://www.boatos.org/religiao/papa-leao-xiv-se-declara-a-lula-e-o-chama-de-salvador.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-papa-apoia-trump",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-papa-francisco-e-um-holograma.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-papa-apoia-trump",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-papa-francisco-escreveu-uma-mensagem-para-lula.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-papa-apoia-trump",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-papa-francisco-deu-um-terco-de-presente-para-o-lula.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-papa-apoia-trump",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/papa-francisco-no-muro-com-a-imagem-de-david-bowie.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-papa-apoia-trump",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-papa-francisco-bebe-coca-cola-em-garrafa-pet.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-papa-apoia-trump",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/cameras-flagraram-o-papa-batendo-na-mao-do-presidente-trump.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-bolsonaro-condenado",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-stf-proibiu-que-bolsonaro-tivesse-acesso-as-mensagens-dos-celulares-de-adelio-bispo.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-bolsonaro-condenado",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-pt-entrou-com-acao-no-stf-para-impedir-que-bolsonaro-reduza-o-preco-do-gas.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-tarifa-trump",
+   "kind": "check",
+   "url": "https://www.boatos.org/esporte/trump-vai-tirar-a-selecao-do-brasil-da-copa-do-mundo-de-2026.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-tarifa-trump",
+   "kind": "check",
+   "url": "https://www.boatos.org/mundo/a-china-impos-tarifa-de-1000-contra-produtos-dos-eua.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-tarifa-trump",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/trump-diz-que-vai-cortar-o-gps-do-brasil-como-retaliacao-ao-pais.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-tarifa-trump",
+   "kind": "check",
+   "url": "https://www.boatos.org/mundo/o-canada-entrou-oficialmente-para-o-brics-por-causa-de-tarifas-de-trump.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-tarifa-trump",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/trump-diz-que-vai-aumentar-tarifa-do-brasil-para-100-cortar-gps-e-chama-tornozeleira-em-bolsonaro-de-declaracao-de-guerra.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-tarifa-trump",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/trump-vira-ao-brasil-para-falar-sobre-tarifaco-e-se-reunir-com-bolsonaro.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-tarifa-trump",
+   "kind": "check",
+   "url": "https://www.boatos.org/esporte/neymar-defendeu-tarifaco-de-trump-e-hino-dos-eua-nas-escolas-em-video.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-tarifa-trump",
+   "kind": "check",
+   "url": "https://www.boatos.org/tecnologia/amazon-deixou-os-eua-por-causa-das-tarifas-de-trump.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-vacina-aids",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/audio-dr-nelson-modesto-revela-vacinas-causam-hiv-cancer.html",
+   "label": false
+  },
+  {
+   "case_id": "question-vacina-aids",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/vacina-contra-gripe-contra-covid-19-virus-cancer.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-vacina-aids",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/vacinas-contra-o-novo-coronavirus-podem-causar-aids.html",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-vacina-aids",
+   "kind": "check",
+   "url": "https://www.aosfatos.org/noticias/falso-canada-vacinados-covid-19-aids/",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-vacina-aids",
+   "kind": "check",
+   "url": "https://noticias.uol.com.br/confere/ultimas-noticias/2023/05/08/governo-alemao-nao-emitiu-alerta-que-relaciona-vacinacao-para-covid-a-aids.htm",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-vacina-aids",
+   "kind": "check",
+   "url": "https://www.aosfatos.org/noticias/relatorios-do-governo-britanico-nao-afirmam-que-vacinas-contra-a-covid-19-causam-aids/",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-morte-papa",
+   "kind": "check",
+   "url": "https://www.boatos.org/religiao/papa-francisco-defende-patria-grande-capital-panama.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-morte-papa",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/profecia-diz-que-o-papa-vai-morrer-se-o-liverpool-for-campeao-no-mesmo-ano-do-casamento-de-um-principe-sera-verdade.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-haarp-chuvas",
+   "kind": "check",
+   "url": "https://www.boatos.org/ciencia/enchentes-no-rio-grande-do-sul-foram-causadas-por-antenas-haarp-do-maranhao.html",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-mapa-da-fome",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/os-eua-e-onu-sugerem-intervencao-militar-no-brasil.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-mapa-da-fome",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/a-onu-recusou-us-6-bilhoes-de-elon-musk-para-acabar-com-fome-no-mundo.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-ivermectina",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/ivermectina-cura-a-dengue-acaba-carga-viral-doenca.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-ivermectina",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/um-medico-de-santa-catarina-foi-eleito-o-melhor-cientista-do-mundo-ivermectina.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-ivermectina",
+   "kind": "check",
+   "url": "https://projetocomprova.com.br/publica%C3%A7%C3%B5es/estudo-feito-em-itajai-nao-prova-eficacia-de-ivermectina-contra-covid-19/",
+   "label": true
+  },
+  {
+   "case_id": "question-ivermectina",
+   "kind": "check",
+   "url": "https://www.aosfatos.org/noticias/farmaceutica-japonesa-nao-comprovou-eficacia-ivermectina-covid-humanos/",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-ivermectina",
+   "kind": "check",
+   "url": "https://www.aosfatos.org/noticias/ivermectina-azitromicina-e-acetilcisteina-nao-tem-eficacia-comprovada-contra-covid-19/",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-aviao-vinhedo",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/passageiros-reclamam-de-calor-no-interior-do-aviao-que-caiu-em-vinhedo-sera-verdade.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-aviao-vinhedo",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-video-dos-passageiros-dentro-do-aviao-no-momento-da-queda-em-vinhedo-e-verdadeiro.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "uppercase-bolsonaro-condenado",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/alexandre-de-moraes-recebeu-r-30-milhoes-para-condenar-bolsonaro.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "uppercase-bolsonaro-condenado",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/stm-desafia-stf-e-promete-justica-para-bolsonaro.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "uppercase-tarifa-trump",
+   "kind": "check",
+   "url": "https://www.boatos.org/mundo/o-canada-entrou-oficialmente-para-o-brics-por-causa-de-tarifas-de-trump.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "uppercase-tarifa-trump",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/trump-vira-ao-brasil-para-falar-sobre-tarifaco-e-se-reunir-com-bolsonaro.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "uppercase-tarifa-trump",
+   "kind": "check",
+   "url": "https://www.boatos.org/tecnologia/amazon-deixou-os-eua-por-causa-das-tarifas-de-trump.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "uppercase-tarifa-trump",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/trump-se-reuniu-com-generais-brasileiros-e-deu-apoio-militar-contra-o-stf.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "uppercase-tarifa-trump",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/eduardo-bolsonaro-gravou-video-pedindo-para-trump-atacar-o-brasil.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "uppercase-urnas-fraudadas",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/ursal-prepara-fraude-urnas-eletronicas-eleicoes-2020.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "uppercase-urnas-fraudadas",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/urnas-eletronicas-fraudadas-eleicoes.html",
+   "label": true
+  },
+  {
+   "case_id": "uppercase-urnas-fraudadas",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/verdades-e-mentiras-sobre-fraude-nas-urnas-eletronicas.html",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-urnas-fraudadas",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-tse-destruiu-200-mil-urnas-eletronicas-apos-posse-de-trump-e-denuncia-da-oea.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "uppercase-urnas-fraudadas",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-tse-informou-que-72-milhoes-de-votos-foram-anulados-pelas-urnas.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "uppercase-urnas-fraudadas",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-tse-entregou-os-codigos-de-seguranca-das-urnas-eletronicas-para-a-venezuela.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "uppercase-urnas-fraudadas",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/assessor-do-ministro-barroso-pediu-demissao-apos-fraudar-as-urnas-eletronicas.html",
+   "label": true
+  },
+  {
+   "case_id": "uppercase-urnas-fraudadas",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/relatorio-das-forcas-armadas-descobriu-fraude-nas-urnas-eletronicas.html",
+   "label": true
+  },
+  {
+   "case_id": "uppercase-imposto-pix",
+   "kind": "check",
+   "url": "https://www.boatos.org/brasil/nova-fake-news-sobe-imposto-do-pix-cita-aliquota-de-275-para-transacoes-acima-de-r-5-mil.html",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "uppercase-imposto-pix",
+   "kind": "check",
+   "url": "https://www.boatos.org/brasil/receita-federal-esta-enviando-notificacao-de-cobranca-por-pix-de-r-5-mil-via-whatsapp.html",
+   "label": false
+  },
+  {
+   "case_id": "uppercase-imposto-pix",
+   "kind": "check",
+   "url": "https://www.boatos.org/brasil/receita-federal-vai-taxar-pix-acima-de-r-5-mil.html",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "uppercase-imposto-pix",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/taxa-do-pix-de-r-800-a-partir-de-julho-de-2024.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "uppercase-imposto-pix",
+   "kind": "check",
+   "url": "https://www.estadao.com.br/estadao-verifica/quem-movimentar-mais-de-5-mil-pix-pagara-imosto-de-renda-de-275-enganoso/",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "uppercase-imposto-pix",
+   "kind": "check",
+   "url": "https://www.estadao.com.br/estadao-verifica/pessoas-fisicas-obrigadas-declarar-movimentacao-pix-5-mil-falso/",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "uppercase-imposto-pix",
+   "kind": "check",
+   "url": "https://www.estadao.com.br/estadao-verifica/taxa-imposto-5-mil-pix-enganoso/",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "uppercase-cigarro-eletronico",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/anvisa-proibe-venda-kinder-ovo-todos-brasil-causa-salmonela.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "uppercase-haarp-enchentes",
+   "kind": "check",
+   "url": "https://www.boatos.org/ciencia/enchentes-no-rio-grande-do-sul-foram-causadas-por-antenas-haarp-do-maranhao.html",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "uppercase-haarp-enchentes",
+   "kind": "check",
+   "url": "https://www.boatos.org/brasil/calamidade-no-rio-grande-do-sul-foi-planejada-para-implantacao-de-plano-marshall-de-globalistas.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "uppercase-morte-silvio-santos",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-microfone-do-silvio-santos-era-cenografico.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "uppercase-morte-silvio-santos",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/musica-tema-do-silvio-santos-denunciava-que-ele-era-comunista.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "uppercase-morte-silvio-santos",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/silvio-santos-operou-e-removeu-um-tumor-da-testa.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "lowercase-bolsonaro-condenado",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/8-de-janeiro-3-anos-da-tentativa-de-golpe-de-estado.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "lowercase-taxacao-pix",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/lula-vai-taxar-pix-agora-julho-2023.html",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "lowercase-taxacao-pix",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/e-verdade-que-geraldo-alckmin-vice-de-lula-disse-que-vai-taxar-o-pix.html",
+   "label": true
+  },
+  {
+   "case_id": "lowercase-magnitsky",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/promotor-dos-eua-disse-que-moraes-esta-doente-e-age-por-vinganca.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "lowercase-magnitsky",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/alexandre-de-moraes-tem-tres-mansoes-de-us-43-milhoes-nos-eua.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "lowercase-magnitsky",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/congresso-dos-eua-deu-48-horas-para-alexandre-de-moraes-entregar-documentos-sobre-elon-musk.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "lowercase-magnitsky",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/alexandre-de-moraes-fugiu-eua-ocupacao-de-militares-brasilia.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "lowercase-magnitsky",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/alexandre-de-moraes-atacado-penis-voador-palestra-nos-eua.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "lowercase-magnitsky",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-congresso-dos-eua-intimou-o-ministro-alexandre-de-moraes-por-violacoes-dos-direitos-humanos.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-bolsonaro-condenado",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/onu-mandou-soltar-ex-presidente-jair-bolsonaro-e-moraes-esta-desesperado.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-bolsonaro-condenado",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/andre-mendonca-determina-que-bolsonaro-va-para-prisao-domiciliar.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-bolsonaro-condenado",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/esclarecendo-4-rumores-sobre-o-indiciamento-de-jair-bolsonaro.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-bolsonaro-condenado",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-jornal-nacional-noticiou-a-prisao-de-jair-bolsonaro-por-racismo.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-morte-papa",
+   "kind": "check",
+   "url": "https://www.boatos.org/religiao/papa-francisco-enviou-carta-para-bolsonaro-antes-de-morrer.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-morte-papa",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-papa-francisco-e-um-holograma.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-morte-papa",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-papa-francisco-escreveu-uma-mensagem-para-lula.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-morte-papa",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-papa-francisco-deu-um-terco-de-presente-para-o-lula.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-morte-papa",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/papa-francisco-no-muro-com-a-imagem-de-david-bowie.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-morte-papa",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-papa-francisco-bebe-coca-cola-em-garrafa-pet.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-imposto-pix",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/73865governo-vai-cobrar-imposto-de-275-em-pix-acima-de-r-5-mil-a-partir-de-janeiro-de-2026.html",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-imposto-pix",
+   "kind": "check",
+   "url": "https://www.boatos.org/brasil/nova-fake-news-sobe-imposto-do-pix-cita-aliquota-de-275-para-transacoes-acima-de-r-5-mil.html",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-ancelotti",
+   "kind": "check",
+   "url": "https://www.boatos.org/esporte/carlo-ancelotti-foi-demitido-da-selecao-brasileira-de-futebol.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-ancelotti",
+   "kind": "check",
+   "url": "https://www.boatos.org/esporte/brasil-vendeu-a-partida-contra-a-noruega-para-a-fifa-e-foi-divulgado-o-escandalo-que-todo-mundo-suspeitava.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-metanol",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/hospital-vila-nova-star-registrou-20-casos-de-intoxicacao-por-metanol-em-bebidas.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-oscar",
+   "kind": "check",
+   "url": "https://www.boatos.org/entretenimento/ainda-estou-aqui-foi-financiado-com-dinheiro-da-lei-rouanet.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-oscar",
+   "kind": "check",
+   "url": "https://www.boatos.org/entretenimento/oscar-abriu-votacao-popular-para-escolha-de-melhor-filme-em-2025.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-brasil-eliminado-croacia",
+   "kind": "check",
+   "url": "https://www.boatos.org/esporte/invasao-alien-vai-ocorrer-durante-jogo-do-brasil-na-copa-do-mundo-de-2026.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-brasil-eliminado-croacia",
+   "kind": "check",
+   "url": "https://www.boatos.org/esporte/copa-do-mundo-vai-ter-repescagem-com-o-brasil-de-volta-a-competicao-para-jogar-contra-os-eua.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-brasil-eliminado-croacia",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/cucurella-levou-a-copa-do-mundo-em-uma-sacola-plastica.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-reforma-tributaria-promulgada",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/lei-reforma-congresso-pec-boato.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-reforma-tributaria-promulgada",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/imposto-do-viagra-vai-ser-de-40-apos-aprovacao-da-reforma-tributaria.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-trump-eleito-2024",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/donald-trump-elogiou-lula-apos-vencer-eleicoes-nos-eua.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-trump-eleito-2024",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/donald-trump-concedeu-passaporte-diplomatico-para-bolsonaro.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-rompimento-brumadinho",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/a-barragem-de-brumadinho-foi-explodida-por-terroristas-sul-americanos.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-whatsapp-pago",
+   "kind": "check",
+   "url": "https://www.boatos.org/tecnologia/alex-brettan-whatsapp-cobrar-taxa.html",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-whatsapp-pago",
+   "kind": "check",
+   "url": "https://www.boatos.org/tecnologia/whatsapp-ira-cobrar-037-centavos-a-partir-de-3007-diz-balela.html",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-urna-autocompleta",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/video-mostra-urna-eletronica-votando-sozinha-sera-verdade.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-urna-autocompleta",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/urna-eletronica-deu-voto-para-o-lula-e-para-o-bolsonaro-ao-mesmo-tempo.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-urna-autocompleta",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/fraude-em-urna-eletronica-da-400-votos-para-dilma.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-marielle-marcinho-vp",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/marielle-franco-comando-vermelho.html",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-marielle-marcinho-vp",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/marielle-franco-posou-para-uma-foto-no-colo-de-marcinho-vp.html",
+   "label": true
+  },
+  {
+   "case_id": "whatsapp-marielle-marcinho-vp",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/marielle-franco-foi-esposa-do-marcinho-vp-era-do-comando-vermelho.html",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-kit-gay-escolas",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/e-verdade-que-o-pt-de-haddad-distribui-mamadeira-erotica-nas-escolas.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-bill-gates-vacina",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/japao-alerta-bill-gates-que-vacinas-tem-medicamentos-abortivos.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-bill-gates-vacina",
+   "kind": "check",
+   "url": "https://www.boatos.org/mundo/bill-gates-e-pego-no-g20-falando-que-e-hora-de-paineis-da-morte-reduzirem-populacao-mundial.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-bill-gates-vacina",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/bill-gates-criou-uma-vacina-com-chip-liquido-para-controlar-a-humanidade.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-guaiba-5-metros",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/lista-de-locais-de-votacao-em-porto-alegre-rs-nao-se-refere-as-eleicoes-de-2020.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-eliminacao-croacia",
+   "kind": "check",
+   "url": "https://www.boatos.org/esporte/alemanha-vendeu-copa-fifa.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-eliminacao-croacia",
+   "kind": "check",
+   "url": "https://www.boatos.org/esporte/video-falso-coreia-norte-chega-final-da-copa-mundo.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-eliminacao-croacia",
+   "kind": "check",
+   "url": "https://www.boatos.org/esporte/neymar-fora-copa-2018.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-eliminacao-croacia",
+   "kind": "check",
+   "url": "https://www.boatos.org/esporte/brasil-entregou-copa-mundo-para-alemanha-dizem-boatos.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-eliminacao-croacia",
+   "kind": "check",
+   "url": "https://www.boatos.org/esporte/chance-de-neymar-jogar-final-da-copa-mundo-e-nula.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-eliminacao-croacia",
+   "kind": "check",
+   "url": "https://www.boatos.org/esporte/boato-copa-mundo-de-2014-esta-comprada-e-brasil-sera-campeao.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-ponte-tocantins",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/a-ponte-no-rio-araguaia-foi-interditada-pelo-governo-lula.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-lancamento-pix",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/pix-vai-comecar-a-ser-taxado-em-janeiro-de-2024.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-lancamento-pix",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/bolsonaro-e-o-pai-do-pix-o-pix-deu-prejuizo-aos-bancos.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-lancamento-pix",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/os-bancos-vao-fechar-dia-11-para-iniciar-com-o-sistema-financeiro-quantico-e-o-gesara.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-vacina-dna",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/pfizer-admite-em-documento-que-nao-esta-aplicando-vacina-sim-terapia-genetica-contra-covid-19.html",
+   "label": false
+  },
+  {
+   "case_id": "clickbait-kit-gay",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/mamadeira-kit-gay-distribuida-em-creches.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-kit-gay",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/a-declaracao-de-fernando-haddad-sobre-taxacao-de-tudo-e-verdadeira-ou-falsa.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-kit-gay",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/fernando-haddad-se-encontrou-escondido-com-fiscais-das-eleicoes.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-kit-gay",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/fernando-haddad-defende-incesto-entre-pais-e-filhos-em-seu-livro.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-kit-gay",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/coligacao-do-pt-publicou-fake-news-sobre-formacao-de-fernando-haddad.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-marielle-marcinho-vp",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/marielle-franco-posou-para-uma-foto-no-colo-de-marcinho-vp.html",
+   "label": true
+  },
+  {
+   "case_id": "clickbait-marielle-marcinho-vp",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/marielle-franco-foi-esposa-do-marcinho-vp-era-do-comando-vermelho.html",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-falso-coronavac-fetos",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/a-nova-vacina-contra-o-coronavirus-e-feita-com-fetos-humanos-abortados.html",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-falso-morte-subita-vacina",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/grupo-de-enfermeiros-de-hospital-de-massachusetts-foi-diagnosticado-com-cancer-por-causa-de-vacina-contra-covid-19.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-falso-morte-subita-vacina",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/fiocruz-afirma-que-vacina-contra-a-covid-19-aumenta-a-chance-das-pessoas-morrerem.html",
+   "label": false
+  },
+  {
+   "case_id": "news-falso-morte-subita-vacina",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/japao-declarou-vacina-contra-covid-19-como-droga-mais-mortal-da-historia.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-falso-morte-subita-vacina",
+   "kind": "check",
+   "url": "https://www.boatos.org/mundo/bill-gates-esta-sendo-processado-por-tribunal-da-holanda-por-causa-de-vacina.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-falso-morte-subita-vacina",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/seguradora-recusou-indenizar-idoso-que-teria-morrido-de-vacinacao-contra-a-covid-sera.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-falso-morte-subita-vacina",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-dr-robert-malone-inventor-da-vacina-de-rna-contra-a-covid-19-disse-que-ela-causa-danos-as-criancas-sera.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-falso-morte-subita-vacina",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/primeira-linha-ucraniana-o-povo-se-rebelou-contra-as-vacinas-da-covid-na-ucrania.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-falso-morte-subita-vacina",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/um-homem-foi-vacinado-duas-vezes-contra-a-covid-19-na-argentina.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-falso-morte-subita-vacina",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/vacinas-contra-a-covid-19-estao-sendo-vendidas-na-rua-25-de-marco-em-sao-paulo.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-falso-morte-subita-vacina",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/camelos-estao-vendendo-vacina-contra-a-covid-19-no-rio-de-janeiro.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-falso-morte-subita-vacina",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/foto-nao-mostra-o-inventor-da-vacina-da-pfizer-contra-a-covid-19-quando-crianca.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-falso-morte-subita-vacina",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/fotos-mostram-uma-vacinacao-obrigatoria-contra-a-covid-19-no-peru.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-falso-morte-subita-vacina",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/tres-adolescentes-morreram-apos-serem-vacinados-contra-a-covid-19-em-sao-paulo.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-vacina-esteril",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/grupo-de-enfermeiros-de-hospital-de-massachusetts-foi-diagnosticado-com-cancer-por-causa-de-vacina-contra-covid-19.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-vacina-esteril",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/primeira-linha-ucraniana-o-povo-se-rebelou-contra-as-vacinas-da-covid-na-ucrania.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-vacina-esteril",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/um-homem-foi-vacinado-duas-vezes-contra-a-covid-19-na-argentina.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-vacina-esteril",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/camelos-estao-vendendo-vacina-contra-a-covid-19-no-rio-de-janeiro.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-vacina-esteril",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/foto-nao-mostra-o-inventor-da-vacina-da-pfizer-contra-a-covid-19-quando-crianca.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-vacina-esteril",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/fotos-mostram-uma-vacinacao-obrigatoria-contra-a-covid-19-no-peru.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-mamadeira-creche",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/e-verdade-que-o-pt-de-haddad-distribui-mamadeira-erotica-nas-escolas.html",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-vacina-autismo",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/internacao-criancas-aumentou-eua-por-causa-inicio-da-vacinacao.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-vacina-autismo",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/diretor-oms-diz-vacinas-contra-covid-19-matam-criancas.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-vacina-autismo",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-dr-robert-malone-inventor-da-vacina-de-rna-contra-a-covid-19-disse-que-ela-causa-danos-as-criancas-sera.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-vacina-autismo",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/foto-nao-mostra-o-inventor-da-vacina-da-pfizer-contra-a-covid-19-quando-crianca.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-vacina-autismo",
+   "kind": "check",
+   "url": "https://www.estadao.com.br/estadao-verifica/estudo-senado-americano-vacinas-cancer-autismo/",
+   "label": false
+  },
+  {
+   "case_id": "question-calamidade-rs",
+   "kind": "check",
+   "url": "https://www.boatos.org/brasil/enchentes-no-rio-grande-do-sul-ocorrerao-em-setembro-de-2024-e-serao-piores-do-que-as-de-maio.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-calamidade-rs",
+   "kind": "check",
+   "url": "https://www.boatos.org/brasil/abertura-de-cinco-barragens-foi-a-causa-das-enchentes-no-rio-grande-do-sul.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-calamidade-rs",
+   "kind": "check",
+   "url": "https://www.boatos.org/brasil/mais-de-mil-presos-foram-soltos-por-causa-de-enchentes-no-rio-grande-do-sul.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-calamidade-rs",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/enchentes-no-rs-foram-causadas-pela-abertura-de-tres-comportas-de-barragens-pelo-governo-do-pt.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-calamidade-rs",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/lula-proibiu-distribuicao-de-donativos-ate-a-sua-chegada-apos-enchente-em-lajeado-no-rio-grande-do-sul.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-calamidade-rs",
+   "kind": "check",
+   "url": "https://www.boatos.org/entretenimento/madonna-fez-doacao-secreta-de-r-10-milhoes-para-vitimas-da-enchente-no-rio-grande-do-sul.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-calamidade-rs",
+   "kind": "check",
+   "url": "https://www.boatos.org/brasil/caminhoes-com-doacao-de-agua-estao-retidos-na-fronteira-do-rio-grande0do-sul.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-calamidade-rs",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/bolsonaro-decretou-estado-de-emergencia-antes-do-carnaval-mas-os-governadores-ignoraram.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-morte-rainha-elizabeth",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/rainha-elizabeth-ii-tomou-ivermectina-para-curar-covid-19.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-morte-rainha-elizabeth",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-desenho-os-simpsons-previu-a-morte-da-rainha-elizabeth-ii.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-morte-rainha-elizabeth",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/a-rainha-elizabeth-esta-com-o-coronavirus.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-morte-rainha-elizabeth",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/rainha-elizabeth-posou-de-biquini-na-praia.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-morte-rainha-elizabeth",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/rainha-elizabeth-disse-que-pode-matar-legalmente-donald-trump.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "prediction-falta-gasolina",
+   "kind": "check",
+   "url": "https://www.boatos.org/brasil/chaveiros-localizadores-sao-distribuidos-em-postos-de-gasolina-diz-alerta-falso.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "prediction-falta-gasolina",
+   "kind": "check",
+   "url": "https://www.boatos.org/tecnologia/hoax-shell-alerta-para-o-risco-uso-de-celulares-em-postos-de-gasolina.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "prediction-falta-gasolina",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/posto-de-gasolina-oferece-combustivel-com-icms-para-petistas-sera-verdade.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "prediction-falta-gasolina",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/posto-de-gasolina-devolve-dinheiro-do-imposto-para-cliente-sera-verdade.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "prediction-falta-gasolina",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-uso-de-celular-causou-explosao-em-posto-da-gasolina.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "prediction-greve-caminhoneiros",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/greve-geral-vai-ocorrer-11-de-junho-e-vai-parar-o-brasil-ate-impeachment-de-lula.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "prediction-greve-caminhoneiros",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/como-um-usuario-do-facebook-previu-em-2012-a-greve-dos-caminhoneiros.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "prediction-greve-caminhoneiros",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-governo-vai-cortar-a-energia-eletrica-se-a-greve-dos-caminhoneiros-nao-acabar.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "prediction-greve-caminhoneiros",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/marcelo-rezende-previu-em-2014-a-greve-dos-caminhoneiros.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "multiple-claims-igrejas-mamadeira-pix",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/flavio-bolsonaro-vai-acabar-com-o-pix-se-for-eleito-como-presidente.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "multiple-claims-igrejas-mamadeira-pix",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/mamadeira-kit-gay-distribuida-em-creches.html",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "multiple-claims-igrejas-mamadeira-pix",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/e-verdade-que-o-pt-de-haddad-distribui-mamadeira-erotica-nas-escolas.html",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "multiple-claims-haarp-exercito-rs",
+   "kind": "check",
+   "url": "https://www.boatos.org/brasil/barcos-e-helicopteros-de-voluntarios-estao-proibidos-de-realizar-resgates-no-rio-grande-do-sul.html",
+   "label": false
+  },
+  {
+   "case_id": "multiple-claims-urnas-moraes-militares",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/video-de-mike-benz-prova-fraude-nas-urnas-eletronicas-durante-eleicoes-de-2022.html",
+   "label": false
+  },
+  {
+   "case_id": "multiple-claims-urnas-moraes-militares",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/alexandre-de-moares-assumiu-em-publico-que-houve-fraude-nas-eleicoes.html",
+   "label": false
+  },
+  {
+   "case_id": "multiple-claims-vacina-dna-autismo",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/melhor-nao-tomar-vacina-altera-dna-causa-homossexualidade.html",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "multiple-claims-vacina-dna-autismo",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/robert-f-kennedy-jr-texto-aponta-vacina-mrna-contra-covid-19-dna.html",
+   "label": false
+  },
+  {
+   "case_id": "multiple-claims-vacina-dna-autismo",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/bill-gates-vacina-covid-alterar-dna-pessoas.html",
+   "label": false
+  },
+  {
+   "case_id": "news-incendio-museu-nacional",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/a-ufrj-tinha-recebido-217-milhoes-do-bndes-para-restaurar-o-museu-nacional-do-rio-de-janeiro.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-incendio-museu-nacional",
+   "kind": "check",
+   "url": "https://noticias.uol.com.br/confere/ultimas-noticias/2018/09/04/corrente-exibe-lista-falsa-de-itens-perdidos-em-incendio-no-museu-nacional.htm",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-bolsonaro-esfaqueado",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/jovem-esfaqueia-facada-bolsonaro-falsa.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-bolsonaro-esfaqueado",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/bolsonaro-copiou-o-slogan-de-campanha-de-fernando-collor.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-oms-declara-pandemia",
+   "kind": "check",
+   "url": "https://www.boatos.org/mundo/agora-2021-oms-declara-suecia-sem-lockdown-e-modelo-a-ser-seguido.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-oms-declara-pandemia",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/episodio-da-serie-o-vidente-previu-o-novo-coronavirus-e-o-uso-da-cloroquina.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-oms-declara-pandemia",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/a-gripe-suina-foi-muito-mais-fatal-do-que-o-novo-coronavirus.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-morte-marilia-mendonca",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/sera-que-o-video-da-queda-de-um-aviao-e-do-acidente-envolvendo-a-cantora-marilia-mendonca.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-bolsonaro-inelegivel",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/tse-proibe-bolsonaro-baixar-preco-dos-combustiveis.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-bolsonaro-inelegivel",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/tse-anulou-7-2-milhoes-de-votos.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-bolsonaro-inelegivel",
+   "kind": "check",
+   "url": "https://www.estadao.com.br/estadao-verifica/acao-que-pode-tornar-bolsonaro-inelegivel-nao-tem-relacao-com-compra-de-vacinas/",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-bolsonaro-inelegivel",
+   "kind": "check",
+   "url": "https://projetocomprova.com.br/publica%C3%A7%C3%B5es/video-engana-ao-dizer-que-bolsonaro-nao-esta-inelegivel-por-causa-de-tratado-internacional/",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-bolsonaro-inelegivel",
+   "kind": "check",
+   "url": "https://checamos.afp.com/doc.afp.com.349D48L",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-copa-feminina-2027-brasil",
+   "kind": "check",
+   "url": "https://www.boatos.org/esporte/alemanha-vendeu-copa-fifa.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-copa-feminina-2027-brasil",
+   "kind": "check",
+   "url": "https://www.boatos.org/esporte/informacao-de-que-fifa-pode-tirar-copa-mundo-de-2018-da-russia-e-falsa.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-copa-feminina-2027-brasil",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/se-a-russia-entrar-em-guerra-o-brasil-vai-sediar-a-copa-do-mundo-em-2018.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "news-copa-feminina-2027-brasil",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/cucurella-levou-a-copa-do-mundo-em-uma-sacola-plastica.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-lula-sosia",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/video-lula-morreu-e-foi-substituido-por-um-sosia.html",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-cloroquina-cura",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/cascas-laranja-limao-contem-ivermectina-cloroquina-curam-covid-19.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-cloroquina-cura",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/agua-tonica-cura-o-coronavirus-porque-tem-quinino-da-cloroquina-boato.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-cloroquina-cura",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/cuba-adotou-com-sucesso-a-cloroquina-no-tratamento-de-pacientes-da-covid.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-nota-200",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-desenho-os-simpsons-previu-a-nova-nota-de-200-reais.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-seis-dias-escuridao",
+   "kind": "check",
+   "url": "https://www.boatos.org/ciencia/nasa-anuncia-que-terra-vai-ficar-sem-web-um-ano-apocalipse.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-seis-dias-escuridao",
+   "kind": "check",
+   "url": "https://www.boatos.org/religiao/havera-tres-dias-de-escuridao-e-apagao-na-terra-em-2025.html",
+   "label": false
+  },
+  {
+   "case_id": "whatsapp-seis-dias-escuridao",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/a-nasa-alertou-que-uma-tempestade-solar-vai-deixar-a-terra-sem-internet-por-um-ano.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "whatsapp-seis-dias-escuridao",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/nasa-confirma-terra-tera-6-dias-de-escuridao-total-sera.html",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-cloroquina-cura",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/video-da-imprensa-mostra-que-cloroquina-e-eficaz-contra-covid-19-vacina-nao-e-bolsonaro-tem-razao.html",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-cloroquina-cura",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/cuba-adotou-com-sucesso-a-cloroquina-no-tratamento-de-pacientes-da-covid.html",
+   "label": false
+  },
+  {
+   "case_id": "question-cloroquina-cura",
+   "kind": "check",
+   "url": "https://projetocomprova.com.br/publica%C3%A7%C3%B5es/protocolo-de-uso-da-cloroquina-nao-aumentou-o-numero-de-pacientes-recuperados-de-covid-19-no-brasil/",
+   "label": false
+  },
+  {
+   "case_id": "question-cloroquina-cura",
+   "kind": "check",
+   "url": "https://www.aosfatos.org/noticias/nao-e-verdade-que-cloroquina-azitromicina-ivermectina-zinco-e-vitamina-c-curam-covid-19/",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-bolsonaro-inelegivel",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/tse-proibe-bolsonaro-baixar-preco-dos-combustiveis.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-bolsonaro-inelegivel",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/bolsonaro-da-xeque-mate-tse-stf-prova-fraude-nas-urnas-eletronicas.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-bolsonaro-inelegivel",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/tse-anulou-7-2-milhoes-de-votos.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-bolsonaro-inelegivel",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/tse-golpe-bolsonaro-camisa.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-bolsonaro-inelegivel",
+   "kind": "check",
+   "url": "https://checamos.afp.com/doc.afp.com.346W8MT",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-stf-maconha",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-stf-liberou-a-maconha-no-brasil.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "question-nota-200",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-desenho-os-simpsons-previu-a-nova-nota-de-200-reais.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-museu-nacional",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/a-ufrj-tinha-recebido-217-milhoes-do-bndes-para-restaurar-o-museu-nacional-do-rio-de-janeiro.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-museu-nacional",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/o-governo-deu-r-60-milhoes-para-artistas-pela-lei-rouanet-e-nada-para-o-museu-nacional.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-marilia-mendonca",
+   "kind": "check",
+   "url": "https://www.boatos.org/entretenimento/video-momento-exato-da-queda-do-aviao-marilia-mendonca.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-marilia-mendonca",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/sera-que-o-video-da-queda-de-um-aviao-e-do-acidente-envolvendo-a-cantora-marilia-mendonca.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-cloroquina",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/nitazoxanida-reduz-covid-19-em-94-cura-da-doenca.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-cloroquina",
+   "kind": "check",
+   "url": "https://www.boatos.org/politica/bruno-covas-esta-usando-cloroquina-contra-covid-19.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "clickbait-cloroquina",
+   "kind": "check",
+   "url": "https://projetocomprova.com.br/publica%C3%A7%C3%B5es/video-descontextualiza-trechos-antigos-de-telejornais-para-enganar-sobre-cloroquina/",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "uppercase-lula-sosia",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/video-lula-morreu-e-foi-substituido-por-um-sosia.html",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "uppercase-bandeira-vermelha",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/militantes-do-pt-e-do-pcdob-queimando-a-bandeira-do-brasil-sera-verdade.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "lowercase-boate-kiss",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/incendio-na-boate-kiss-em-santa-maria-foi-premeditado.html",
+   "label": false,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "multiple-claims-cloroquina-vacina",
+   "kind": "check",
+   "url": "https://www.boatos.org/saude/video-da-imprensa-mostra-que-cloroquina-e-eficaz-contra-covid-19-vacina-nao-e-bolsonaro-tem-razao.html",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "multiple-claims-lula-sosia-imprensa",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/video-lula-morreu-e-foi-substituido-por-um-sosia.html",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "multiple-claims-escuridao-internet",
+   "kind": "check",
+   "url": "https://www.boatos.org/ciencia/balela-nasa-confirma-seis-dias-de-escuridao-na-terra-em-dezembro.html",
+   "label": true,
+   "annotator": "claude"
+  },
+  {
+   "case_id": "multiple-claims-escuridao-internet",
+   "kind": "check",
+   "url": "https://www.e-farsas.com/nasa-confirma-terra-tera-6-dias-de-escuridao-total-sera.html",
+   "label": true,
+   "annotator": "claude"
   }
  ]
 }
