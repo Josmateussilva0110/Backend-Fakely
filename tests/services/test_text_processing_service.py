@@ -1,6 +1,9 @@
+import time
+
 import pytest
 
 from app.services.text_processing_service import (
+    clean_for_analysis,
     describe_style_signals,
     extract_features,
     extract_quantities,
@@ -8,6 +11,7 @@ from app.services.text_processing_service import (
     normalize_text,
     parse_number,
     quantities_conflict,
+    remove_control_chars,
     restore_case,
 )
 
@@ -121,3 +125,41 @@ def test_word_missing_from_titles_stays_lowercase_and_first_letter_is_capital():
 ])
 def test_titles_that_say_nothing_about_names_are_ignored(reference):
     assert restore_case("O PRESIDENTE DISSE", [reference]) == "O presidente disse"
+
+
+# --- Limpeza do texto colado (entrega: qualquer texto) ---
+
+
+@pytest.mark.parametrize(("text", "expected"), [
+    ("<script>alert(1)</script><p>O <b>STF</b> condenou Bolsonaro.</p>", "O STF condenou Bolsonaro."),
+    ("*URGENTE* _compartilhem_ ~antes que apaguem~ ```o pix```", "URGENTE compartilhem antes que apaguem o pix"),
+    ("O\u200b governo\u200b vai\u00a0taxar\ufeff o Pix", "O governo vai taxar o Pix"),
+    ("O governo\x07 vai\x1b taxar o Pix\x00", "O governo vai taxar o Pix"),
+    # Emoji marca fim de frase, mesmo antes de minúscula, como nas mensagens reais
+    ("o Pelé morreu no Einstein 😢 o rei do futebol se foi", "o Pelé morreu no Einstein\no rei do futebol se foi"),
+    # Valores, comparações e entidades HTML ficam com o sentido
+    ("R$ 5.000,00 e 50% &amp; mais", "R$ 5.000,00 e 50% & mais"),
+    ("2 < 3 e 5 > 4", "2 < 3 e 5 > 4"),
+    # Símbolos que não são emoji ficam: temperatura, marca registrada, potência
+    ("Hoje faz 40°C em São Paulo", "Hoje faz 40°C em São Paulo"),
+    ("Marca® nova e 2^10", "Marca® nova e 2^10"),
+])
+def test_clean_for_analysis(text, expected):
+    assert clean_for_analysis(text) == expected
+
+
+def test_remove_control_chars_keeps_line_breaks():
+    assert remove_control_chars("a\x00b\u200bc\nd\te") == "abc\nd\te"
+
+
+def test_remove_control_chars_drops_lone_surrogates():
+    # "\\ud800" num JSON vira um caractere que não é UTF-8 válido: o PostgreSQL recusaria ao gravar
+    assert remove_control_chars("a\ud800b\udfffc") == "abc"
+
+
+def test_clean_for_analysis_long_text_after_lone_less_than_is_fast():
+    # Com o padrão antigo de tag HTML, isto levava 47 s de CPU (retrocesso quadrático)
+    text = "<" + " " * 99_999
+    started = time.perf_counter()
+    assert clean_for_analysis(text) == "<"
+    assert time.perf_counter() - started < 1

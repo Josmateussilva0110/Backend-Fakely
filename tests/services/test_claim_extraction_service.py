@@ -208,3 +208,26 @@ def test_out_of_time_cases_are_well_formed():
     main_ids = {case.id for case in load_cases()}
     assert not main_ids & {case.id for case in cases}
     assert all(case.expected_claim and case.expected_keywords for case in cases)
+
+
+# --- Texto que é uma frase curta só (entrega: qualquer texto) ---
+
+
+@pytest.mark.parametrize(("text", "claim"), [
+    ("Lula morreu?", "Lula morreu"),
+    ("Pelé morreu", "Pelé morreu"),
+    # Sem fato, opinião, várias frases ou só uma palavra de conteúdo: continua sem afirmação
+    ("Eu odeio isso", None),
+    ("Compartilhem!!!", None),
+    ("Quem ganhou?", None),
+    ("Lula morreu? Que absurdo, gente", None),
+])
+def test_single_short_sentence_is_the_claim(rules, settings, text, claim):
+    service = ClaimExtractionService(
+        rules, settings.min_words, settings.claim_max_length, settings.short_text_min_content_words
+    )
+    assert service.extract(text) == claim
+
+
+def test_short_text_rule_is_off_without_the_setting(rules, settings):
+    assert ClaimExtractionService(rules, settings.min_words, settings.claim_max_length).extract("Lula morreu?") is None

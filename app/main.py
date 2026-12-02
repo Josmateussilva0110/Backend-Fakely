@@ -145,8 +145,7 @@ async def lifespan(app: FastAPI):
     app.state.content_extraction_service = build_content_extraction_service(settings, http_client)
     log_startup_banner(settings, verification_service)
     yield
-    if verification_service.search_service is not None:
-        verification_service.search_service.close()
+    verification_service.close()
     http_client.close()
 
 

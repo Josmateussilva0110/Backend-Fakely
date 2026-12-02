@@ -11,10 +11,13 @@ Só entram casos de treinamento: os de validação e teste continuam sem ser vis
 
     python -m training.evidence_pairs                  # mede a ligação atual nos pares rotulados
     python -m training.evidence_pairs --export arq.json # candidatos sem rótulo, para rotular
+    python -m training.evidence_pairs --label-page      # página para rotular as checagens sem rótulo
+    python -m training.evidence_pairs --merge rotulos.json  # junta os rótulos exportados pela página
 """
 
 import argparse
 import json
+import logging
 import sys
 from collections.abc import Iterator
 from dataclasses import asdict, dataclass
@@ -34,8 +37,14 @@ from training.evaluate_verification import (
     build_service,
     entailment_model_id,
 )
+from training.label_page import page_items, render_page
 
 PAIRS_PATH = Path(__file__).resolve().parent.parent / "tests" / "data" / "evidence_pairs.json"
+# A página traz títulos de terceiros: fica no cache local, fora do Git
+LABEL_PAGE_PATH = Path(__file__).resolve().parent / "cache" / "rotular_pares.html"
+PAIR_KINDS = ("check", "report")
+# Quem rotulou, quando não foi uma pessoa: separa esses rótulos dos feitos à mão nas medições
+ANNOTATORS = ("claude",)
 # Candidatos exportados para rotular: abaixo disso quase nunca tratam do mesmo fato
 EXPORT_MIN_CHECK_RELEVANCE = 0.3
 EXPORT_MIN_REPORT_RELEVANCE = 0.4
@@ -204,6 +213,59 @@ def format_scores(rows: list[PairRow], labels: dict[tuple[str, str], dict]) -> s
     return "\n".join(lines)
 
 
+def unlabeled_rows(rows: list[PairRow], labels: dict[tuple[str, str], dict], kind: str) -> list[dict]:
+    return [asdict(row) for row in rows if row.kind == kind and row.key not in labels and worth_labeling(row)]
+
+
+def selected_rows(rows: list[PairRow], selection: list[dict]) -> list[dict]:
+    """Só os pares da lista (caso e URL), tenham ou não rótulo: para revisar rótulos já dados."""
+    keys = {(item["case_id"], canonical_url(item["url"])) for item in selection}
+    return [asdict(row) for row in rows if row.key in keys]
+
+
+def merge_labels(
+    new_pairs: list[dict],
+    train_ids: set[str],
+    path: Path = PAIRS_PATH,
+    annotator: str | None = None,
+    replace: bool = False,
+) -> tuple[int, int]:
+    """Acrescenta os pares rotulados na página; os que já tinham rótulo ficam como estavam.
+
+    Só entram casos de treinamento, com tipo e rótulo válidos (validação e teste nunca são rotulados).
+    annotator: quem rotulou, quando não foi uma pessoa (ex.: "claude"); par sem o campo é rotulado à mão.
+    replace: revisão; o rótulo novo substitui o antigo e o par passa a ter o autor da revisão.
+    Devolve quantos foram gravados (novos ou substituídos) e quantos foram ignorados.
+    """
+    content = json.loads(path.read_text(encoding="utf-8"))
+    positions = {(item["case_id"], canonical_url(item["url"])): i for i, item in enumerate(content["pairs"])}
+    known = set(positions)
+    added = skipped = 0
+    for pair in new_pairs:
+        valid = (
+            pair.get("case_id") in train_ids
+            and pair.get("kind") in PAIR_KINDS
+            and isinstance(pair.get("label"), bool)
+            and isinstance(pair.get("url"), str)
+        )
+        key = (pair.get("case_id"), canonical_url(str(pair.get("url", ""))))
+        if not valid or (key in known and not replace):
+            skipped += 1
+            continue
+        entry = {field: pair[field] for field in ("case_id", "kind", "url", "label")}
+        if annotator:
+            entry["annotator"] = annotator
+        if key in positions:
+            # Mantém a URL gravada antes, para a mesma página não aparecer escrita de dois jeitos
+            content["pairs"][positions[key]] = entry | {"url": content["pairs"][positions[key]]["url"]}
+        else:
+            content["pairs"].append(entry)
+        known.add(key)
+        added += 1
+    path.write_text(json.dumps(content, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return added, skipped
+
+
 def build_offline_service() -> tuple[VerificationService, SearchStore, EntailmentStore, httpx.Client]:
     store = SearchStore(CACHE_PATH, "offline")
     http_client = httpx.Client(headers={"User-Agent": get_settings().verification_user_agent})
@@ -214,7 +276,23 @@ def build_offline_service() -> tuple[VerificationService, SearchStore, Entailmen
 def main() -> None:
     parser = argparse.ArgumentParser(description="Mede a ligação das evidências com a frase nos pares rotulados.")
     parser.add_argument("--export", type=Path, help="grava os candidatos (com título) para rotular")
+    parser.add_argument(
+        "--label-page", type=Path, nargs="?", const=LABEL_PAGE_PATH, help="gera a página para rotular os pares"
+    )
+    parser.add_argument("--kind", choices=PAIR_KINDS, default="check", help="tipo de par da página (padrão: check)")
+    parser.add_argument("--merge", type=Path, help="junta ao arquivo de pares os rótulos exportados pela página")
+    parser.add_argument("--annotator", choices=ANNOTATORS, help="no --merge: rótulos feitos por um modelo, não à mão")
+    parser.add_argument("--replace", action="store_true", help="no --merge: revisão, substitui os rótulos existentes")
+    parser.add_argument("--only", type=Path, help="na --label-page: só os pares desta lista ({pairs: [case_id, url]})")
     args = parser.parse_args()
+    if args.merge:
+        pairs = json.loads(args.merge.read_text(encoding="utf-8"))["pairs"]
+        train_ids = {case.id for case in load_cases(TRAIN_SPLIT)}
+        written, skipped = merge_labels(pairs, train_ids, annotator=args.annotator, replace=args.replace)
+        print(f"{written} pares gravados em {PAIRS_PATH}; {skipped} ignorados", file=sys.stderr)
+        return
+    # Uma linha de log por busca ajuda na API; aqui as respostas vêm gravadas
+    logging.getLogger("app.services.evidence_search_service").setLevel(logging.WARNING)
     service, _, entailments, http_client = build_offline_service()
     try:
         rows = collect(service, load_cases(TRAIN_SPLIT))
@@ -224,6 +302,16 @@ def main() -> None:
             service.search_service.close()
         http_client.close()
     labels = load_labels()
+    if args.label_page:
+        if args.only:
+            selection = json.loads(args.only.read_text(encoding="utf-8"))["pairs"]
+            items, storage_key = page_items(selected_rows(rows, selection)), f"fakely-pairs-review-{args.only.stem}"
+        else:
+            items, storage_key = page_items(unlabeled_rows(rows, labels, args.kind)), f"fakely-pairs-{args.kind}"
+        args.label_page.parent.mkdir(parents=True, exist_ok=True)
+        args.label_page.write_text(render_page(items, storage_key), encoding="utf-8")
+        print(f"{len(items)} pares na página {args.label_page}", file=sys.stderr)
+        return
     if args.export:
         export = [asdict(row) | {"label": labels.get(row.key, {}).get("label")} for row in rows if worth_labeling(row)]
         args.export.write_text(json.dumps(export, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

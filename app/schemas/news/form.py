@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field, HttpUrl, UrlConstraints, fiel
 
 from app.core.config import get_settings
 from app.models.news_model import SOURCE_MAX_LENGTH, TITLE_MAX_LENGTH, URL_MAX_LENGTH
+from app.services.text_processing_service import remove_control_chars
 
 NewsUrl = Annotated[HttpUrl, UrlConstraints(max_length=URL_MAX_LENGTH)]
 
@@ -20,7 +21,13 @@ class NewsForm(BaseModel):
     source: str | None = Field(None, max_length=SOURCE_MAX_LENGTH)
     published_at: date | None = None
 
-    # RN02: o texto, quando enviado, não pode estar vazio (os espaços já foram removidos)
+    # Caractere nulo, de controle ou invisível nunca é gravado: o nulo é recusado pelo PostgreSQL
+    @field_validator("text", "title", "source")
+    @classmethod
+    def without_control_chars(cls, value: str | None) -> str | None:
+        return remove_control_chars(value).strip() if value is not None else None
+
+    # RN02: o texto, quando enviado, não pode estar vazio (nem só com caracteres invisíveis)
     @field_validator("text")
     @classmethod
     def text_not_blank(cls, value: str | None) -> str | None:

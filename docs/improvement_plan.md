@@ -323,6 +323,40 @@ Revertida pela regra 2. Mortes reais são o risco típico: um boato antigo de mo
 - Adotada: a validação sem data não caiu, e a validação com data e o conjunto de 2026 (independentes do treino) subiram, sem erro grave.
 - 733 notas novas do modelo gravadas (frases com a caixa recuperada).
 
+### Pares rotulados para a ligação das checagens (01/12/2026)
+
+- Página local de rotulagem (`python -m training.evidence_pairs --label-page`, gerada em `training/cache/`, fora do Git) e junção com `--merge` (só casos de treino; não sobrescreve rótulos).
+- As 292 checagens sem rótulo foram rotuladas pelo assistente de IA (Claude), pelo critério do arquivo e calibrado com os rótulos humanos (atribuição como "X diz que Y" conta como a mesma alegação quando Y é a frase). Marcadas com `"annotator": "claude"` em `tests/data/evidence_pairs.json`; os 489 pares antigos (sem o campo) são humanos. 30 pares ficaram como duvidosos para revisão.
+- Resultado: 63 "mesma alegação" e 229 "outra"; todos os 63 em notícias falsas.
+
+| Rótulos | Checagens | Devem ligar | Ligou certo | Ligou errado | Recall | Precisão |
+|---|---|---|---|---|---|---|
+| À mão | 279 | 72 | 6 | 1 | 8% | 86% |
+| Claude | 292 | 63 | 3 | 0 | 5% | 100% |
+| Todos | 571 | 135 | 9 | 1 | 7% | 90% |
+
+Base para ajustar o modelo NLI à pergunta "mesma alegação?" (fase 3), sem nada externo. Ao medir, separar os dois conjuntos de rótulos.
+
+**Revisão humana dos 30 duvidosos (01/12/2026).** Página só com esses pares, sem mostrar o rótulo anterior (`--label-page --only`), e junção com `--merge --replace`: o rótulo revisado substitui o do assistente e o par passa a contar como humano. Concordância com o assistente: 15 de 30. O revisor foi mais estrito com atribuições ("Bill Gates afirmou que a vacina altera o DNA" e "Moraes assumiu que houve fraude" viraram "outra") e marcou como "mesma" dois boatos antigos de internação de Lula para a notícia verdadeira da cirurgia; os dois voltaram para "outra" (o veredito falso de um boato antigo não vale para a notícia verdadeira).
+
+| Rótulos | Checagens | Devem ligar | Ligou certo | Ligou errado | Recall | Precisão |
+|---|---|---|---|---|---|---|
+| Humanos | 309 | 84 | 6 | 1 | 7% | 86% |
+| Claude | 262 | 44 | 3 | 0 | 7% | 100% |
+| Todos | 571 | 128 | 9 | 1 | 7% | 90% |
+
+## Preparação para a entrega: qualquer texto (01/12/2026)
+
+Bateria permanente em `tests/controllers/test_robustness.py`: 35 textos que um usuário pode colar (emojis, só link, HTML, formatação do WhatsApp, corrente encaminhada, outras línguas, caracteres invisíveis e de controle, texto no limite de 100 mil caracteres, piada, receita) e 13 entradas inválidas. Nenhum 500; inválidas saem com 422 no formato único. A mesma bateria rodou no pipeline real (spaCy, NLI e buscas de verdade).
+
+Correções:
+- **Entrada da API:** caractere nulo, de controle e invisíveis saem antes de gravar (o nulo quebrava o PostgreSQL); texto só com eles vira 422.
+- **Texto para a análise** (`clean_for_analysis`; o gravado e exibido é o original): sem HTML, sem marcas do WhatsApp (`*`, `_`, `~`, crases), emojis como quebra de frase (regra que a escolha da frase já usava). "O <b>STF</b> condenou..." vira a frase certa, sem "stf</b" na busca.
+- **Frase curta só** ("Lula morreu?"): aceita a partir de 2 palavras de conteúdo (`SHORT_TEXT_MIN_CONTENT_WORDS`); entre várias frases continua valendo `MIN_WORDS=5`. Ao vivo, "Lula morreu?" saiu "provavelmente falsa".
+- **Várias afirmações:** partes checadas em paralelo, decidindo pela primeira desmentida na ordem da frase; 25 s → 17 s ao vivo. Buscas simultâneas configuráveis (`VERIFICATION_CONCURRENT_SEARCHES=3`): análises ao mesmo tempo não esperam mais na fila dentro dos 12 s.
+- **Revisão de desempenho:** a regex de HTML levava 47 s num "<" seguido de 100 mil espaços; corrigida (17 ms). A limpeza de emojis por categoria Unicode pegava "°" e "®"; passou às faixas de emoji.
+- Avaliação offline idêntica em treino, validação (com e sem data) e 2026; nenhuma frase dos 380 casos mudou.
+
 ## Ordem sugerida
 
 | # | Fase | Custo | Impacto esperado |

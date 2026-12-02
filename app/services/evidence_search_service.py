@@ -90,11 +90,14 @@ class EvidenceSearchService:
         self.tagger = tagger
         self.ignored = stopwords | generic_terms
         self.fact_verb_stems = tuple(sorted(fact_verb_stems))
-        self.executor = ThreadPoolExecutor(max_workers=max(len(providers), 1), thread_name_prefix="search")
+        # Uma vaga por site em cada busca simultânea (análises ao mesmo tempo, partes de várias afirmações)
+        searches = settings.verification_concurrent_searches
+        self.executor = ThreadPoolExecutor(max_workers=max(len(providers) * searches, 1), thread_name_prefix="search")
         # Consultas extra e por período de cada site, em paralelo com a principal. Cada site em andamento
-        # abre no máximo 2, e só len(providers) sites rodam ao mesmo tempo: a fila nunca espera
+        # abre no máximo 2: com o dobro das vagas dos sites, a fila nunca espera
         self.query_executor = ThreadPoolExecutor(
-            max_workers=max(len(providers) * PARALLEL_QUERIES_PER_SOURCE, 1), thread_name_prefix="search-query"
+            max_workers=max(len(providers) * searches * PARALLEL_QUERIES_PER_SOURCE, 1),
+            thread_name_prefix="search-query",
         )
 
     @classmethod

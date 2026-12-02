@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 import re
 import unicodedata
 from collections import Counter
@@ -211,3 +212,59 @@ def _is_title_case(words: list[str]) -> bool:
     if len(long_words) < TITLE_CASE_MIN_WORDS:
         return False
     return sum(w[0].isupper() for w in long_words) / len(long_words) >= TITLE_CASE_RATIO
+
+
+# Caracteres invisíveis que colam palavras ("governo\u200b") e caracteres de controle (o nulo quebra o
+# PostgreSQL); quebras de linha e tabulação ficam
+_INVISIBLE_CHARS = "\u200b\u200c\u200d\u2060\ufeff\u00ad"
+# Surrogate solto ("\\ud800" num JSON) também sai: não é UTF-8 válido e o PostgreSQL recusa ao gravar
+_CONTROL_PATTERN = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\ud800-\udfff]|[" + _INVISIBLE_CHARS + "]")
+# Um só \s* antes da barra opcional: com "<\s*/?\s*", um "<" seguido de 100 mil espaços levava 47 s de
+# CPU (retrocesso quadrático), travando o processo inteiro
+_HTML_TAG_PATTERN = re.compile(r"<\s*(?:/\s*)?[a-zA-Z!][^<>]*>")
+_HTML_CODE_TAGS = ("script", "style")
+# Marcas de formatação do WhatsApp e de markdown: *negrito*, _itálico_, ~riscado~, ```monoespaçado```
+_FORMATTING_PATTERN = re.compile(r"[*_~`]+")
+_SPACES_PATTERN = re.compile(r"[ \t\u00a0]+")
+# Só emojis, nas mesmas faixas que a escolha da frase já usava (com cor de pele e seletores de variação).
+# Por categoria Unicode, "40°C" virava "40" + quebra de frase + "C" e "®" sumia
+_EMOJI_RUN_PATTERN = re.compile("[\U0001f000-\U0001faff\u2600-\u27bf\ufe0e\ufe0f\u200d]+")
+
+
+def remove_control_chars(text: str) -> str:
+    """Tira caracteres de controle e invisíveis; o espaço sem quebra vira espaço comum."""
+    return _CONTROL_PATTERN.sub("", text).replace("\u00a0", " ")
+
+
+def clean_for_analysis(text: str) -> str:
+    """Texto como o usuário colou → texto para a análise, sem mudar palavras nem o sentido.
+
+    Tira HTML (sem o conteúdo de <script> e <style>), marcas de formatação do WhatsApp e caracteres
+    invisíveis, que entravam na frase e nas palavras-chave ("stf</b", "~antes", "governo\u200b"); emojis viram
+    quebra de frase. O texto gravado e exibido é o original.
+    """
+    text = remove_control_chars(text)
+    if _HTML_TAG_PATTERN.search(text):
+        text = _strip_html(text)
+    text = html.unescape(text)
+    text = _drop_emojis(_FORMATTING_PATTERN.sub(" ", text))
+    lines = (_SPACES_PATTERN.sub(" ", line).strip() for line in text.splitlines())
+    return "\n".join(line for line in lines if line)
+
+
+def _drop_emojis(text: str) -> str:
+    """Cada sequência de emojis vira quebra de frase, como a escolha da frase já os tratava.
+
+    Nas mensagens o emoji marca o fim da frase mesmo antes de minúscula ("morreu no Einstein 😢 o rei
+    do futebol se foi"): trocar por espaço juntava a frase com o comentário seguinte.
+    """
+    return _EMOJI_RUN_PATTERN.sub("\n", text)
+
+
+def _strip_html(text: str) -> str:
+    from bs4 import BeautifulSoup
+
+    soup = BeautifulSoup(text, "html.parser")
+    for tag in soup(_HTML_CODE_TAGS):
+        tag.decompose()
+    return soup.get_text(" ")
