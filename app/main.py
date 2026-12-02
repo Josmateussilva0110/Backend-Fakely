@@ -75,7 +75,7 @@ def load_part_of_speech_tagger(settings: Settings) -> PartOfSpeechTagger | None:
     if not settings.pos_tagger_enabled:
         return None
     try:
-        return PartOfSpeechTagger.load(settings.pos_tagger_model)
+        return PartOfSpeechTagger.load(settings.pos_tagger_model, settings.pos_tagger_cache_max_entries)
     except Exception:
         # Sem o modelo a busca continua, escolhendo as palavras-chave pela letra maiúscula
         logger.exception("Não foi possível carregar o modelo %s; usando só as regras", settings.pos_tagger_model)

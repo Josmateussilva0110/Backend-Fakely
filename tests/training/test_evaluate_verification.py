@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import UTC, date, datetime
 
 import pytest
@@ -5,7 +6,7 @@ import pytest
 from app.integrations.search_client import SearchError
 from app.models.news_analysis_model import Classification, Confidence, Intent, VerificationStatus
 from app.services.decision_service import DecisionService
-from app.services.evidence_service import EvidenceItem
+from app.services.evidence_service import CandidateTrace, EvidenceItem
 from app.services.text_processing_service import normalize_text, tokenize
 from app.services.verification_service import VerificationReport
 from tests.claim_dataset import ClaimCase
@@ -34,6 +35,7 @@ from training.evaluate_verification import (
     measure_search,
     parse_event_date,
 )
+from training.trace_report import case_trace, format_latency, format_providers, format_reasons
 
 CLAIM = "O governo vai taxar o Pix"
 CASE = ClaimCase(
@@ -130,6 +132,18 @@ def test_recorded_search_is_reused_without_network(tmp_path):
     results = RecordingSearchClient("lupa", FakeSearchClient(error=True), replay).search("pix taxar", 5)
     assert [r.title for r in results] == ["Pix não será taxado"]
     assert len(client.queries) == 1
+
+
+def test_unchanged_recorded_searches_are_not_rewritten(tmp_path):
+    path = tmp_path / "cache.json"
+    store = SearchStore(path, "reuse")
+    RecordingSearchClient("lupa", FakeSearchClient([]), store).search("pix taxar", 5)
+    store.save()
+    path.write_text("{}\n", encoding="utf-8")  # marca: regravar trocaria o conteúdo
+
+    replay = SearchStore(path, "offline")
+    replay.save()
+    assert path.read_text(encoding="utf-8") == "{}\n"
 
 
 def test_offline_mode_fails_on_unrecorded_search(tmp_path):
@@ -274,3 +288,74 @@ def test_search_funnel_counts_lucky_hits():
 ])
 def test_right_result_accepts_keyword_alternatives(title, expected_keywords, right):
     assert is_right_result(make_result(title, "https://boatos.org/4"), expected_keywords, stems) == right
+
+
+# --- Rastreio (etapa 1 do plano) ---
+
+
+def trace(stance, reason, url="https://lupa.org/1", provider="Agência Lupa"):
+    return CandidateTrace(provider, url, "t", 0.9, None, "false", stance, reason)
+
+
+def test_reasons_split_true_and_false_cases_and_say_what_decided(decisions):
+    decisive = make_evidence("contradicts", verdict="false")
+    report = replace(
+        make_report(Classification.LIKELY_FALSE, evidences=[decisive]),
+        candidate_traces=(
+            trace("contradicts", "verdict", decisive.url),
+            trace("neutral", "names", "https://lupa.org/2"),
+            trace(None, "low_relevance", "https://lupa.org/3"),
+        ),
+        results_below_overlap=4,
+    )
+    outcomes = [CaseOutcome(CASE, report, Classification.LIKELY_FALSE, True, 7, STAGE_OK)]
+    lines = "\n".join(format_reasons(outcomes, decisions))
+    assert "desmente e decide" in lines
+    assert "trava: faltam nomes da frase" in lines
+    assert "pouco relevante: não vira evidência" in lines
+    # Caso falso: as contagens vão para a coluna "falsas"
+    below = next(line for line in lines.splitlines() if line.startswith("poucas palavras"))
+    assert below.split()[-3:] == ["0", "4", "4"]
+
+
+def test_providers_count_right_and_wrong_decisions(decisions):
+    wrong = make_evidence("supports", organization="folha", category="news_outlet")
+    report = replace(
+        make_report(Classification.LIKELY_TRUE, evidences=[wrong]),
+        candidate_traces=(trace("supports", "entailment", wrong.url, "Folha de S.Paulo"),),
+    )
+    outcomes = [CaseOutcome(CASE, report, Classification.LIKELY_FALSE, True, 1, STAGE_INVERTED)]
+    row = next(line for line in format_providers(outcomes, decisions) if line.startswith("Folha"))
+    # candidatos, evidências, decide certo, decide errado (caso falso confirmado: errado)
+    assert row.split()[-4:] == ["1", "1", "0", "1"]
+
+
+def test_latency_is_only_reported_for_live_searches(tmp_path):
+    assert "nenhuma busca nova" in format_latency({})[0]
+    store = SearchStore(tmp_path / "cache.json", "reuse")
+    RecordingSearchClient("lupa", FakeSearchClient([]), store).search("pix taxar", 5)
+    RecordingSearchClient("lupa", FakeSearchClient(error=True), store).search("pix taxar", 5)
+    assert len(store.latencies["lupa"]) == 1
+
+
+def test_case_trace_lists_every_candidate():
+    report = replace(make_report(), candidate_traces=(trace("neutral", "names"),), results_below_overlap=2)
+    line = case_trace(CaseOutcome(CASE, report, Classification.LIKELY_FALSE, True, 3, STAGE_VERDICT_UNMATCHED))
+    assert line["case"] == CASE.id
+    assert line["below_overlap"] == 2
+    assert line["candidates"][0]["reason"] == "names"
+
+
+def test_backfill_fills_only_the_source_with_verdict_categories(production_verification_config):
+    from training.backfill_wordpress_ratings import backfill, post_slug
+
+    source = next(s for s in production_verification_config.sources if s.key == "e_farsas")
+    url = "https://www.e-farsas.com/o-governo-vai-confiscar.html"
+    data = {
+        "e_farsas|10|poupanca": [{"url": url, "rating": None}],
+        "veja|10|poupanca": [{"url": "https://veja.abril.com.br/o-governo-vai-confiscar", "rating": None}],
+    }
+    assert post_slug(url) == "o-governo-vai-confiscar"
+    assert backfill(data, source, {"o-governo-vai-confiscar": [8, 49]}) == 1
+    assert data["e_farsas|10|poupanca"][0]["rating"] == "Falso"
+    assert data["veja|10|poupanca"][0]["rating"] is None

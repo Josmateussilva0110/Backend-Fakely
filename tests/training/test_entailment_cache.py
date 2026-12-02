@@ -63,3 +63,18 @@ def test_missing_model_is_reported(tmp_path):
     cached = CachedEntailmentModel(EntailmentStore(tmp_path / "scores.json", MODEL_ID), lambda: None)
     with pytest.raises(RuntimeError):
         cached.entailment(["nova"], "afirmação")
+
+
+def test_unchanged_scores_are_not_rewritten(tmp_path):
+    path = tmp_path / "scores.json"
+    store = EntailmentStore(path, MODEL_ID)
+    store.put("manchete", "afirmação", 0.9)
+    store.save()
+    saved = path.read_text(encoding="utf-8")
+    path.write_text(saved.replace("0.9", "0.8"), encoding="utf-8")  # marca: regravar voltaria a 0.9
+
+    EntailmentStore(path, MODEL_ID).save()
+    assert EntailmentStore(path, MODEL_ID).get("manchete", "afirmação") == 0.8
+    # Outro modelo começa do zero e grava o arquivo novo, como antes
+    EntailmentStore(path, "modelo@rev2").save()
+    assert EntailmentStore(path, MODEL_ID).get("manchete", "afirmação") is None

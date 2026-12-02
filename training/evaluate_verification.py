@@ -21,6 +21,7 @@ então a medição é repetível e só buscas novas vão à internet.
     python -m training.evaluate_verification --split validation # validação: só números agregados
     python -m training.evaluate_verification --split test       # teste: só ao fechar uma versão
     python -m training.evaluate_verification --split out_of_time  # casos de 2026: só os totais
+    python -m training.evaluate_verification --trace rastreio.jsonl  # cada candidato de cada caso (só treino)
 
 Por padrão avalia só o treinamento (split "train"). Validação e teste servem para conferir se as
 regras e os parâmetros não ficaram sob medida: para eles o relatório nunca lista os erros caso a
@@ -29,8 +30,10 @@ caso, só os totais.
 
 import argparse
 import json
+import logging
 import re
 import sys
+import time
 from collections import Counter, defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -65,6 +68,7 @@ from tests.claim_dataset import (
 )
 from tests.claim_dataset import is_claim_hit as dataset_claim_hit
 from training.entailment_cache import CachedEntailmentModel, EntailmentStore
+from training.trace_report import case_trace, format_latency, format_providers, format_reasons
 
 ALL_SPLITS = "all"
 
@@ -131,11 +135,16 @@ class SearchStore:
         self.mode = mode
         self.lock = Lock()
         self.data: dict[str, list[dict]] = {}
+        # Sem busca nova o arquivo já está igual ao que seria gravado: regravar os ~30 MB levava ~1,8 s
+        self.changed = True
         if path.exists() and mode != "refresh":
             self.data = json.loads(path.read_text(encoding="utf-8"))
+            self.changed = False
         # Resultados devolvidos no caso em andamento (as buscas de um caso rodam em paralelo)
         self.case_results: list[SearchResult] = []
         self.fetched = 0
+        # Segundos de cada consulta feita agora, por fonte (as gravadas não têm tempo de rede)
+        self.latencies: dict[str, list[float]] = defaultdict(list)
 
     @staticmethod
     def key(source: str, query: str, limit: int, period: Period | None = None) -> str:
@@ -152,10 +161,15 @@ class SearchStore:
         with self.lock:
             self.data[key] = [result_to_dict(result) for result in results]
             self.fetched += 1
+            self.changed = True
 
     @property
     def results_seen(self) -> int:
         return len(self.case_results)
+
+    def record_latency(self, source: str, seconds: float) -> None:
+        with self.lock:
+            self.latencies[source].append(seconds)
 
     def count(self, results: list[SearchResult]) -> None:
         with self.lock:
@@ -166,6 +180,8 @@ class SearchStore:
             self.case_results = []
 
     def save(self) -> None:
+        if not self.changed:
+            return
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.lock:
             content = json.dumps(self.data, ensure_ascii=False, indent=1, sort_keys=True)
@@ -188,7 +204,9 @@ class RecordingSearchClient:
             if self.store.mode == "offline":
                 raise SearchError(f"Sem resposta gravada para {self.source}: {query!r}")
             # Falhas não são gravadas, para tentar de novo na próxima execução
+            started = time.perf_counter()
             results = self.client.search(query, limit, period)
+            self.store.record_latency(self.source, time.perf_counter() - started)
             self.store.put(key, results)
         self.store.count(results)
         return results
@@ -484,7 +502,13 @@ SEARCH_LABELS = {
 }
 
 
-def format_report(outcomes: list[CaseOutcome], use_event_date: bool, split: str) -> str:
+def format_report(
+    outcomes: list[CaseOutcome],
+    use_event_date: bool,
+    split: str,
+    decision_service: DecisionService | None = None,
+    latencies: dict[str, list[float]] | None = None,
+) -> str:
     mode = "com a data do evento" if use_event_date else "sem data (como o usuário usa)"
     names = {
         TRAIN_SPLIT: "treinamento",
@@ -500,8 +524,13 @@ def format_report(outcomes: list[CaseOutcome], use_event_date: bool, split: str)
         format_confusion(outcomes),
         format_search(outcomes),
         format_stages(outcomes),
-        format_errors(outcomes),
     ]
+    # Rastreio da etapa 1 do plano: agregado, então vale também para validação e teste
+    if decision_service is not None:
+        sections += [format_reasons(outcomes, decision_service), format_providers(outcomes, decision_service)]
+    if latencies is not None:
+        sections.append(format_latency(latencies))
+    sections.append(format_errors(outcomes))
     return "\n\n".join("\n".join(section) for section in sections)
 
 
@@ -555,11 +584,24 @@ def parse_args() -> argparse.Namespace:
         default=TRAIN_SPLIT,
         help="treinamento (padrão), validação, teste, fora do tempo (casos de 2026) ou todos",
     )
+    parser.add_argument(
+        "--trace", type=Path, help="grava cada candidato de cada caso em JSON Lines (só no treinamento)"
+    )
     return parser.parse_args()
+
+
+def write_trace(path: Path, outcomes: list[CaseOutcome]) -> None:
+    lines = [json.dumps(case_trace(outcome), ensure_ascii=False) for outcome in outcomes]
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def main() -> None:
     args = parse_args()
+    # Uma linha de log por busca ajuda na API; aqui as respostas vêm gravadas e o tempo seria sempre 0
+    logging.getLogger("app.services.evidence_search_service").setLevel(logging.WARNING)
+    # Validação e teste nunca mostram casos um a um (regras do plano): o rastreio também não
+    if args.trace and args.split != TRAIN_SPLIT:
+        raise SystemExit("--trace só vale para o treinamento: validação e teste mostram apenas totais.")
     mode: CacheMode = "offline" if args.offline else "refresh" if args.refresh else "reuse"
     store = SearchStore(CACHE_PATH, mode)
     settings = get_settings()
@@ -580,7 +622,10 @@ def main() -> None:
         if service.search_service is not None:
             service.search_service.close()
         http_client.close()
-    print(format_report(outcomes, args.event_date, args.split))
+    print(format_report(outcomes, args.event_date, args.split, service.decision_service, store.latencies))
+    if args.trace:
+        write_trace(args.trace, outcomes)
+        print(f"Rastreio de {len(outcomes)} casos gravado em {args.trace}", file=sys.stderr)
     print(f"\nBuscas novas: {store.fetched} (gravadas em {CACHE_PATH})", file=sys.stderr)
     print(f"Notas novas do modelo: {entailments.computed} (gravadas em {ENTAILMENT_CACHE_PATH})", file=sys.stderr)
 

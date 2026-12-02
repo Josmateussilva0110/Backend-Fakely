@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from collections import Counter
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -18,6 +19,12 @@ WORD_PATTERN = re.compile(r"\w+(?:[-']\w+)*")
 _REPEATED_PUNCTUATION_PATTERN = re.compile(r"[!?]{2,}")
 # Acima dessa proporção de maiúsculas o texto está "gritando" e a caixa não indica nome próprio
 SHOUTING_UPPERCASE_RATIO = 0.7
+# Título em que a maioria das palavras longas começa com maiúscula ("O Desenho Os Simpsons Previu a Nota")
+# não mostra quais são nomes: fica de fora ao recuperar a caixa de um texto
+TITLE_CASE_RATIO = 0.8
+TITLE_CASE_MIN_WORD_LENGTH = 4
+# Títulos curtos com dois nomes ("Defesa de Bolsonaro recorre ao STF") não são títulos em maiúsculas
+TITLE_CASE_MIN_WORDS = 4
 ACRONYM_MIN_LENGTH = 2
 ACRONYM_MAX_LENGTH = 5
 # "Leão XIV", "século XX": algarismo romano não é sigla
@@ -154,3 +161,53 @@ def extract_quantities(normalized_text: str) -> dict[str, set[float]]:
 def quantities_conflict(first: dict[str, set[float]], second: dict[str, set[float]]) -> bool:
     """Os dois textos citam a mesma medida (idade, porcentagem...) com valores diferentes."""
     return any(not (first[kind] & second[kind]) for kind in first.keys() & second.keys())
+
+
+def lacks_case(text: str) -> bool:
+    """Texto todo em maiúsculas ou todo em minúsculas: a caixa das letras não diz quem é nome próprio."""
+    letters = [char for char in text if char.isalpha()]
+    return bool(letters) and (is_shouting(text) or not any(char.isupper() for char in letters))
+
+
+def restore_case(text: str, references: list[str]) -> str:
+    """Devolve a caixa das palavras como aparecem nos textos de referência (títulos encontrados na busca).
+
+    "STF CONDENA BOLSONARO" vira "STF condena Bolsonaro" quando os títulos escrevem assim. Conta só as
+    palavras do meio dos títulos (a primeira é maiúscula em qualquer frase) e ignora títulos gritados
+    ou com todas as palavras em maiúscula. Palavra que os títulos não citam fica em minúscula.
+    """
+    styles = _case_styles(references)
+
+    def restore(match: re.Match[str]) -> str:
+        word = match.group(0)
+        votes = styles.get(word.lower())
+        style = max(("lower", "capital", "upper"), key=lambda s: votes[s]) if votes else "lower"
+        if style == "upper":
+            return word.upper()
+        return word[:1].upper() + word[1:].lower() if style == "capital" else word.lower()
+
+    restored = WORD_PATTERN.sub(restore, text)
+    first = next((i for i, char in enumerate(restored) if char.isalpha()), None)
+    return restored if first is None else restored[:first] + restored[first].upper() + restored[first + 1 :]
+
+
+def _case_styles(references: list[str]) -> dict[str, Counter[str]]:
+    styles: dict[str, Counter[str]] = {}
+    for reference in references:
+        words = WORD_PATTERN.findall(reference)
+        if not words or is_shouting(reference) or _is_title_case(words):
+            continue
+        for word in words[1:]:
+            if word.isupper() and len(word) > 1:
+                style = "upper"
+            else:
+                style = "capital" if word[0].isupper() else "lower"
+            styles.setdefault(word.lower(), Counter())[style] += 1
+    return styles
+
+
+def _is_title_case(words: list[str]) -> bool:
+    long_words = [w for w in words if len(w) >= TITLE_CASE_MIN_WORD_LENGTH and w[0].isalpha()]
+    if len(long_words) < TITLE_CASE_MIN_WORDS:
+        return False
+    return sum(w[0].isupper() for w in long_words) / len(long_words) >= TITLE_CASE_RATIO

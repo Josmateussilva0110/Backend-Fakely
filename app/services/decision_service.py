@@ -20,6 +20,10 @@ DecisionReason = Literal[
 ]
 
 
+# Evidência que sustenta ou desmente, mas não conta: republicação, fonte não cadastrada ou pouca força
+NotDecisiveReason = Literal["not_independent", "unknown_source", "weak"]
+
+
 @dataclass(frozen=True)
 class Decision:
     classification: Classification
@@ -40,6 +44,16 @@ class DecisionService:
             and evidence.stance != "neutral"
             and self.is_strong(evidence)
         )
+
+    def why_not_decisive(self, evidence: EvidenceItem) -> NotDecisiveReason | None:
+        """Por que uma evidência com posição definida não entra na decisão (rastreio); None se entra."""
+        if evidence.stance == "neutral":
+            return None
+        if not evidence.independent:
+            return "not_independent"
+        if evidence.category == "unknown":
+            return "unknown_source"
+        return None if self.is_strong(evidence) else "weak"
 
     def is_strong(self, evidence: EvidenceItem) -> bool:
         # Manchete praticamente igual à afirmação sustenta mesmo com nota baixa do modelo (veja detect_stance)

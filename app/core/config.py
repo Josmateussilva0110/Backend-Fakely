@@ -2,7 +2,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BASE_DIR = Path(__file__).resolve().parents[2]
@@ -65,7 +65,7 @@ class Settings(BaseSettings):
     # Consulta extra com a palavra principal e as N seguintes que não couberam na principal; 0 desliga.
     # Antes desligada (1 erro grave a mais na validação). Com o piso de relevância das reportagens, 3 subiu
     # o acerto nas verificáveis (validação sem data 19% -> 21%, 2026: 45% -> 47%) sem erro grave novo.
-    # Custo: cada site pode fazer até 4 consultas em sequência dentro do limite de tempo
+    # Custo: cada site pode fazer até 4 consultas; a extra e a da janela de data saem em paralelo com a principal
     verification_extra_query_keywords: int = 3
 
     # Evidências: relevância mínima para listar e para pesar na decisão
@@ -117,6 +117,8 @@ class Settings(BaseSettings):
     # Desligado, volta a valer só a regra da letra maiúscula
     pos_tagger_enabled: bool = True
     pos_tagger_model: str = "pt_core_news_sm"
+    # Frases já marcadas guardadas em memória (a mesma frase é marcada várias vezes por análise); 0 desliga
+    pos_tagger_cache_max_entries: int = Field(4096, ge=0)
 
     # Leitura da página quando o usuário envia só a URL (com proteção contra SSRF)
     page_fetch_enabled: bool = True

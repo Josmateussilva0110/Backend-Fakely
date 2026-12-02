@@ -1,6 +1,6 @@
 """Pipeline: afirmação → busca → evidências → decisão → relatório (com cache)."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime
 
 from app.core.cache import ThreadSafeTTLCache, build_cache_key
@@ -9,8 +9,8 @@ from app.models.news_analysis_model import Classification, Confidence, Intent, V
 from app.services.analysis_rules_service import AnalysisRules
 from app.services.claim_extraction_service import ClaimExtractionService
 from app.services.decision_service import Decision, DecisionReason, DecisionService
-from app.services.evidence_search_service import EvidenceSearchService, SearchOutcome
-from app.services.evidence_service import EvidenceItem, EvidenceService
+from app.services.evidence_search_service import EvidenceSearchService, SearchOutcome, SourceTiming
+from app.services.evidence_service import CandidateTrace, EvidenceItem, EvidenceService
 from app.services.intent_service import IntentService
 from app.services.report_service import ReportService
 from app.services.source_registry_service import SourceAssessment, SourceRegistry
@@ -31,6 +31,8 @@ class CheckedClaim:
     outcome: SearchOutcome
     evidences: list[EvidenceItem]
     decision: Decision
+    traces: tuple[CandidateTrace, ...] = ()
+    below_overlap: int = 0
 
 
 @dataclass(frozen=True)
@@ -50,6 +52,10 @@ class VerificationReport:
     source_assessment: SourceAssessment | None
     method: str
     model_version: str
+    # Rastreio para diagnóstico (avaliação e logs); a API não expõe
+    candidate_traces: tuple[CandidateTrace, ...] = ()
+    results_below_overlap: int = 0
+    source_timings: tuple[SourceTiming, ...] = ()
 
 
 class VerificationService:
@@ -101,7 +107,8 @@ class VerificationService:
         report = self._run(text, title, url, source, published_at)
         # Não guarda resultado incompleto (fonte fora do ar), para tentar de novo depois
         if report.verification_status not in (VerificationStatus.PARTIAL, VerificationStatus.FAILED):
-            self.cache.set(cache_key, report)
+            # O rastreio dos candidatos só serve à avaliação: no cache ocuparia até ~30 KB por análise à toa
+            self.cache.set(cache_key, replace(report, candidate_traces=(), results_below_overlap=0))
         return report
 
     def _run(
@@ -145,6 +152,7 @@ class VerificationService:
             style_indicators,
             assessment,
             status,
+            checked,
         )
 
     def check_claim(self, claim: str, title: str | None, published_at: date | None) -> CheckedClaim | None:
@@ -152,8 +160,10 @@ class VerificationService:
         outcome = self.search_service.search(claim, title, reference_date=published_at)
         if outcome is None:
             return None
-        evidences = self.evidence_service.build_evidences(outcome, claim, title, reference_date=published_at)
-        return CheckedClaim(claim, outcome, evidences, self.decision_service.decide(evidences, outcome.sources_checked))
+        assessment = self.evidence_service.assess(outcome, claim, title, reference_date=published_at)
+        evidences = assessment.evidences
+        decision = self.decision_service.decide(evidences, outcome.sources_checked)
+        return CheckedClaim(claim, outcome, evidences, decision, assessment.traces, assessment.below_overlap)
 
     def check_parts(
         self, claim: str, title: str | None, published_at: date | None, whole: CheckedClaim
@@ -190,6 +200,7 @@ class VerificationService:
         style_indicators: list[str],
         assessment: SourceAssessment | None,
         status: VerificationStatus,
+        checked_claim: CheckedClaim | None = None,
     ) -> VerificationReport:
         checked = outcome.sources_checked if outcome else ()
         failed = outcome.sources_failed if outcome else ()
@@ -217,6 +228,9 @@ class VerificationService:
             source_assessment=assessment,
             method=METHOD_EVIDENCE_RULES,
             model_version=self.settings.analysis_version,
+            candidate_traces=checked_claim.traces if checked_claim else (),
+            results_below_overlap=checked_claim.below_overlap if checked_claim else 0,
+            source_timings=outcome.timings if outcome else (),
         )
 
 

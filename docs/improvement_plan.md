@@ -246,6 +246,83 @@ Só os textos com várias afirmações: acerto de 0% para 43% (treino), 50% (val
 
 A avaliação com a data **real** do evento é o teto dessa ideia, e ela não melhora a validação (21% sem data × 19% com data) nem os casos de 2026 (47% × 47%). Uma data estimada seria pior que a real, então a mudança não passaria pela regra 2.
 
+## Plano Fakely 2.0 (01/12/2026)
+
+Roadmap em cinco etapas, uma de cada vez, cada uma medida no treino e confirmada na validação, sem erro grave novo. Restrição do projeto: **nada externo** (sem API de modelo de linguagem; fontes só com robots.txt **e** termos de uso permitindo).
+
+| # | Etapa | Status |
+|---|---|---|
+| 1 | Instrumentação: motivo de cada candidato e latência por fonte | **concluída em 01/12/2026** |
+| 2 | Correspondência: apelidos e siglas, cobertura parcial, rótulos das agências; uma trava por vez | em andamento |
+| 3 | Busca progressiva: consultas alternativas e temporais só quando a principal não cobre a frase | — |
+| 4 | Texto informal: normalizar caixa (maiúsculas têm 0% de acerto) preservando o original | **caixa recuperada em 01/12/2026** |
+| 5 | Fontes oficiais (gov.br, IBGE, STF, TSE), após conferir permissão; a decisão já cobre o resto do PDF | — |
+
+### Etapa 1: instrumentação — concluída em 01/12/2026
+
+- `EvidenceService.assess` devolve as evidências e, para **cada candidato**, o motivo: a trava que segurou o veredito (`names`, `fact_not_in_title`, `numbers`, `polarity`, `claim_coverage`), `verdict_weak_match`, `no_verdict`, `out_of_window`, `entailment_low`, `low_relevance`, `duplicate_url` etc. O motivo vem de `classify_stance`, o mesmo código que decide a posição (`detect_stance` passou a chamá-lo), então não há regra duplicada.
+- `DecisionService.why_not_decisive` diz por que uma evidência que sustenta ou desmente não conta (republicação, fonte não cadastrada, pouca força).
+- `SearchOutcome.timings`: tempo e situação (ok, erro, tempo esgotado) de cada site, com uma linha de log por busca. Na avaliação, a latência só aparece para buscas feitas na hora (as gravadas não têm tempo de rede).
+- Relatório da avaliação: seções "Resultados da busca: o que aconteceu com cada um" e "Por fonte" (agregadas, valem para validação e teste). `--trace arquivo.jsonl` grava cada candidato de cada caso, **só no treino**.
+- Nenhum resultado mudou: as seções antigas da avaliação ficaram idênticas no treino, validação, treino com data e casos de 2026.
+
+**Achados no treino (candidatos das notícias verificáveis):**
+
+| Motivo | Em verdadeiras | Em falsas |
+|---|---|---|
+| Veredito com pouca semelhança (relevância/modelo abaixo do mínimo) | 7 | **27** |
+| Trava de nomes | 22 | 21 |
+| Checagem sem veredito reconhecido | 22 | 22 |
+| Sustenta ou desmente, mas é republicação (não conta) | 13 | 5 |
+| Reportagem fora da janela de data | 71 | 8 |
+
+- **Próximo alvo da etapa 2:** "veredito com pouca semelhança" aparece quase só nas falsas (27 × 7), então é a trava com menos risco de erro grave para trabalhar. A trava de nomes é simétrica (21 × 22): mexer nela libera os dois lados.
+- **E-farsas:** 254 candidatos e 40 evidências, mas nenhuma decisão. Vale olhar o formato dos títulos e do veredito dessa fonte.
+
+### Etapa 2: correspondência — em andamento (01/12/2026)
+
+**Testado e descartado: "a checagem contém a afirmação inteira".** Para checagens com veredito barradas por pouca semelhança, aceitar quando todos os radicais da afirmação aparecem no boato julgado. No treino disparava só em falsas (13 × 0), mas a validação decide:
+
+| Grupo | Sem data: antes → com a regra | Erros graves |
+|---|---|---|
+| Treino | 24% → 25% | 0 → 0 |
+| Validação | 24% → 24% | **0 → 2** |
+| Fora do tempo (2026) | 47% → 50% | 0 → 0 |
+
+Revertida pela regra 2. Mortes reais são o risco típico: um boato antigo de morte contém a notícia verdadeira da morte.
+
+**Adotado: veredito do E-farsas pela categoria do WordPress.** O E-farsas escreve o título como pergunta ("O Governo vai mesmo confiscar todas as poupanças?"), que por regra não tem veredito; o resumo da API também não traz. O veredito está na categoria do post (Falso, Verdadeiro, Fora de contexto, Montagem). `rating_categories` na configuração da fonte faz o cliente WordPress ler a categoria como a classificação da agência, tratada como a do Google Fact Check (mesmas travas). Buscas gravadas preenchidas com `python -m training.backfill_wordpress_ratings` (o cache fica fora do git: rodar em cada cópia).
+
+- Checagens sem veredito reconhecido no treino: 44 → 5.
+- Acerto e erros graves **iguais** em treino, validação (com e sem data) e 2026: as checagens do E-farsas agora param nas travas seguintes, sobretudo a de nomes ("covid" × "coronavírus", "PT" × "Haddad").
+- Mantido por corrigir a leitura do veredito (não é ajuste de parâmetro) e não mudar nenhum resultado.
+
+**Gargalo agora:** trava de nomes (29 candidatos em falsas × 33 em verdadeiras) e de cobertura (11 × 7). As duas são simétricas: afrouxar libera os dois lados.
+
+**Testado e descartado: lista de equivalências de nomes.** Sigla e nome por extenso contando como o mesmo nome na comparação das evidências (trava de nomes, relevância e cobertura).
+
+- Variante A, critério geral e fechado antes de medir: cada sigla da lista `acronyms` com o nome oficial ("STF" = "Supremo Tribunal Federal", "EUA" = "Estados Unidos"), sem as ambíguas ("MP"). Nenhuma classificação mudou em nenhum grupo; só contagens internas. Avaliação offline ~0,9 s mais lenta (a troca roda a cada comparação).
+- Variante B, A + nomes da covid ("covid-19", "coronavírus", "Sars-CoV-2"): treino 37 → 38 (com data 50 → 51), validação e 2026 iguais, 0 erro grave.
+- As duas revertidas (regra 5: treino sobe e validação não). O gargalo não é a forma do nome: os candidatos que passam pela trava de nomes param na cobertura ou no modelo.
+
+### Etapa 4: texto informal — caixa das letras (01/12/2026)
+
+**Problema.** Em texto todo em maiúsculas (ou todo em minúsculas) a caixa não diz quem é nome: o spaCy não acha nomes próprios, a trava de nomes passa a exigir palavras-chave quaisquer ("enchentes", "mídia") e o modelo NLI recebe a frase gritada ("STF CONDENA BOLSONARO..."). Maiúsculas tinham 0% de acerto no treino.
+
+**Mudança (geral, sem lista de termos).** Quando a frase ou o título não têm caixa (`lacks_case`), a caixa de cada palavra é recuperada pelos títulos que a própria busca trouxe (`restore_case`): conta-se como a palavra aparece no meio dos títulos (a primeira palavra de um título não conta; títulos gritados ou com toda palavra em maiúscula são ignorados); palavra que os títulos não citam fica em minúscula. A versão recuperada vai só para a trava de nomes e para o modelo; a frase original continua sendo a exibida e gravada. Texto com caixa normal não muda.
+
+| Grupo | Antes → depois | Erros graves |
+|---|---|---|
+| Treino, sem data | 24% → **25%** (37 → 39) | 0 → 0 |
+| Treino, com data | 32% → **34%** (50 → 53) | 0 → 0 |
+| Validação, sem data | 24% → 24% | 0 → 0 |
+| Validação, com data | 24% → **25%** (16 → 17) | 0 → 0 |
+| Fora do tempo (2026) | 47% → **48%** (28 → 29) | 0 → 0 |
+
+- Maiúsculas: treino 0% → 15%; 2026: 25% → 50%. As demais categorias não mudaram.
+- Adotada: a validação sem data não caiu, e a validação com data e o conjunto de 2026 (independentes do treino) subiram, sem erro grave.
+- 733 notas novas do modelo gravadas (frases com a caixa recuperada).
+
 ## Ordem sugerida
 
 | # | Fase | Custo | Impacto esperado |
@@ -281,3 +358,10 @@ Estimativa cautelosa, se as fases 1 a 3 baterem as metas na validação: acerto 
 | 30/11/2026 | 2 | Pena de prisão como medida + trava de números nas reportagens. Precisão das reportagens nos pares: 84% → 86%. Verificáveis sem data: treino 22% → 21% (acerto por sorte perdido), validação, teste e 2026 iguais | 30% | 33% | 0 / 0 / 1 / 0 | sim |
 | 30/11/2026 | 4 | Várias afirmações verificadas por parte (frase inteira primeiro; parte desmentida decide). Verificáveis sem data: treino 21% → 23%, validação 21% → 24%, teste 11% → 18%, 2026 igual | 32% | 36% | 0 / 0 / 1 / 0 | sim |
 | 30/11/2026 | 4 | Ano fora da hipótese do modelo + ano na trava de números. Verificáveis sem data: treino 23% → 24%; com data, validação 22% → 24% | 33% | 36% | 0 / 0 / 1 / 0 | sim |
+| 01/12/2026 | — | Revisão de desempenho (consultas em paralelo, cache da classe gramatical, avaliação sem regravar cache). Avaliação offline do treino 9,1 s → 6,45 s; resultado idêntico | 33% | 36% | 0 / 0 / 1 / 0 | sim |
+| 01/12/2026 | 2.0 / 1 | Instrumentação: motivo de cada candidato, latência por fonte, seções "Resultados da busca" e "Por fonte", `--trace`. Nenhum resultado mudou | 33% | 36% | 0 / 0 / 1 / 0 | sim |
+| 01/12/2026 | 2.0 / 2 | Afirmação contida no boato julgado vale como mesma afirmação. Verificáveis sem data: treino 24% → 25%, validação 24% → 24%, 2026: 47% → 50% | — | — | 0 / **2** / — / 0 | não (erro grave novo na validação) |
+| 01/12/2026 | 2.0 / 2 | Veredito do E-farsas pela categoria do WordPress. Checagens sem veredito reconhecido 44 → 5; acerto igual em todos os grupos | 33% | 36% | 0 / 0 / 1 / 0 | sim |
+| 01/12/2026 | 2.0 / 2 | Equivalência sigla ↔ nome por extenso (A). Nenhuma classificação mudou; avaliação ~0,9 s mais lenta | 33% | 36% | 0 / 0 / — / 0 | não (sem ganho) |
+| 01/12/2026 | 2.0 / 2 | A + nomes da covid (B). Verificáveis sem data: treino 24% → 24% (37 → 38 casos), validação 24% → 24%, 2026 igual | — | — | 0 / 0 / — / 0 | não (só o treino subiu) |
+| 01/12/2026 | 2.0 / 4 | Caixa recuperada pelos títulos da busca em texto gritado ou em minúsculas. Verificáveis sem data: treino 24% → 25%, validação 24% → 24% (com data 24% → 25%), 2026: 47% → 48% | 34% | 36% | 0 / 0 / — / 0 | sim |

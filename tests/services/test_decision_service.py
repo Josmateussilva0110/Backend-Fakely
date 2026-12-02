@@ -97,3 +97,16 @@ def test_report_decides_by_model_or_identical_headline(decision_service, setting
     evidence = make_evidence("supports", organization="folha", category="news_outlet",
                              relevance=relevance, entailment=entailment)
     assert decision_service.decide([evidence], CHECKED).classification == Classification.LIKELY_TRUE
+
+
+@pytest.mark.parametrize(("evidence", "reason"), [
+    (make_evidence("contradicts"), None),
+    (make_evidence("neutral"), None),
+    (make_evidence("supports", "folha", "news_outlet", independent=False), "not_independent"),
+    (make_evidence("supports", "blog", "unknown"), "unknown_source"),
+    (make_evidence("supports", "folha", "news_outlet", relevance=0.3), "weak"),
+])
+def test_why_not_decisive_matches_is_decisive(decision_service, evidence, reason):
+    assert decision_service.why_not_decisive(evidence) == reason
+    if evidence.stance != "neutral":
+        assert decision_service.is_decisive(evidence) == (reason is None)

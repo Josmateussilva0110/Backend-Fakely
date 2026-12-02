@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import date
 
 import pytest
@@ -97,7 +98,11 @@ def test_result_is_cached_and_refresh_bypasses_cache(make_verification_service, 
     search = FakeSearchService(make_outcome(verification_config, {"lupa": [LUPA_FALSE]}))
     service = make_verification_service(search)
     first = service.verify(TEXT, title=TITLE)
-    assert service.verify(TEXT, title=TITLE) is first
+    cached = service.verify(TEXT, title=TITLE)
+    assert search.calls == 1
+    # O cache guarda o mesmo relatório sem o rastreio dos candidatos, que só a avaliação lê
+    assert first.candidate_traces
+    assert cached == replace(first, candidate_traces=(), results_below_overlap=0)
     service.verify(TEXT, title=TITLE, refresh=True)
     assert search.calls == 2
 
