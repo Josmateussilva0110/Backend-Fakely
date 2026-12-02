@@ -78,6 +78,22 @@ def test_prison_sentence_is_a_quantity():
     assert not quantities_conflict(quantities("27 anos e 3 meses de prisão"), quantities("27 anos de prisão"))
 
 
+def test_deaths_and_cases_are_quantities():
+    assert quantities("Surto de ebola deixa 65 mortos no Congo") == {"deaths": {65}}
+    assert quantities("o ebola já matou mais de 40 mil pessoas") == {"deaths": {40000}}
+    assert quantities("5,3 mil mortes; 11 mil casos") == {"deaths": {5300}, "cases": {11000}}
+    # "pessoas" sem o verbo de matar não diz o que conta
+    assert quantities("evento reuniu 40 mil pessoas") == {}
+
+
+def test_counts_tolerate_updates_but_not_invented_numbers():
+    # O número inventado (40 mil x 65) é outro fato
+    assert quantities_conflict(quantities("matou mais de 40 mil pessoas"), quantities("deixa 65 mortos"))
+    # Contagem atualizada dias depois continua sendo o mesmo fato
+    assert not quantities_conflict(quantities("mais de 4 mil mortes"), quantities("5,3 mil mortos"))
+    assert quantities_conflict(quantities("11 mil casos"), quantities("110 mil casos"))
+
+
 def test_conflict_only_when_both_texts_have_the_same_kind():
     assert quantities_conflict(quantities("aos 93 anos"), quantities("aos 86 anos"))
     assert not quantities_conflict(quantities("aos 93 anos"), quantities("morreu em São Paulo"))

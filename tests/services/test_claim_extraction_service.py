@@ -10,6 +10,7 @@ from app.services.text_processing_service import normalize_text
 from tests.claim_dataset import (
     CATEGORIES,
     CHECKABLE_VERACITIES,
+    DISTORTION_SPLIT,
     INTENTS,
     OUT_OF_TIME_SPLIT,
     SPLITS,
@@ -199,7 +200,7 @@ def test_expected_keyword_accepts_any_alternative():
 
 def test_out_of_time_cases_are_well_formed():
     cases = load_cases(OUT_OF_TIME_SPLIT)
-    assert len(cases) >= 50
+    assert len(cases) >= 100
     assert {case.split for case in cases} == {OUT_OF_TIME_SPLIT}
     assert {case.veracity for case in cases} <= set(VERACITIES)
     assert {case.category for case in cases} <= set(CATEGORIES)
@@ -208,6 +209,24 @@ def test_out_of_time_cases_are_well_formed():
     main_ids = {case.id for case in load_cases()}
     assert not main_ids & {case.id for case in cases}
     assert all(case.expected_claim and case.expected_keywords for case in cases)
+
+
+def test_out_of_time_origin_sources_exist(production_verification_config):
+    # A fonte de origem é desligada na avaliação --without-origin: precisa ser uma fonte consultada
+    keys = {source.key for source in production_verification_config.sources}
+    cases = load_cases(OUT_OF_TIME_SPLIT) + load_cases(DISTORTION_SPLIT)
+    assert {case.origin_source for case in cases} - {None} <= keys
+    # Boatos novos não saem só de uma fonte consultada diretamente pelo sistema
+    assert any(case.origin_source == "google_fact_check" for case in cases)
+
+
+def test_distortion_cases_are_false_and_out_of_the_main_set():
+    cases = load_cases(DISTORTION_SPLIT)
+    assert len(cases) >= 10
+    assert {case.veracity for case in cases} == {"false"}
+    assert all(case.origin_source is None and "Distorção de:" in case.event for case in cases)
+    other_ids = {case.id for case in load_cases()} | {case.id for case in load_cases(OUT_OF_TIME_SPLIT)}
+    assert not other_ids & {case.id for case in cases}
 
 
 # --- Texto que é uma frase curta só (entrega: qualquer texto) ---

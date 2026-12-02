@@ -134,9 +134,21 @@ _QUANTITY_PATTERNS = {
     "sentence": re.compile(
         rf"\b({_NUMBER})()\s+anos?(?:\s+e\s+{_NUMBER}\s+mes(?:es)?)?\s+de\s+(?:prisao|reclusao|detencao)\b"
     ),
+    # Mortos e casos de doença: "Surto de ebola deixa 65 mortos" sustentava "o ebola já matou mais de 40 mil
+    # pessoas". Número trocado é o boato mais comum, e a contagem tem unidade clara ("mortos", "casos")
+    "deaths": re.compile(rf"\b({_NUMBER}){_SCALE}\s+(?:de\s+)?(?:mortos|mortes|obitos|vitimas fatais)\b"),
+    "deaths_verb": re.compile(
+        rf"\b(?:matou|mataram|mata|matam)\s+(?:(?:mais|menos)\s+de\s+|cerca\s+de\s+|quase\s+)?"
+        rf"({_NUMBER}){_SCALE}\s+pessoas\b"
+    ),
+    "cases": re.compile(rf"\b({_NUMBER}){_SCALE}\s+(?:de\s+)?casos\b"),
 }
-# Dinheiro escrito com símbolo ou por extenso é a mesma medida
-_QUANTITY_KIND = {"money_words": "money"}
+# Dinheiro escrito com símbolo ou por extenso é a mesma medida; "matou 40 mil pessoas" são 40 mil mortos
+_QUANTITY_KIND = {"money_words": "money", "deaths_verb": "deaths"}
+# Contagens que a imprensa atualiza com o tempo ("mais de 4 mil mortes" e, dias depois, "5,3 mil mortos"):
+# só conflitam quando um valor passa deste múltiplo do outro, o que pega o número inventado (65 x 40 mil)
+_COUNT_KINDS = frozenset({"deaths", "cases"})
+COUNT_MAX_RATIO = 2.0
 
 
 def parse_number(raw: str) -> float:
@@ -150,7 +162,7 @@ def parse_number(raw: str) -> float:
 
 
 def extract_quantities(normalized_text: str) -> dict[str, set[float]]:
-    """Idades, porcentagens e valores em dinheiro do texto normalizado, já padronizados ("5 mil" = 5000)."""
+    """Idades, porcentagens, dinheiro, penas, anos, mortos e casos do texto normalizado ("5 mil" = 5000)."""
     found: dict[str, set[float]] = {}
     for name, pattern in _QUANTITY_PATTERNS.items():
         for match in pattern.finditer(normalized_text):
@@ -161,7 +173,13 @@ def extract_quantities(normalized_text: str) -> dict[str, set[float]]:
 
 def quantities_conflict(first: dict[str, set[float]], second: dict[str, set[float]]) -> bool:
     """Os dois textos citam a mesma medida (idade, porcentagem...) com valores diferentes."""
-    return any(not (first[kind] & second[kind]) for kind in first.keys() & second.keys())
+    return any(not _values_match(kind, first[kind], second[kind]) for kind in first.keys() & second.keys())
+
+
+def _values_match(kind: str, first: set[float], second: set[float]) -> bool:
+    if kind not in _COUNT_KINDS:
+        return bool(first & second)
+    return any(max(a, b) <= COUNT_MAX_RATIO * min(a, b) for a in first for b in second if a > 0 and b > 0)
 
 
 def lacks_case(text: str) -> bool:

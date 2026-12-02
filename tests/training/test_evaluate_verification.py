@@ -152,6 +152,19 @@ def test_offline_mode_fails_on_unrecorded_search(tmp_path):
         RecordingSearchClient("lupa", FakeSearchClient(), store).search("outra busca", 5)
 
 
+def test_case_origin_source_is_muted_only_during_that_case(tmp_path):
+    # O boato tirado do Boatos.org é verificado sem o Boatos.org; as outras fontes seguem normais
+    store = SearchStore(tmp_path / "cache.json", "reuse")
+    boatos = FakeSearchClient([make_result("É falso que o Pix será taxado", "https://boatos.org/1")])
+    veja = FakeSearchClient([make_result("Pix continua gratuito", "https://veja.abril.com.br/1")])
+    store.start_case(muted_source="boatos")
+    assert RecordingSearchClient("boatos", boatos, store).search("pix taxar", 5) == []
+    assert len(RecordingSearchClient("veja", veja, store).search("pix taxar", 5)) == 1
+    assert boatos.queries == []
+    store.start_case()
+    assert len(RecordingSearchClient("boatos", boatos, store).search("pix taxar", 5)) == 1
+
+
 def test_failed_search_is_not_recorded(tmp_path):
     store = SearchStore(tmp_path / "cache.json", "reuse")
     with pytest.raises(SearchError):
