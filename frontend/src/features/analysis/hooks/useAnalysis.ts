@@ -6,7 +6,8 @@ import { analysisKeys } from "../api/analysisKeys";
 export function useAnalysis(id: string | null) {
   return useQuery({
     queryKey: analysisKeys.detail(id ?? ""),
-    queryFn: () => getAnalysis(id ?? ""),
+    // O signal cancela a busca quando a pessoa sai da página antes da resposta
+    queryFn: ({ signal }) => getAnalysis(id ?? "", signal),
     enabled: id !== null,
     staleTime: ANALYSIS_STALE_TIME,
     gcTime: ANALYSIS_GC_TIME,

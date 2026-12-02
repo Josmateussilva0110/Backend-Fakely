@@ -7,7 +7,6 @@ export function VerificationDetails({ verification }: { verification: Verificati
     { label: "Situação", value: statusLabel(verification.status) },
     { label: "Fontes consultadas", value: verification.sources_checked.join(", ") || "Nenhuma" },
     ...(verification.sources_failed.length ? [{ label: "Fora do ar", value: verification.sources_failed.join(", ") }] : []),
-    { label: "Método", value: `${verification.method} · ${verification.model_version}` },
   ];
 
   return (

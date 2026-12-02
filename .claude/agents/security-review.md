@@ -46,7 +46,7 @@ Qualquer mudança que enfraqueça um desses pontos é no mínimo 🟠. Se algum 
 - Área de transferência: o botão "Copiar resultado" só escreve, nunca lê o clipboard.
 
 ### Comunicação com a API
-- `VITE_API_URL` sem credenciais embutidas; requisições sem `credentials: "include"` (a API não usa cookie).
+- Toda chamada à API passa por `request()` em `service/http.ts` (nenhum `fetch` direto), que usa `credentials: "omit"` porque a API não usa cookie; `VITE_API_URL` sem credenciais embutidas.
 - Respostas não-JSON ou com status inesperado tratadas sem quebrar a tela.
 - CORS e limite de requisições são do back-end (`CORS_ORIGINS`, `RATE_LIMIT_*`): liste em **A confirmar** se a origem de produção do frontend estiver configurada.
 

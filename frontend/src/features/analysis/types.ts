@@ -1,4 +1,4 @@
-// Espelho dos schemas de app/schemas/news_analysis/response.py e app/schemas/common.py.
+// Espelho dos schemas de app/schemas/news_analysis/response.py (o erro genérico da API fica em service/types.ts).
 // Se o back-end mudar um campo, mude aqui também.
 
 export type Classification = "likely_true" | "likely_false" | "inconclusive";
@@ -87,8 +87,3 @@ export type NewsAnalysis = Omit<NewsAnalysisSummary, "result"> & {
 };
 
 export type NewsAnalysisCreate = { text: string } | { url: string };
-
-export type ErrorResponse = {
-  detail: string;
-  errors?: { field: string; message: string }[];
-};

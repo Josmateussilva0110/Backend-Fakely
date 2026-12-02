@@ -11,7 +11,7 @@ export const queryClient = new QueryClient({
       refetchOnWindowFocus: false,
       // Erro 4xx não melhora repetindo; só falhas de rede e 5xx tentam de novo
       retry: (failureCount, error) =>
-        failureCount < MAX_RETRIES && !(error instanceof ApiError && error.status < 500),
+        failureCount < MAX_RETRIES && !(error instanceof ApiError && !error.isNetworkError && error.status < 500),
     },
     mutations: { retry: false },
   },

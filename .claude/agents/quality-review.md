@@ -24,7 +24,7 @@ Use Bash apenas para comandos de leitura (`git diff`, `git log`, `git status`, `
 - `frontend/src/features/analysis/types.ts` — tipos que espelham os schemas Pydantic de `app/schemas/news_analysis/response.py`
 - `frontend/src/components/ui` — componentes genéricos; `components/layout` — cabeçalho, rodapé, layout
 - `frontend/src/styles/tailwind.css` — tokens do tema (`@theme`) e variáveis de claro/escuro; é a única fonte das cores
-- `frontend/src/service/http.ts` — cliente HTTP e `ApiError`
+- `frontend/src/service/http.ts` — `request()`, a única porta de entrada para a API (devolve `ApiResponse`, nunca lança), `unwrap()` e `ApiError`; `service/types.ts` — `ApiResponse` e o formato de erro da API
 - `frontend/src/config` — URL da API (de `VITE_API_URL`) e constantes (limites, chaves do `localStorage`, tempos de cache)
 - `frontend/src/lib` — utilidades genéricas (armazenamento persistente, datas, URLs)
 
@@ -34,7 +34,8 @@ Para cada regra, procure violações concretas. Exemplos do que buscar estão en
 
 ### 1. Componentes modularizados
 - Componentes com uma responsabilidade; arquivos de componente muito longos (> ~250 linhas) ou com vários componentes grandes misturados devem ser divididos.
-- Lógica de dados em hooks (`features/*/hooks`), chamadas HTTP em `features/*/api` usando `service/http.ts`, helpers puros em `lib/` — não dentro do JSX.
+- Lógica de dados em hooks (`features/*/hooks`), chamadas HTTP em `features/*/api`, helpers puros em `lib/` — não dentro do JSX.
+- **Toda chamada ao back-end passa por `request()` de `service/http.ts`.** Reporte como 🟠 qualquer `fetch`, `axios` ou `XMLHttpRequest` direto, URL da API montada fora de `request()` ou corpo convertido com `JSON.stringify` antes de chamar (a função já faz isso). Funções de `features/*/api` usam `unwrap(await request(...))` quando o resultado vai para o React Query, e repassam o `signal` da query.
 - UI repetida em mais de um lugar vira componente em `components/ui` ou na feature.
 
 ### 2. Nomes em inglês
