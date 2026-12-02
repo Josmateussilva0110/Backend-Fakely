@@ -1,10 +1,11 @@
 import pytest
+from sqlalchemy import select
 
 from app.core.dependencies import get_content_extraction_service, get_verification_service
 from app.main import app
 from app.models.news_analysis_model import NewsAnalysis
 from app.services.content_extraction_service import ContentExtractionService
-from tests.conftest import NEUTRAL_TEXT, SENSATIONAL_TEXT
+from tests.conftest import ADMIN_HEADERS, NEUTRAL_TEXT, SENSATIONAL_TEXT
 from tests.fakes import FakeSearchService, make_outcome, make_result
 from tests.services.test_content_extraction_service import PARAGRAPH, FakeWebPageClient
 
@@ -112,7 +113,7 @@ def test_only_decisive_links_are_returned_but_all_are_stored(client, with_search
     body = client.post(URL, json={"text": NEUTRAL_TEXT, "title": TITLE}).json()
     returned = [e["url"] for group in body["evidences"].values() for e in group]
     assert returned == [LUPA_FALSE.url]
-    stored = db_session.get(NewsAnalysis, body["id"])
+    stored = db_session.scalar(select(NewsAnalysis).where(NewsAnalysis.public_id == body["id"]))
     assert {e.url: e.stance for e in stored.evidences} == {LUPA_FALSE.url: "contradicts", related.url: "neutral"}
 
 
@@ -127,7 +128,7 @@ def test_create_from_url_only(client, with_search):
     service = ContentExtractionService(FakeWebPageClient(), 10_000)
     app.dependency_overrides[get_content_extraction_service] = lambda: service
     body = client.post(URL, json={"url": "https://g1.globo.com/saude/boletim.ghtml"}).json()
-    news = client.get(f"/api/v1/news/{body['news']['id']}").json()
+    news = client.get(f"/api/v1/news/{body['news']['id']}", headers=ADMIN_HEADERS).json()
     assert news["text"] == PARAGRAPH
     assert news["title"] == "Boletim de vacinação é divulgado"
     assert news["published_at"] == "2026-10-05"
@@ -138,7 +139,7 @@ def test_url_that_cannot_be_read_returns_422(client):
     app.dependency_overrides[get_content_extraction_service] = lambda: service
     response = client.post(URL, json={"url": "http://127.0.0.1/admin"})
     assert response.status_code == 422
-    assert client.get(URL).json()["total"] == 0
+    assert client.get(URL, headers=ADMIN_HEADERS).json()["total"] == 0
 
 
 @pytest.mark.parametrize(("payload", "field", "message"), [
@@ -159,7 +160,7 @@ def test_create_rejects_invalid_payload(client, payload, field, message):
         assert field in {e["field"] for e in errors}
     if message:
         assert message in {e["message"] for e in errors}
-    assert client.get(URL).json()["total"] == 0  # RN08: nada foi analisado/salvo
+    assert client.get(URL, headers=ADMIN_HEADERS).json()["total"] == 0  # RN08: nada foi analisado/salvo
 
 
 def test_list_paginates_and_filters(client, with_search):
@@ -169,7 +170,7 @@ def test_list_paginates_and_filters(client, with_search):
     with_search({"lupa": []})
     create(client)
 
-    page = client.get(URL, params={"page_size": 2, "classification": "likely_false"}).json()
+    page = client.get(URL, params={"page_size": 2, "classification": "likely_false"}, headers=ADMIN_HEADERS).json()
     assert page["total"] == 3
     assert page["pages"] == 2
     assert len(page["items"]) == 2
@@ -185,16 +186,41 @@ def test_list_paginates_and_filters(client, with_search):
     ({"unknown": "x"}, None),
 ])
 def test_list_rejects_invalid_params(client, params, message):
-    response = client.get(URL, params=params)
+    response = client.get(URL, params=params, headers=ADMIN_HEADERS)
     assert response.status_code == 422
     if message:
         assert response.json()["errors"][0]["message"] == message
 
 
 def test_get_missing_returns_404(client):
-    response = client.get(f"{URL}/999")
+    response = client.get(f"{URL}/naoexiste")
     assert response.status_code == 404
     assert response.json()["detail"] == "Análise não encontrada."
+
+
+def test_list_requires_admin_key(client):
+    # A listagem mostra textos enviados por outras pessoas
+    create(client)
+    for headers in ({}, {"X-API-Key": "wrong"}):
+        response = client.get(URL, headers=headers)
+        assert response.status_code == 403
+        assert response.json()["detail"] == "Acesso negado."
+    assert client.get(URL, headers=ADMIN_HEADERS).json()["total"] == 1
+
+
+def test_analysis_opens_only_by_public_id(client, db_session):
+    body = create(client).json()
+    stored = db_session.scalar(select(NewsAnalysis).where(NewsAnalysis.public_id == body["id"]))
+    # Identificador aleatório e longo; o id sequencial não sai na resposta e não abre a análise
+    assert len(body["id"]) >= 22 and body["id"] != str(stored.id)
+    assert client.get(f"{URL}/{body['id']}").status_code == 200
+    assert client.get(f"{URL}/{stored.id}").status_code == 404
+    assert create(client).json()["id"] != body["id"]
+
+
+@pytest.mark.parametrize("public_id", ["a" * 33, "abc.def", "abc def", "%2e%2e"])
+def test_malformed_public_id_is_rejected(client, public_id):
+    assert client.get(f"{URL}/{public_id}").status_code == 422
 
 
 def test_open_question_is_explained_in_the_response(client, with_search):

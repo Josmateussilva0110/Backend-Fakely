@@ -23,6 +23,13 @@ class NewsAnalysisRepository:
             .options(selectinload(NewsAnalysis.news), selectinload(NewsAnalysis.evidences))
         )
 
+    def find_by_public_id(self, public_id: str) -> NewsAnalysis | None:
+        return self.db.scalar(
+            select(NewsAnalysis)
+            .where(NewsAnalysis.public_id == public_id)
+            .options(selectinload(NewsAnalysis.news), selectinload(NewsAnalysis.evidences))
+        )
+
     def find_page(
         self,
         *,

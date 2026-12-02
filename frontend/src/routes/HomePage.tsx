@@ -1,0 +1,124 @@
+import { useEffect } from "react";
+import { useLocation, useNavigate } from "react-router";
+import { SectionHeading } from "../components/ui/SectionHeading";
+import { AnalysisForm } from "../features/analysis/components/AnalysisForm";
+import { AnalysisProgress } from "../features/analysis/components/AnalysisProgress";
+import { HistoryList } from "../features/analysis/components/HistoryList";
+import { ResultPreview } from "../features/analysis/components/ResultPreview";
+import { useCreateAnalysis } from "../features/analysis/hooks/useAnalysis";
+import { addToHistory } from "../features/analysis/hooks/useHistory";
+import { analysisErrorMessage } from "../features/analysis/lib/errors";
+import { toneOf } from "../features/analysis/lib/labels";
+import type { InputMode } from "../features/analysis/schemas/analysisForm";
+import type { NewsAnalysisCreate } from "../features/analysis/types";
+import { recordAnalysis } from "../features/game/hooks/useGame";
+import { useDocumentTitle } from "../lib/useDocumentTitle";
+import { HOME_SECTIONS, ROUTES } from "../config/routes";
+
+// Mesmo import do router: baixar a página de resultado durante a espera faz ela abrir na hora
+const preloadAnalysisPage = () => import("./AnalysisPage");
+
+const STEPS = [
+  { title: "Envie o conteúdo", text: "Cole o texto da mensagem ou o link da notícia que você quer conferir." },
+  { title: "Buscamos as fontes", text: "Extraímos a afirmação principal e procuramos publicações de agências de checagem, órgãos oficiais e veículos jornalísticos." },
+  { title: "Veja o resultado", text: "Você recebe o veredito, as publicações que sustentam ou contradizem a afirmação e os sinais de alerta do texto." },
+];
+
+const FAQ = [
+  { question: "O resultado é uma certeza?", answer: "Não. É uma indicação baseada nas publicações encontradas. Sempre confira as referências e as agências de checagem." },
+  { question: "O que eu envio fica guardado?", answer: "O conteúdo enviado e o resultado ficam registrados no servidor para auditoria das análises. Cada resultado só abre por quem tem o link, que é aleatório. O histórico desta página fica só no seu navegador, e você pode apagá-lo quando quiser." },
+  { question: "O que significa “inconclusiva”?", answer: "Que não encontramos publicações suficientes para sustentar ou contradizer a afirmação. Vale buscar fontes primárias." },
+  { question: "Por que a análise demora alguns segundos?", answer: "Porque consultamos vários sites de checagem e de notícias e comparamos cada publicação com a afirmação antes de responder." },
+];
+
+export function HomePage() {
+  useDocumentTitle(null);
+  const navigate = useNavigate();
+  const { hash } = useLocation();
+  const createAnalysis = useCreateAnalysis();
+
+  // Links do menu como /#perguntas rolam até a seção depois que a página monta
+  useEffect(() => {
+    if (!hash) return;
+    document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "smooth" });
+  }, [hash]);
+
+  function handleSubmit(payload: NewsAnalysisCreate, mode: InputMode) {
+    void preloadAnalysisPage();
+    createAnalysis.mutate(payload, {
+      onSuccess: (analysis) => {
+        addToHistory(analysis);
+        recordAnalysis(toneOf(analysis.result.classification), mode);
+        navigate(ROUTES.analysis(analysis.id));
+      },
+    });
+  }
+
+  // Depois do sucesso a tela de espera continua até a página de resultado abrir, sem a home piscar no meio
+  const waiting = createAnalysis.isPending || createAnalysis.isSuccess;
+
+  return (
+    <>
+      {waiting && <AnalysisProgress />}
+      {/* O conteúdo fica montado (só escondido) durante a espera: se a API falhar, o texto colado continua no formulário */}
+      <div hidden={waiting}>
+      <section className="grid items-center gap-10 pt-12 pb-8 lg:grid-cols-12 lg:pt-20">
+        <div className="animate-enter lg:col-span-7">
+          <h1 className="font-serif text-hero-sm font-medium text-ink sm:text-hero">Será que isso é verdade?</h1>
+          <p className="mt-4 max-w-xl text-lg text-ink-2">
+            Cole uma mensagem, manchete ou link. O Fakely procura o que agências de checagem, órgãos oficiais e jornais
+            publicaram sobre a afirmação e mostra se ela é sustentada ou contradita.
+          </p>
+          <div className="mt-8">
+            <AnalysisForm
+              onSubmit={handleSubmit}
+              submitting={createAnalysis.isPending}
+              serverError={createAnalysis.isError ? analysisErrorMessage(createAnalysis.error) : null}
+            />
+          </div>
+        </div>
+        <div className="hidden lg:col-span-5 lg:block">
+          <ResultPreview />
+        </div>
+      </section>
+
+      <section aria-labelledby={HOME_SECTIONS.howItWorks} className="mt-16">
+        <SectionHeading id={HOME_SECTIONS.howItWorks} title="Como funciona" />
+        <ol className="grid gap-3 md:grid-cols-3">
+          {STEPS.map((step, index) => (
+            <li key={step.title} className="rounded-xl border border-line bg-card p-5">
+              <span className="font-mono text-sm text-accent tabular-nums">{String(index + 1).padStart(2, "0")}</span>
+              <h3 className="mt-2 font-medium text-ink">{step.title}</h3>
+              <p className="mt-1 text-sm text-ink-2">{step.text}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section aria-labelledby={HOME_SECTIONS.faq} className="mt-16">
+        <SectionHeading id={HOME_SECTIONS.faq} title="Perguntas frequentes" />
+        <div className="divide-y divide-line rounded-xl border border-line bg-card">
+          {FAQ.map((item) => (
+            <details key={item.question} className="group px-5 py-4">
+              <summary className="cursor-pointer list-none font-medium text-ink marker:hidden">
+                <span className="flex items-center justify-between gap-3">
+                  {item.question}
+                  <span aria-hidden="true" className="text-ink-3 transition-transform duration-200 group-open:rotate-45">
+                    +
+                  </span>
+                </span>
+              </summary>
+              <p className="mt-2 text-ink-2">{item.answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      <section aria-labelledby={HOME_SECTIONS.history} className="mt-16">
+        <SectionHeading id={HOME_SECTIONS.history} title="Histórico" description="Suas últimas análises neste navegador." />
+        <HistoryList />
+      </section>
+      </div>
+    </>
+  );
+}

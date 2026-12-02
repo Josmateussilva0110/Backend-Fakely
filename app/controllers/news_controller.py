@@ -14,10 +14,13 @@ from app.schemas.news_analysis.response import NewsAnalysisResponse, NewsAnalysi
 from app.services.news_analysis_service import NewsAnalysisService
 from app.services.news_service import NewsService
 
+# As notícias guardam o texto enviado pelas pessoas (pode ter dados pessoais) e o id é sequencial:
+# todas as rotas deste recurso são administrativas
 router = APIRouter(
     prefix="/news",
     tags=["news"],
-    responses={422: {"model": ErrorResponse}, 429: {"model": ErrorResponse}},
+    dependencies=[Depends(require_admin_key)],
+    responses={403: {"model": ErrorResponse}, 422: {"model": ErrorResponse}, 429: {"model": ErrorResponse}},
 )
 
 
@@ -37,8 +40,7 @@ def get_news(news_id: int, service: NewsService = Depends(get_news_service)):
 @router.patch(
     "/{news_id}",
     response_model=NewsResponse,
-    dependencies=[Depends(require_admin_key)],
-    responses={403: {"model": ErrorResponse}, 404: {"model": ErrorResponse}},
+    responses={404: {"model": ErrorResponse}},
 )
 def update_news(news_id: int, data: NewsUpdate, service: NewsService = Depends(get_news_service)):
     return service.update(news_id, data)
@@ -47,8 +49,7 @@ def update_news(news_id: int, data: NewsUpdate, service: NewsService = Depends(g
 @router.delete(
     "/{news_id}",
     status_code=status.HTTP_204_NO_CONTENT,
-    dependencies=[Depends(require_admin_key)],
-    responses={403: {"model": ErrorResponse}, 404: {"model": ErrorResponse}},
+    responses={404: {"model": ErrorResponse}},
 )
 def delete_news(news_id: int, service: NewsService = Depends(get_news_service)):
     service.delete(news_id)
@@ -81,5 +82,5 @@ def reanalyze_news(
     service: NewsAnalysisService = Depends(get_news_analysis_service),
 ):
     analysis = service.reanalyze(news_id)
-    response.headers["Location"] = str(request.url_for("get_news_analysis", analysis_id=analysis.id))
+    response.headers["Location"] = str(request.url_for("get_news_analysis", public_id=analysis.public_id))
     return analysis

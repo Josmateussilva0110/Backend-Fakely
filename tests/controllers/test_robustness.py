@@ -9,6 +9,7 @@ import pytest
 from app.core.config import get_settings
 from app.core.dependencies import get_verification_service
 from app.main import app
+from tests.conftest import ADMIN_HEADERS
 from tests.fakes import FakeSearchService, make_outcome, make_result
 
 URL = "/api/v1/news-analyses"
@@ -115,7 +116,7 @@ def test_null_and_invisible_chars_are_never_stored(client, generic_search):
     response = client.post(URL, json={"text": "O governo\x00 vai\u200b taxar o Pix amanhã", "title": "Pix\x00"})
     assert response.status_code == 201
     news = response.json()["news"]
-    stored = client.get(f"/api/v1/news/{news['id']}").json()
+    stored = client.get(f"/api/v1/news/{news['id']}", headers=ADMIN_HEADERS).json()
     assert "\x00" not in stored["text"] and "\u200b" not in stored["text"]
     assert stored["title"] == "Pix"
 
