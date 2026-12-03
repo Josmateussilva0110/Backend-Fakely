@@ -3,7 +3,9 @@ import { useEffect, useRef, useState } from "react";
 import { Link, NavLink } from "react-router";
 import { levelFor } from "../../features/game/lib/progress";
 import { useGame } from "../../features/game/hooks/useGame";
+import { IS_DEMO } from "../../config/env";
 import { HOME_SECTIONS, ROUTES } from "../../config/routes";
+import { DemoBanner } from "../../demo/DemoBanner";
 import { LogoMark } from "../ui/Logo";
 import { ThemeSwitch } from "./ThemeSwitch";
 
@@ -62,6 +64,7 @@ export function AppHeader() {
 
   return (
     <header className="sticky top-0 z-10 border-b border-line bg-card safe-top">
+      {IS_DEMO && <DemoBanner />}
       <div className="mx-auto flex h-16 max-w-5xl items-center gap-4 px-5">
         <Link to={ROUTES.home} onClick={close} className="flex items-center gap-2 rounded-lg pointer-coarse:py-1.5" aria-label="Fakely, página inicial">
           <LogoMark />
