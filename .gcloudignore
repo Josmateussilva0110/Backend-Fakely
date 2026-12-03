@@ -1,0 +1,20 @@
+# Arquivos que o "gcloud run deploy --source" NÃO envia ao Cloud Build.
+# O modelo é baixado dentro da imagem; segredos ficam no Secret Manager, nunca no envio
+.gcloudignore
+.git
+.gitignore
+.venv
+.env
+.env.*
+!.env.example
+**/__pycache__
+.pytest_cache
+.ruff_cache
+.models
+.claude
+tests
+tools
+docs
+scripts
+training
+frontend
