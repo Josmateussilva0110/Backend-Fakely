@@ -16,8 +16,20 @@ SECURITY_HEADERS = {
 
 _settings = get_settings()
 
+
+
+def client_ip(request: Request, forwarded_ip_hops: int) -> str:
+    """IP de quem chamou, para o limite de requisições."""
+    if forwarded_ip_hops:
+        forwarded = [part.strip() for part in request.headers.get("x-forwarded-for", "").split(",") if part.strip()]
+        # O proxy acrescenta o IP real no fim; o que vem antes foi enviado pelo cliente e pode ser forjado
+        if len(forwarded) >= forwarded_ip_hops:
+            return forwarded[-forwarded_ip_hops]
+    return get_remote_address(request)
+
+
 limiter = Limiter(
-    key_func=get_remote_address,
+    key_func=lambda request: client_ip(request, _settings.forwarded_ip_hops),
     storage_uri=_settings.rate_limit_storage_uri,
     enabled=_settings.rate_limit_enabled,
 )

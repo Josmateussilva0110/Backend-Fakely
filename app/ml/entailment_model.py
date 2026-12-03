@@ -10,6 +10,16 @@ from huggingface_hub import hf_hub_download
 from tokenizers import Tokenizer
 
 PAD_TOKEN = "[PAD]"
+CONFIG_FILE = "config.json"
+TOKENIZER_FILE = "tokenizer.json"
+
+
+def download_model_files(repo: str, revision: str, model_file: str, cache_dir: Path) -> dict[str, Path]:
+    """Baixa (ou acha no cache) os arquivos do modelo. Revisão fixa: sempre o mesmo arquivo que foi avaliado."""
+    return {
+        name: Path(hf_hub_download(repo, name, revision=revision, cache_dir=cache_dir))
+        for name in (CONFIG_FILE, TOKENIZER_FILE, model_file)
+    }
 
 
 class EntailmentScorer(Protocol):
@@ -27,16 +37,13 @@ class EntailmentModel:
 
     @classmethod
     def load(cls, repo: str, revision: str, model_file: str, cache_dir: Path, max_tokens: int) -> "EntailmentModel":
-        # Revisão fixa: o arquivo baixado é sempre o mesmo que foi avaliado
-        def download(filename: str) -> Path:
-            return Path(hf_hub_download(repo, filename, revision=revision, cache_dir=cache_dir))
-
-        config = json.loads(download("config.json").read_text(encoding="utf-8"))
+        files = download_model_files(repo, revision, model_file, cache_dir)
+        config = json.loads(files[CONFIG_FILE].read_text(encoding="utf-8"))
         labels = {label.lower(): int(index) for index, label in config["id2label"].items()}
-        tokenizer = Tokenizer.from_file(str(download("tokenizer.json")))
+        tokenizer = Tokenizer.from_file(str(files[TOKENIZER_FILE]))
         tokenizer.enable_truncation(max_tokens)
         tokenizer.enable_padding(pad_id=tokenizer.token_to_id(PAD_TOKEN) or 0, pad_token=PAD_TOKEN)
-        session = ort.InferenceSession(str(download(model_file)), providers=["CPUExecutionProvider"])
+        session = ort.InferenceSession(str(files[model_file]), providers=["CPUExecutionProvider"])
         return cls(session, tokenizer, labels["entailment"])
 
     def entailment(self, premises: list[str], hypothesis: str) -> list[float]:

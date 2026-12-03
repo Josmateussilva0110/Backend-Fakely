@@ -2,7 +2,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BASE_DIR = Path(__file__).resolve().parents[2]
@@ -34,6 +34,10 @@ class Settings(BaseSettings):
     # IPs dos proxies reversos (Nginx, Caddy) autorizados a informar o IP real em X-Forwarded-For.
     # Vazio: o cabeçalho é ignorado (senão qualquer cliente poderia forjar o IP e fugir do limite)
     trusted_proxies: list[str] = []
+    # Plataformas sem IP fixo de proxy (Cloud Run): quantos proxies confiáveis acrescentam IPs no FIM do
+    # X-Forwarded-For. O limite por IP lê a entrada N a partir da direita; o começo é do cliente e pode ser forjado.
+    # 0 ignora o cabeçalho. Use isto OU trusted_proxies, nunca os dois
+    forwarded_ip_hops: int = Field(0, ge=0)
 
     analysis_rules_path: Path = BASE_DIR / "app" / "data" / "analysis_rules.json"
     source_registry_path: Path = BASE_DIR / "app" / "data" / "source_registry.json"
@@ -137,6 +141,13 @@ class Settings(BaseSettings):
 
     analysis_cache_ttl_seconds: int = 3600
     analysis_cache_max_entries: int = 1024
+
+    @model_validator(mode="after")
+    def single_forwarded_ip_source(self) -> "Settings":
+        # Com os dois, o uvicorn já trocaria o IP do cliente e a contagem de saltos leria a entrada errada
+        if self.trusted_proxies and self.forwarded_ip_hops:
+            raise ValueError("Use TRUSTED_PROXIES ou FORWARDED_IP_HOPS, não os dois.")
+        return self
 
     @field_validator("admin_api_key", "google_fact_check_api_key", mode="before")
     @classmethod
