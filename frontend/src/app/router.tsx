@@ -1,16 +1,12 @@
-import { createBrowserRouter, createHashRouter } from "react-router";
-import { IS_DEMO } from "../config/env";
+import { createBrowserRouter } from "react-router";
 import { AppLayout } from "../components/layout/AppLayout";
 import { HomePage } from "../routes/HomePage";
 import { NotFoundPage } from "../routes/NotFoundPage";
 import { RouteError } from "../routes/RouteError";
 import { ROUTES } from "../config/routes";
 
-// Na demonstração a página é estática (sem servidor que devolva o index.html em cada caminho): rotas depois do #
-const createRouter = IS_DEMO ? createHashRouter : createBrowserRouter;
-
 // A home vem no pacote inicial; as outras páginas carregam sob demanda
-export const router = createRouter([
+export const router = createBrowserRouter([
   {
     element: <AppLayout />,
     errorElement: <RouteError />,

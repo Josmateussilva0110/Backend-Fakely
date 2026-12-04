@@ -83,7 +83,139 @@ npm run dev                        # http://localhost:5173
 - `VITE_API_URL` no `frontend/.env` aponta para a API (padrão `http://localhost:8000/api/v1`).
 - A origem do front (`http://localhost:5173`) precisa estar em `CORS_ORIGINS` no `.env` do back-end.
 - Outros comandos: `npm run build` (gera `frontend/dist`), `npm test`, `npm run lint` e `npm run typecheck`.
-- `npm run build:demo` gera `frontend/dist-demo`: o mesmo site com quatro análises reais gravadas, sem API, para publicar como página estática (rotas depois do `#` e um aviso de demonstração no topo). As análises ficam em `frontend/src/demo/fixtures/`.
+- `npm run tunnel` gera o build e o serve em http://localhost:4173, repassando `/api` para a API (veja abaixo).
+
+#### Apresentação: acesso pelo celular com Cloudflare Tunnel
+
+O público abre o sistema rodando no seu computador por um QR code, de qualquer rede (inclusive 4G). O túnel rápido do Cloudflare é gratuito e não precisa de conta.
+
+Os comandos rodam a partir da pasta do projeto (`Backend-Fakely`). Onde Linux e Windows diferem, há um bloco para cada um; no Windows, use o PowerShell.
+
+**1. Instalar as ferramentas (só uma vez)**
+
+Linux (Ubuntu/Debian):
+
+```bash
+curl -L -o /tmp/cloudflared.deb https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64.deb
+sudo dpkg -i /tmp/cloudflared.deb
+sudo apt install qrencode
+```
+
+Windows (PowerShell; feche e abra o terminal depois, para o `cloudflared` entrar no PATH):
+
+```powershell
+winget install --id Cloudflare.cloudflared
+.venv\Scripts\Activate.ps1
+pip install "qrcode[pil]"
+```
+
+No Windows, o QR code é gerado pelo pacote Python `qrcode` (o `qrencode` não tem instalador oficial). Outros sistemas: [instruções do cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/).
+
+**2. Ajustar o `.env` do back-end**
+
+```
+HOST=127.0.0.1
+FORWARDED_IP_HOPS=2
+RATE_LIMIT_CREATE=30/minute
+```
+
+- `FORWARDED_IP_HOPS=2`: o Cloudflare e o `vite preview` acrescentam o IP de quem chamou no `X-Forwarded-For`. Sem isso, a plateia inteira divide o mesmo limite de análises por minuto.
+- `RATE_LIMIT_CREATE` maior: quem está no mesmo Wi-Fi sai pelo mesmo IP público e divide o limite.
+- `HOST=127.0.0.1`: com `FORWARDED_IP_HOPS=2`, um acesso direto pela rede local poderia forjar o IP do limite.
+
+**3. Terminal 1: banco e API**
+
+Linux:
+
+```bash
+source .venv/bin/activate
+docker compose up -d db
+alembic upgrade head
+python -m app
+```
+
+Windows (com o Docker Desktop aberto):
+
+```powershell
+.venv\Scripts\Activate.ps1
+docker compose up -d db
+alembic upgrade head
+python -m app
+```
+
+Espere aparecer `Application startup complete`.
+
+**4. Terminal 2: front-end** (igual nos dois sistemas)
+
+```bash
+cd frontend
+npm run tunnel
+```
+
+Gera o build e o serve em http://127.0.0.1:4173, repassando `/api` para a API.
+
+**5. Terminal 3: túnel** (igual nos dois sistemas)
+
+```bash
+cloudflared tunnel --url http://localhost:4173
+```
+
+Depois de alguns segundos ele mostra um endereço `https://<nome>.trycloudflare.com`. Avisos sobre `ping_group_range`, `ICMP proxy` e `receive buffer size` podem ser ignorados.
+
+**6. Terminal 4: QR code**
+
+Troque `SEU-LINK` pelo endereço mostrado no passo 5. A imagem vai para `docs/apresentacao/qrcode-fakely.png`, pronta para o slide.
+
+Linux:
+
+```bash
+mkdir -p docs/apresentacao
+qrencode -s 20 -m 4 -o docs/apresentacao/qrcode-fakely.png "https://SEU-LINK.trycloudflare.com"
+```
+
+Para conferir direto no terminal (o celular lê da tela): `qrencode -t ANSIUTF8 "https://SEU-LINK.trycloudflare.com"`. Para imprimir grande (banner, cartaz), gere também o vetorial: troque o final do arquivo para `.svg` e acrescente `-t SVG`.
+
+Windows:
+
+```powershell
+.venv\Scripts\Activate.ps1
+New-Item -ItemType Directory -Force docs\apresentacao | Out-Null
+python -c "import qrcode; qrcode.make('https://SEU-LINK.trycloudflare.com', box_size=20, border=4).save('docs/apresentacao/qrcode-fakely.png')"
+```
+
+**7. Testar antes de apresentar**
+
+1. No celular, desligue o Wi-Fi, abra o link pelo 4G e faça uma análise. A primeira demora mais (carrega o modelo NLI).
+2. Opcional, conferir o limite por IP: o comando abaixo envia 31 análises e deve terminar em `429`. Depois disso, o celular pelo 4G precisa continuar conseguindo analisar; se também for bloqueado, o túnel está acrescentando outro IP no caminho e `FORWARDED_IP_HOPS` precisa de ajuste.
+
+   Linux:
+
+   ```bash
+   for i in $(seq 1 31); do curl -s -o /dev/null -w "%{http_code} " -X POST -H "Content-Type: application/json" -d '{"text":"teste de limite de requisicoes do sistema"}' https://SEU-LINK.trycloudflare.com/api/v1/news-analyses; done; echo
+   ```
+
+   Windows:
+
+   ```powershell
+   1..31 | ForEach-Object { try { (Invoke-WebRequest -UseBasicParsing -Method Post -ContentType "application/json" -Body '{"text":"teste de limite de requisicoes do sistema"}' -Uri "https://SEU-LINK.trycloudflare.com/api/v1/news-analyses").StatusCode } catch { [int]$_.Exception.Response.StatusCode } }
+   ```
+
+**8. Encerrar**
+
+`Ctrl+C` nos terminais 3, 2 e 1, nessa ordem, e depois (nos dois sistemas):
+
+```bash
+docker compose stop db
+```
+
+Depois da apresentação, volte `FORWARDED_IP_HOPS=0` e o `RATE_LIMIT_CREATE` original no `.env`.
+
+**Observações**
+
+- O endereço muda toda vez que o `cloudflared` reinicia: gere o QR code no dia, com o túnel já aberto. Por isso `docs/apresentacao/` fica fora do Git.
+- Só `/api` chega à API; `/docs` e `/health` continuam acessíveis só na sua máquina. O `vite preview` só aceita o host `*.trycloudflare.com` (e `localhost`).
+- O túnel rápido aceita até 200 requisições simultâneas e não tem garantia de disponibilidade.
+- O modelo roda na CPU, uma inferência por vez: com muita gente ao mesmo tempo, as análises entram em fila.
 
 ### 6. Testes
 

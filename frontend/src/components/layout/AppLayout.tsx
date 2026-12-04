@@ -3,7 +3,7 @@ import type { MouseEvent } from "react";
 import { Toaster } from "../ui/Toaster";
 import { AppHeader } from "./AppHeader";
 
-// Move o foco sem mexer no endereço: com rotas depois do # (demonstração), "#conteudo" viraria uma rota
+// Move o foco sem mexer no endereço (o link "#conteudo" não entra no histórico)
 function skipToContent(event: MouseEvent<HTMLAnchorElement>) {
   event.preventDefault();
   const main = document.getElementById("conteudo");

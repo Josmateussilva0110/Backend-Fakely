@@ -59,3 +59,6 @@ logs/
 # --- Sistema operacional ---
 .DS_Store
 Thumbs.db
+
+# --- QR code da apresentação (o link do túnel muda a cada execução) ---
+docs/apresentacao/
