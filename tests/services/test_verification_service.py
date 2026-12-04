@@ -1,8 +1,12 @@
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from datetime import date
 
 import pytest
 
+from app.core.exceptions import ServiceUnavailableError
 from app.models.news_analysis_model import Classification, Intent, VerificationStatus
 from app.services.verification_service import VERIFICATION_DISABLED_NOTICE
 from tests.conftest import NEUTRAL_TEXT, SENSATIONAL_TEXT
@@ -206,3 +210,71 @@ def test_decided_whole_claim_is_not_replaced_by_a_part(make_verification_service
     report = make_verification_service(search).verify(PT_TEXT)
     assert report.classification == Classification.LIKELY_TRUE
     assert len(search.claims) == 1
+
+
+class BlockingSearchService(FakeSearchService):
+    """Segura a busca até o teste liberar, para simular análises ao mesmo tempo."""
+
+    def __init__(self, outcome):
+        super().__init__(outcome)
+        self.started = threading.Event()
+        self.release = threading.Event()
+
+    def search(self, claim, title=None, reference_date=None):
+        self.started.set()
+        assert self.release.wait(timeout=5)
+        return super().search(claim, title, reference_date)
+
+
+def test_same_text_at_the_same_time_is_analyzed_once(make_verification_service, verification_config):
+    search = BlockingSearchService(make_outcome(verification_config, {"lupa": [LUPA_FALSE]}))
+    service = make_verification_service(search)
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        futures = [pool.submit(service.verify, TEXT, TITLE) for _ in range(3)]
+        assert search.started.wait(timeout=5)
+        time.sleep(0.1)
+        search.release.set()
+        reports = [future.result(timeout=5) for future in futures]
+    assert search.calls == 1
+    assert all(report.classification == reports[0].classification for report in reports)
+
+
+def test_new_analysis_is_refused_when_all_slots_are_busy(make_verification_service, verification_config):
+    search = BlockingSearchService(make_outcome(verification_config, {"lupa": [LUPA_FALSE]}))
+    service = make_verification_service(search, analysis_max_concurrent=1, analysis_queue_timeout_seconds=0)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        running = pool.submit(service.verify, TEXT, TITLE)
+        assert search.started.wait(timeout=5)
+        with pytest.raises(ServiceUnavailableError):
+            service.verify("Outra mensagem: a vacina da gripe causa a doença, diz médico famoso.")
+        search.release.set()
+        running.result(timeout=5)
+    # O que já está no cache continua saindo, mesmo com as vagas ocupadas
+    search.release.clear()
+    assert service.verify(TEXT, title=TITLE).classification == Classification.LIKELY_FALSE
+
+
+@pytest.mark.parametrize(("partial_ttl", "expected_calls"), [(0, 2), (600, 1)])
+def test_partial_result_is_cached_only_with_short_ttl(
+    make_verification_service, verification_config, partial_ttl, expected_calls
+):
+    outcome = make_outcome(verification_config, {"lupa": [LUPA_FALSE]}, failed=("Folha de S.Paulo",))
+    search = FakeSearchService(outcome)
+    service = make_verification_service(search, analysis_cache_partial_ttl_seconds=partial_ttl)
+    service.verify(TEXT, title=TITLE)
+    assert service.verify(TEXT, title=TITLE).verification_status == VerificationStatus.PARTIAL
+    assert search.calls == expected_calls
+
+
+def test_waiting_for_same_analysis_gives_up_after_timeout(make_verification_service, verification_config):
+    search = BlockingSearchService(make_outcome(verification_config, {"lupa": [LUPA_FALSE]}))
+    service = make_verification_service(search, analysis_wait_timeout_seconds=0.1)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        leader = pool.submit(service.verify, TEXT, TITLE)
+        assert search.started.wait(timeout=5)
+        with pytest.raises(ServiceUnavailableError):
+            service.verify(TEXT, title=TITLE)
+        search.release.set()
+        # A primeira continua e preenche o cache
+        leader.result(timeout=5)
+    assert search.calls == 1

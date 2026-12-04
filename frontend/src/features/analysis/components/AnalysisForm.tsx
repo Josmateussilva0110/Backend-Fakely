@@ -2,6 +2,7 @@ import { FileText, Link2 } from "lucide-react";
 import { useId, useState, type FormEvent, type KeyboardEvent } from "react";
 import { MAX_TEXT_LENGTH } from "../../../config/constants";
 import { buttonClass } from "../../../components/ui/button";
+import { ANALYSIS_EXAMPLES, type AnalysisExample } from "../data/examples";
 import { parseAnalysisInput, type InputMode } from "../schemas/analysisForm";
 import type { NewsAnalysisCreate } from "../types";
 
@@ -41,6 +42,19 @@ export function AnalysisForm({ onSubmit, submitting, serverError }: Props) {
 
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) submit();
+  }
+
+  // Preenche o campo e envia direto; com o cache aquecido (veja data/examples.ts) a resposta é imediata
+  function submitExample(example: AnalysisExample) {
+    setMode("text");
+    setValues((current) => ({ ...current, text: example.text }));
+    const parsed = parseAnalysisInput("text", example.text);
+    if ("error" in parsed) {
+      setError(parsed.error);
+      return;
+    }
+    setError(null);
+    onSubmit(parsed.data, "text");
   }
 
   function selectMode(next: InputMode) {
@@ -123,6 +137,27 @@ export function AnalysisForm({ onSubmit, submitting, serverError }: Props) {
             Analisar
           </button>
         </div>
+      </div>
+
+      <div
+        role="group"
+        aria-labelledby={`${id}-examples`}
+        className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4"
+      >
+        <span id={`${id}-examples`} className="text-sm text-ink-3">
+          Sem nada em mãos? Analise um exemplo:
+        </span>
+        {ANALYSIS_EXAMPLES.map((example) => (
+          <button
+            key={example.label}
+            type="button"
+            disabled={submitting}
+            onClick={() => submitExample(example)}
+            className={buttonClass("secondary", "md")}
+          >
+            {example.label}
+          </button>
+        ))}
       </div>
     </form>
   );

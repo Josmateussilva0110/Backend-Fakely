@@ -116,12 +116,18 @@ No Windows, o QR code é gerado pelo pacote Python `qrcode` (o `qrencode` não t
 ```
 HOST=127.0.0.1
 FORWARDED_IP_HOPS=2
-RATE_LIMIT_CREATE=30/minute
+RATE_LIMIT_CREATE=120/minute
+ANALYSIS_CACHE_TTL_SECONDS=14400
+ANALYSIS_CACHE_PARTIAL_TTL_SECONDS=300
 ```
 
 - `FORWARDED_IP_HOPS=2`: o Cloudflare e o `vite preview` acrescentam o IP de quem chamou no `X-Forwarded-For`. Sem isso, a plateia inteira divide o mesmo limite de análises por minuto.
-- `RATE_LIMIT_CREATE` maior: quem está no mesmo Wi-Fi sai pelo mesmo IP público e divide o limite.
+- `RATE_LIMIT_CREATE` maior: quem está no mesmo Wi-Fi sai pelo mesmo IP público e divide o limite, inclusive para os exemplos que vêm do cache. A proteção da CPU fica com o limite de análises simultâneas (abaixo).
 - `HOST=127.0.0.1`: com `FORWARDED_IP_HOPS=2`, um acesso direto pela rede local poderia forjar o IP do limite.
+- `ANALYSIS_CACHE_TTL_SECONDS=14400`: a mesma análise fica 4 h no cache e responde em menos de 1 s.
+- `ANALYSIS_CACHE_PARTIAL_TTL_SECONDS=300`: resultado com algum site fora do ar (ou que estourou o tempo sob carga) também fica no cache, por 5 min (por padrão não fica, e cada clique refaria a análise).
+
+Com muita gente ao mesmo tempo, a API calcula no máximo `ANALYSIS_MAX_CONCURRENT` análises novas (3) e as outras esperam uma vaga por até `ANALYSIS_QUEUE_TIMEOUT_SECONDS` (10 s). Depois disso, a pessoa vê "Muita gente analisando agora. Tente de novo em alguns segundos." em vez de uma tela parada. Pedidos com o mesmo texto ao mesmo tempo viram uma análise só (quem espera desiste com a mesma mensagem depois de `ANALYSIS_WAIT_TIMEOUT_SECONDS`, 45 s), e o que já está no cache sai na hora, mesmo com as vagas ocupadas.
 
 **3. Terminal 1: banco e API**
 
@@ -185,19 +191,20 @@ python -c "import qrcode; qrcode.make('https://SEU-LINK.trycloudflare.com', box_
 
 **7. Testar antes de apresentar**
 
-1. No celular, desligue o Wi-Fi, abra o link pelo 4G e faça uma análise. A primeira demora mais (carrega o modelo NLI).
-2. Opcional, conferir o limite por IP: o comando abaixo envia 31 análises e deve terminar em `429`. Depois disso, o celular pelo 4G precisa continuar conseguindo analisar; se também for bloqueado, o túnel está acrescentando outro IP no caminho e `FORWARDED_IP_HOPS` precisa de ajuste.
+1. Pré-aqueça os exemplos: abra o link e clique em cada botão de "Teste um exemplo" (os textos ficam em `frontend/src/features/analysis/data/examples.ts`). A primeira vez leva alguns segundos; depois, quem clicar recebe o resultado na hora. Se um exemplo voltar com algum site fora do ar, ele fica só 5 min no cache: clique de novo pouco antes de mostrar o QR code.
+2. No celular, desligue o Wi-Fi, abra o link pelo 4G e faça uma análise. A primeira demora mais (carrega o modelo NLI).
+3. Opcional, conferir o limite por IP: o comando abaixo envia 121 análises e deve terminar em `429`. Depois disso, o celular pelo 4G precisa continuar conseguindo analisar; se também for bloqueado, o túnel está acrescentando outro IP no caminho e `FORWARDED_IP_HOPS` precisa de ajuste.
 
    Linux:
 
    ```bash
-   for i in $(seq 1 31); do curl -s -o /dev/null -w "%{http_code} " -X POST -H "Content-Type: application/json" -d '{"text":"teste de limite de requisicoes do sistema"}' https://SEU-LINK.trycloudflare.com/api/v1/news-analyses; done; echo
+   for i in $(seq 1 121); do curl -s -o /dev/null -w "%{http_code} " -X POST -H "Content-Type: application/json" -d '{"text":"teste de limite de requisicoes do sistema"}' https://SEU-LINK.trycloudflare.com/api/v1/news-analyses; done; echo
    ```
 
    Windows:
 
    ```powershell
-   1..31 | ForEach-Object { try { (Invoke-WebRequest -UseBasicParsing -Method Post -ContentType "application/json" -Body '{"text":"teste de limite de requisicoes do sistema"}' -Uri "https://SEU-LINK.trycloudflare.com/api/v1/news-analyses").StatusCode } catch { [int]$_.Exception.Response.StatusCode } }
+   1..121 | ForEach-Object { try { (Invoke-WebRequest -UseBasicParsing -Method Post -ContentType "application/json" -Body '{"text":"teste de limite de requisicoes do sistema"}' -Uri "https://SEU-LINK.trycloudflare.com/api/v1/news-analyses").StatusCode } catch { [int]$_.Exception.Response.StatusCode } }
    ```
 
 **8. Encerrar**
@@ -208,14 +215,14 @@ python -c "import qrcode; qrcode.make('https://SEU-LINK.trycloudflare.com', box_
 docker compose stop db
 ```
 
-Depois da apresentação, volte `FORWARDED_IP_HOPS=0` e o `RATE_LIMIT_CREATE` original no `.env`.
+Depois da apresentação, volte `FORWARDED_IP_HOPS=0`, o `RATE_LIMIT_CREATE` e o `ANALYSIS_CACHE_TTL_SECONDS` originais e `ANALYSIS_CACHE_PARTIAL_TTL_SECONDS=0` no `.env`.
 
 **Observações**
 
 - O endereço muda toda vez que o `cloudflared` reinicia: gere o QR code no dia, com o túnel já aberto. Por isso `docs/apresentacao/` fica fora do Git.
 - Só `/api` chega à API; `/docs` e `/health` continuam acessíveis só na sua máquina. O `vite preview` só aceita o host `*.trycloudflare.com` (e `localhost`).
 - O túnel rápido aceita até 200 requisições simultâneas e não tem garantia de disponibilidade.
-- O modelo roda na CPU, uma inferência por vez: com muita gente ao mesmo tempo, as análises entram em fila.
+- O modelo roda na CPU, uma inferência por vez: com muita gente ao mesmo tempo, as análises novas entram em fila (veja o passo 2). Incentive a plateia a começar pelos exemplos.
 
 ### 6. Testes
 
