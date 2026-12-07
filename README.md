@@ -24,9 +24,9 @@ pip install -r requirements-dev.txt
 Windows (PowerShell):
 
 ```powershell
-py -3.12 -m venv .venv
+python -m venv .venv
 .venv\Scripts\Activate.ps1
-pip install -r requirements-dev.txt
+python -m pip install -r requirements-dev.txt
 ```
 
 - Ative o venv em **todo terminal novo**: o prompt passa a mostrar `(.venv)`.
