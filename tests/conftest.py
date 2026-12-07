@@ -25,7 +25,7 @@ from sqlalchemy.pool import StaticPool  # noqa: E402
 from app.core.config import get_settings  # noqa: E402
 from app.database.session import Base, enable_sqlite_foreign_keys, get_db  # noqa: E402
 from app.main import app  # noqa: E402
-from app.models import evidence_model, news_analysis_model, news_model  # noqa: E402,F401
+from app.models import evidence_model, feed_item_model, news_analysis_model, news_model  # noqa: E402,F401
 from app.services.analysis_rules_service import load_analysis_rules  # noqa: E402
 from app.services.evidence_service import EvidenceService  # noqa: E402
 from app.services.source_registry_service import load_source_registry  # noqa: E402

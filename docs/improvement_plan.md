@@ -120,7 +120,7 @@ Correção do erro grave achado nas distorções. "N mortos/mortes/óbitos", "ma
 | Escolher as palavras-chave pela raridade (IDF) calculada num corpus externo do português, e manter números ("50%", "27 anos") | Hoje entram palavras genéricas ("presidente", "estados", "comitê"); a raridade vem da língua, não dos casos |
 | Fazer mais de uma consulta por fonte (nomes + verbo principal; substantivos da frase) | Já testado: a busca subiu de 71% para 75%, mas trouxe 1 erro grave. Reavaliar junto com as travas atuais |
 | Lematizar ("morreu" → "morrer", "taxado" → "taxar") com o spaCy, que já está no projeto | Aproxima variações da mesma palavra em qualquer frase |
-| Fontes para notícias verdadeiras: índice local do RSS da Agência Brasil (licença CC). **Wikipedia/Wikimedia: não usar (decisão de 30/11/2026)** | Só 22% das verdadeiras são reconhecidas |
+| Fontes para notícias verdadeiras: índice local do RSS da Agência Brasil (termos da EBC: republicação gratuita citando a fonte; uso comercial pede licença). Feito em 07/12/2026, com Folha e Poder360 (veja "Índice local dos feeds RSS"). **Wikipedia/Wikimedia: não usar (decisão de 30/11/2026)** | Só 22% das verdadeiras são reconhecidas |
 
 **Meta:** o resultado certo vir na busca em 75% dos casos da validação (hoje 69%).
 
@@ -425,6 +425,28 @@ Por que os 126 positivos não ligam hoje: trava de nomes 61, sem nota do modelo 
 - Leitura: com 126 positivos, **todos em notícias falsas**, o classificador aprende "assunto de boato", não "mesma alegação". Descartado pela regra de zero erro grave; nada foi integrado ao app.
 - Scripts do experimento ficaram fora do repositório (ambiente separado com PyTorch).
 
+## Índice local dos feeds RSS (07/12/2026)
+
+Veículos sem API de busca entram por um índice local: a API lê os feeds RSS a cada 30 minutos e guarda só título, link e data de cada notícia (tabela `feed_items`). A busca nesses veículos é feita no índice, com a mesma regra dos sites (todas as palavras-chave, cada uma pelo começo), em cerca de 0,01 s e sem depender da rede.
+
+Feeds conferidos (robots.txt e termos de uso) em 07/12/2026:
+
+| Feed | Situação | Motivo |
+|---|---|---|
+| Agência Brasil | entra | Termos permitem republicar citando a fonte |
+| Folha de S.Paulo | entra | Termos não proíbem robôs; proíbem só reproduzir o conteúdo, e o índice guarda só o título |
+| Poder360 | entra | Termos não proíbem robôs; pedem autorização só para reproduzir textos, fotos e vídeos |
+| CNN Brasil | fora | Termos proíbem reproduzir o conteúdo, mesmo em parte |
+| O Globo, UOL, Metrópoles, Estadão | fora | Termos proíbem robôs ou coleta automatizada (o feed do Estadão também está parado desde junho) |
+| g1 | fora | Sem termos do site, só dos serviços com login; o O Globo, do mesmo grupo, proíbe robôs |
+| BBC Brasil | fora | Termos proíbem extrair metadados (títulos) do feed; uso por empresa exige licença |
+
+Medição: mesmo cache de buscas, base rodada de novo offline (uma busca da Folha que falhara na primeira rodada foi gravada na segunda e mudaria a comparação). **Nenhum número mudou** em treino (33 de 157 verificáveis), validação (12 de 68), fora do tempo (49 de 120; sem a fonte de origem, 13 de 120) e distorções, com 0 erro grave em todos. Era o esperado: os casos são de outubro e novembro, antes de o índice existir. A medição só confirma que os feeds não pioram nada.
+
+- **O ganho só pode ser medido com casos novos** (regra 3): notícias de dezembro em diante, coletadas depois de o índice estar acumulando, rotuladas antes de rodar e tiradas de fontes que o sistema não consulta (a Agência Brasil não serve mais de origem das verdadeiras).
+- Limitações: o índice só conhece o que foi publicado com a API no ar (os feeds cobrem de 1,5 h a 14 h); exige todas as palavras-chave, como a busca nos sites ("conquista" não acha "fatura").
+- Nesta máquina (07/12/2026), a Veja responde 403 em toda busca: `test_serious_errors` falha por "busca sem gravação" até a Veja voltar ou sair da configuração. Com as fontes de feed, o cache da avaliação precisa ser gravado de novo uma vez (`--split all` e `--split all --event-date`).
+
 ## Preparação para a entrega: qualquer texto (01/12/2026)
 
 Bateria permanente em `tests/controllers/test_robustness.py`: 35 textos que um usuário pode colar (emojis, só link, HTML, formatação do WhatsApp, corrente encaminhada, outras línguas, caracteres invisíveis e de controle, texto no limite de 100 mil caracteres, piada, receita) e 13 entradas inválidas. Nenhum 500; inválidas saem com 422 no formato único. A mesma bateria rodou no pipeline real (spaCy, NLI e buscas de verdade).
@@ -457,7 +479,7 @@ Estimativa cautelosa, se as fases 1 a 3 baterem as metas na validação: acerto 
 | Classificador (regressão logística) no lugar dos limiares | Empatou nas reportagens; nas checagens, precisão de 50% a 60% × 88% das regras | Falta um sinal de "mesmo boato"; as características são lexicais |
 | Similaridade semântica (paraphrase-multilingual-MiniLM-L12-v2) | Separa um pouco (mediana 0,67 × 0,53), mas dá 0,92 para "Faustão furou fila" × "conseguiu o transplante" | Ligaria quase tantas checagens erradas quanto certas |
 | Resumo da checagem na conferência de nomes e na relevância | 1 erro grave na validação | Ficou só na nota do modelo |
-| Poder360 como fonte | API leva cerca de 20 s por consulta | Acima do limite de 12 s da verificação |
+| Poder360 como fonte (pela API) | API leva cerca de 20 s por consulta | Acima do limite de 12 s da verificação. Voltou em 07/12/2026 pelo feed RSS, no índice local |
 | Classificador "mesma alegação" sobre o NLI congelado (fase 3, 02/12/2026) | AUC 0,84 nos pares; até 15 certos sem erro, mas instável | Erros com nota > 0,95 em boatos antigos de notícias verdadeiras (erro grave); ajuste fino completo inviável na CPU |
 | Wikipedia como fonte (pelo api.wikimedia.org) | Cliente chegou a ser escrito e testado em 30/11/2026, mas não foi medido | Decisão do usuário: não usar a Wikimedia. Código removido |
 
@@ -483,3 +505,4 @@ Estimativa cautelosa, se as fases 1 a 3 baterem as metas na validação: acerto 
 | 02/12/2026 | 3 | Classificador "mesma alegação" sobre o NLI congelado (validação cruzada por caso nos 571 pares de checagem): AUC 0,84, até 15 certos sem erro contra 9 certos e 1 errado hoje, mas os erros seguintes são boatos antigos ligados a notícias verdadeiras. Não integrado | 34% | 36% | — | não (risco de erro grave) |
 | 02/12/2026 | 2.0 / 3 | Busca progressiva (até 3 consultas com uma palavra a menos quando nenhuma manchete cita a frase). Busca achou o certo no treino 72% → 75%; verificáveis: treino sem data igual (39), com data 53 → 55; validação e 2026 iguais (busca 71% → 71%) | 34% | 36% | 0 / 0 / 1 / 0 | não (só o treino subiu) |
 | 02/12/2026 | 0 | Lote 2 do conjunto fora do tempo (30 verdadeiras da Agência Brasil, 30 falsas da AFP/Comprova via Google Fact Check) + 12 distorções + avaliação sem a fonte de origem. Sem a fonte de origem, falsas certas caem de 18 e 21 para 1 em cada lote; distorções: 1 erro grave (número de mortos) | 34% | 36% | 0 / 0 / 1 / 0 / dist. 1 | sim (medição) |
+| 07/12/2026 | 1 | Índice local dos feeds RSS (Agência Brasil, Folha, Poder360). Medido no Windows, com a Veja fora do ar (403) e cache novo, por isso a base é outra (30% / 31%). Nenhum número mudou em nenhum grupo: os casos são anteriores ao índice. O ganho depende de casos de dezembro em diante | 30% | 31% | 0 / 0 / — / 0 / dist. 0 | sim (sem perda; ganho a medir) |

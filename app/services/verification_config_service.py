@@ -10,7 +10,8 @@ from pydantic import BaseModel, ConfigDict, HttpUrl, field_validator
 from app.services.text_processing_service import normalize_text
 
 Verdict = Literal["false", "true"]
-SearchClientType = Literal["wordpress", "folha", "google_fact_check"]
+# feed_index: o feed RSS do veículo (search_url) é lido de tempos em tempos e a busca é no índice local
+SearchClientType = Literal["wordpress", "folha", "google_fact_check", "feed_index"]
 # keywords: palavras-chave (busca dos sites exige todas); sentence: a afirmação inteira (busca por semelhança)
 QueryMode = Literal["keywords", "sentence"]
 

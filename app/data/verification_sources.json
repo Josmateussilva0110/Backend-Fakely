@@ -49,6 +49,30 @@
       "allowed_domains": ["factchecktools.googleapis.com"],
       "default_verdict": null,
       "query": "sentence"
+    },
+    {
+      "key": "agencia_brasil",
+      "name": "Agência Brasil",
+      "client": "feed_index",
+      "search_url": "https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml",
+      "allowed_domains": ["agenciabrasil.ebc.com.br"],
+      "default_verdict": null
+    },
+    {
+      "key": "folha_rss",
+      "name": "Folha de S.Paulo (RSS)",
+      "client": "feed_index",
+      "search_url": "https://feeds.folha.uol.com.br/emcimadahora/rss091.xml",
+      "allowed_domains": ["folha.uol.com.br"],
+      "default_verdict": null
+    },
+    {
+      "key": "poder360",
+      "name": "Poder360",
+      "client": "feed_index",
+      "search_url": "https://www.poder360.com.br/feed/",
+      "allowed_domains": ["poder360.com.br"],
+      "default_verdict": null
     }
   ],
   "verdict_patterns": {
