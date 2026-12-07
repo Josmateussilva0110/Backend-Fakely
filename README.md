@@ -24,9 +24,9 @@ pip install -r requirements-dev.txt
 Windows (PowerShell):
 
 ```powershell
-py -3.12 -m venv .venv
+python -m venv .venv
 .venv\Scripts\Activate.ps1
-pip install -r requirements-dev.txt
+python -m pip install -r requirements-dev.txt
 ```
 
 - Ative o venv em **todo terminal novo**: o prompt passa a mostrar `(.venv)`.
@@ -64,6 +64,14 @@ python -m app
 ```
 
 Na primeira execução, a API baixa o modelo de inferência textual (~1,1 GB) para `.models/`. Para rodar sem ele, defina `NLI_ENABLED=false` no `.env`.
+
+Enquanto roda, a API lê a cada 30 minutos (`FEED_INDEX_REFRESH_MINUTES`) os feeds RSS da Agência Brasil, da Folha e do Poder360 e guarda título, link e data de cada notícia na tabela `feed_items`. A busca nesses veículos é feita nesse índice local. Os feeds trazem só as últimas notícias, então o índice começa vazio e cresce enquanto a API fica no ar. Para atualizar sem subir a API (primeira carga ou agendamento no sistema):
+
+```bash
+python -m app.refresh_feeds
+```
+
+Só entram feeds cujo robots.txt e termos de uso permitem a leitura por programas (conferidos em 07/12/2026). Ficaram de fora O Globo, g1, UOL, Metrópoles e Estadão (os termos proíbem robôs ou coleta automatizada), BBC (os termos proíbem extrair títulos do feed) e CNN Brasil (os termos proíbem reproduzir o conteúdo, mesmo em parte).
 
 - API: http://localhost:8000/api/v1
 - Documentação: http://localhost:8000/docs
@@ -106,7 +114,7 @@ Windows (PowerShell; feche e abra o terminal depois, para o `cloudflared` entrar
 ```powershell
 winget install --id Cloudflare.cloudflared
 .venv\Scripts\Activate.ps1
-pip install "qrcode[pil]"
+python -m pip  install "qrcode[pil]"
 ```
 
 No Windows, o QR code é gerado pelo pacote Python `qrcode` (o `qrencode` não tem instalador oficial). Outros sistemas: [instruções do cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/).

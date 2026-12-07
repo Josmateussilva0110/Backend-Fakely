@@ -11,6 +11,8 @@ export const FACT_CHECKERS: FactChecker[] = [
   { name: "Agência Pública", domain: "apublica.org", description: "Agência de jornalismo investigativo" },
   { name: "Folha de S.Paulo", domain: "folha.uol.com.br", description: "Jornal diário" },
   { name: "Veja", domain: "veja.abril.com.br", description: "Revista semanal de notícias" },
+  { name: "Agência Brasil", domain: "agenciabrasil.ebc.com.br", description: "Agência pública de notícias" },
+  { name: "Poder360", domain: "poder360.com.br", description: "Jornal digital de política" },
 ];
 
 export function factCheckSearchUrl(domain: string, topic: string): string {

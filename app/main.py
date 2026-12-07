@@ -13,7 +13,8 @@ from app.controllers.router import api_router
 from app.core.config import Settings, get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.security import add_security_headers, limiter
-from app.database.session import get_db
+from app.database.session import SessionFactory, SessionLocal, get_db
+from app.integrations.search_client import HttpFetcher
 from app.integrations.web_page_client import WebPageClient
 from app.ml.entailment_model import EntailmentModel
 from app.ml.part_of_speech_tagger import PartOfSpeechTagger
@@ -21,6 +22,7 @@ from app.services.analysis_rules_service import load_analysis_rules
 from app.services.content_extraction_service import ContentExtractionService
 from app.services.evidence_search_service import EvidenceSearchService
 from app.services.evidence_service import EvidenceService
+from app.services.feed_index_service import FeedIngestionService, FeedRefresher, build_feed_sources
 from app.services.source_registry_service import SourceRegistry, load_source_registry
 from app.services.verification_config_service import load_verification_config
 from app.services.verification_service import VerificationService
@@ -31,9 +33,17 @@ logging.getLogger("httpx").setLevel(logging.WARNING)
 logger = logging.getLogger("app")
 
 
-def log_startup_banner(settings: Settings, verification_service: VerificationService) -> None:
+def log_startup_banner(
+    settings: Settings, verification_service: VerificationService, feed_refresher: FeedRefresher | None = None
+) -> None:
     base_url = f"http://{settings.host}:{settings.port}"
     search = verification_service.search_service
+    feeds = (
+        f"{', '.join(s.config.name for s in feed_refresher.ingestion.sources)} "
+        f"(a cada {settings.feed_index_refresh_minutes:g} min)"
+        if feed_refresher
+        else "desativados"
+    )
     lines = [
         f"{settings.app_name} rodando",
         f"Endereço:     {base_url}",
@@ -42,6 +52,7 @@ def log_startup_banner(settings: Settings, verification_service: VerificationSer
         f"Docs:         {base_url}/docs" if settings.docs_enabled else "Docs:         desativada",
         f"Ambiente:     {settings.environment}",
         f"Busca:        {', '.join(search.provider_names) if search else 'desativada'}",
+        f"Feeds RSS:    {feeds}",
         f"Leitura URL:  {'ativada' if settings.page_fetch_enabled else 'desativada'}",
         f"Modelo NLI:   {'ativado' if verification_service.entailment_enabled else 'desativado'}",
         f"Gramática:    {'ativada' if search and search.tagger else 'desativada'}",
@@ -83,7 +94,10 @@ def load_part_of_speech_tagger(settings: Settings) -> PartOfSpeechTagger | None:
 
 
 def build_verification_service(
-    settings: Settings, registry: SourceRegistry, http_client: httpx.Client
+    settings: Settings,
+    registry: SourceRegistry,
+    http_client: httpx.Client,
+    session_factory: SessionFactory | None = SessionLocal,
 ) -> VerificationService:
     rules = load_analysis_rules(settings.analysis_rules_path)
     if not settings.verification_enabled:
@@ -104,6 +118,7 @@ def build_verification_service(
             tagger=tagger,
             generic_terms=rules.generic_terms,
             fact_verb_stems=rules.fact_verb_stems,
+            session_factory=session_factory,
         ),
         evidence_service=EvidenceService(
             settings,
@@ -115,6 +130,18 @@ def build_verification_service(
             broad_names=rules.broad_names | rules.generic_terms,
         ),
     )
+
+
+def build_feed_refresher(settings: Settings, http_client: httpx.Client) -> FeedRefresher | None:
+    """Atualização periódica do índice dos feeds RSS; None sem busca, com o índice desligado ou sem feeds."""
+    if not settings.verification_enabled or not settings.feed_index_enabled:
+        return None
+    config = load_verification_config(settings.verification_sources_path)
+    sources = build_feed_sources(config, HttpFetcher(http_client, settings.verification_max_response_bytes))
+    if not sources:
+        return None
+    ingestion = FeedIngestionService(settings, sources, SessionLocal)
+    return FeedRefresher(ingestion, settings.feed_index_refresh_minutes)
 
 
 def build_content_extraction_service(settings: Settings, http_client: httpx.Client) -> ContentExtractionService:
@@ -143,8 +170,14 @@ async def lifespan(app: FastAPI):
     verification_service = build_verification_service(settings, registry, http_client)
     app.state.verification_service = verification_service
     app.state.content_extraction_service = build_content_extraction_service(settings, http_client)
-    log_startup_banner(settings, verification_service)
+    feed_refresher = build_feed_refresher(settings, http_client)
+    log_startup_banner(settings, verification_service, feed_refresher)
+    # Em segundo plano: a primeira leitura dos feeds não atrasa a partida
+    if feed_refresher is not None:
+        feed_refresher.start()
     yield
+    if feed_refresher is not None:
+        feed_refresher.stop()
     verification_service.close()
     http_client.close()
 

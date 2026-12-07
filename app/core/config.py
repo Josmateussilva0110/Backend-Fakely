@@ -109,6 +109,13 @@ class Settings(BaseSettings):
     # Confiança alta: ao menos N fontes independentes concordam, nenhuma discorda e todas responderam
     confidence_high_min_sources: int = 2
 
+    # Índice local dos feeds RSS (fontes "feed_index" em verification_sources.json). Guarda só título, link
+    # e data. Os feeds menores trazem ~10 notícias (1 a 7 h): lidos a cada 30 min, nada se perde
+    feed_index_enabled: bool = True
+    feed_index_refresh_minutes: float = Field(30.0, gt=0)
+    # Notícias mais antigas que isso saem do índice; igual à janela em que uma reportagem sustenta a afirmação
+    feed_index_retention_days: int = Field(730, ge=1)
+
     # Inferência textual (NLI): decide quando uma reportagem sustenta a afirmação.
     # Desligado, volta a valer só a semelhança de palavras (decision_min_relevance)
     nli_enabled: bool = True

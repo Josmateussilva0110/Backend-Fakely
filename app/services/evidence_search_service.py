@@ -10,11 +10,13 @@ from typing import Literal
 import httpx
 
 from app.core.config import Settings
+from app.database.session import SessionFactory
 from app.integrations.folha_search_client import FolhaSearchClient
 from app.integrations.google_fact_check_client import GoogleFactCheckClient
 from app.integrations.search_client import HttpFetcher, Period, SearchClient, SearchError, SearchResult
 from app.integrations.wordpress_search_client import WordpressSearchClient
 from app.ml.part_of_speech_tagger import WordTagger
+from app.services.feed_index_service import FEED_INDEX_CLIENT, FeedIndexSearchClient
 from app.services.text_processing_service import WORD_PATTERN, is_acronym, is_shouting, normalize_text, tokenize
 from app.services.verification_config_service import VerificationConfig, VerificationSourceConfig
 
@@ -111,24 +113,33 @@ class EvidenceSearchService:
         tagger: WordTagger | None = None,
         generic_terms: frozenset[str] = frozenset(),
         fact_verb_stems: frozenset[str] = frozenset(),
+        session_factory: SessionFactory | None = None,
     ) -> "EvidenceSearchService":
         fetcher = HttpFetcher(http_client, settings.verification_max_response_bytes)
         providers = []
         for source in config.sources:
-            client = cls._build_client(settings, source, fetcher)
+            client = cls._build_client(settings, source, fetcher, session_factory)
             if client is not None:
                 providers.append(SearchProvider(source, client))
         return cls(settings, stopwords, providers, acronyms, tagger, generic_terms, fact_verb_stems)
 
     @staticmethod
     def _build_client(
-        settings: Settings, source: VerificationSourceConfig, fetcher: HttpFetcher
+        settings: Settings,
+        source: VerificationSourceConfig,
+        fetcher: HttpFetcher,
+        session_factory: SessionFactory | None = None,
     ) -> SearchClient | None:
         url, domains = str(source.search_url), source.allowed_domains
         if source.client == "wordpress":
             return WordpressSearchClient(fetcher, url, domains, source.rating_categories)
         if source.client == "folha":
             return FolhaSearchClient(fetcher, url, domains)
+        if source.client == FEED_INDEX_CLIENT:
+            # Sem banco (ou com o índice desligado) o veículo fica de fora, como a Google sem chave
+            if not settings.feed_index_enabled or session_factory is None:
+                return None
+            return FeedIndexSearchClient(session_factory, source.key)
         # Google Fact Check só é usado quando há chave configurada
         if settings.google_fact_check_api_key is None:
             return None

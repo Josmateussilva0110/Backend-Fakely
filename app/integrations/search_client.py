@@ -1,5 +1,6 @@
 """Contrato e utilitários HTTP comuns aos clientes de busca dos sites externos."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
 from typing import Protocol
@@ -8,7 +9,7 @@ from urllib.parse import urlparse
 import httpx
 from bs4 import BeautifulSoup
 
-from app.integrations.http_utils import ResponseTooLargeError, read_limited
+from app.integrations.http_utils import ResponseTooLargeError, read_limited, read_limited_bytes
 
 
 class SearchError(Exception):
@@ -61,6 +62,20 @@ class HttpFetcher:
     def get_text(
         self, url: str, params: dict, allowed_domains: tuple[str, ...], headers: dict[str, str] | None = None
     ) -> str:
+        return self._get(url, params, allowed_domains, headers, read_limited)
+
+    def get_bytes(self, url: str, allowed_domains: tuple[str, ...]) -> bytes:
+        # Sem decodificar: o XML declara a própria codificação (a Folha usa ISO-8859-1)
+        return self._get(url, {}, allowed_domains, None, read_limited_bytes)
+
+    def _get[T](
+        self,
+        url: str,
+        params: dict,
+        allowed_domains: tuple[str, ...],
+        headers: dict[str, str] | None,
+        read: Callable[[httpx.Response, int], T],
+    ) -> T:
         try:
             with self.client.stream("GET", url, params=params, headers=headers) as response:
                 if response.status_code != 200:
@@ -68,7 +83,7 @@ class HttpFetcher:
                 # Redirecionamento para outro domínio é rejeitado
                 if not is_allowed_url(str(response.url), allowed_domains):
                     raise SearchError(f"Redirecionamento inesperado para {response.url.host}")
-                return read_limited(response, self.max_response_bytes)
+                return read(response, self.max_response_bytes)
         except ResponseTooLargeError as exc:
             raise SearchError(f"Resposta maior que o limite em {url}") from exc
         except httpx.HTTPError as exc:

@@ -1,4 +1,5 @@
-from collections.abc import Generator
+from collections.abc import Callable, Generator, Iterator
+from contextlib import contextmanager
 
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
@@ -29,6 +30,23 @@ def build_engine(url: str):
 
 engine = build_engine(get_settings().database_url)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+
+
+SessionFactory = Callable[[], Session]
+
+
+@contextmanager
+def session_scope(session_factory: SessionFactory) -> Iterator[Session]:
+    """Transação fora de uma requisição (tarefas em segundo plano): o mesmo papel do get_db da API."""
+    db = session_factory()
+    try:
+        yield db
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+    finally:
+        db.close()
 
 
 def get_db() -> Generator[Session, None, None]:
