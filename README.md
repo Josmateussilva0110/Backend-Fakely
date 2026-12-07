@@ -114,7 +114,7 @@ Windows (PowerShell; feche e abra o terminal depois, para o `cloudflared` entrar
 ```powershell
 winget install --id Cloudflare.cloudflared
 .venv\Scripts\Activate.ps1
-pip install "qrcode[pil]"
+python -m pip  install "qrcode[pil]"
 ```
 
 No Windows, o QR code é gerado pelo pacote Python `qrcode` (o `qrencode` não tem instalador oficial). Outros sistemas: [instruções do cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/).
