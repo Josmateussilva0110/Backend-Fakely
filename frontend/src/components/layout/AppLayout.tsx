@@ -17,7 +17,9 @@ export function AppLayout() {
   return (
     <div className="flex min-h-dvh flex-col">
       {navigating && (
-        <div role="status" aria-label="Carregando página" className="fixed inset-x-0 top-0 z-30 h-0.5 animate-pulse bg-accent" />
+        <div role="status" aria-label="Carregando página" className="fixed inset-x-0 top-0 z-30 h-0.5 animate-loading-in overflow-hidden">
+          <div className="h-full w-1/3 animate-loading-slide bg-accent motion-reduce:w-full motion-reduce:animate-none" />
+        </div>
       )}
       <a
         href="#conteudo"

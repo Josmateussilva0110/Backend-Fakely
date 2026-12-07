@@ -11,7 +11,12 @@ const themeStore = createPersistentStore<Theme>(STORAGE_KEYS.theme, initialTheme
 );
 
 themeStore.subscribe(() => {
-  document.documentElement.dataset.theme = themeStore.get();
+  const theme = themeStore.get();
+  document.documentElement.dataset.theme = theme;
+  // Barra de status do celular acompanha a troca (a mesma regra do public/theme.js)
+  document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
+    meta.media = meta.dataset.theme === theme ? "all" : "not all";
+  });
 });
 
 export function toggleTheme() {

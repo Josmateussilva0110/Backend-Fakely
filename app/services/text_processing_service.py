@@ -31,6 +31,10 @@ ACRONYM_MAX_LENGTH = 5
 # "Leão XIV", "século XX": algarismo romano não é sigla
 _ROMAN_NUMERAL_PATTERN = re.compile(r"[IVXLCDM]+")
 
+# Recuo máximo até o último espaço ao encurtar: uma palavra enorme (um link) é cortada no meio mesmo
+_TRUNCATE_MIN_KEEP_RATIO = 0.5
+_ELLIPSIS = "…"
+
 
 @dataclass(frozen=True)
 class TextFeatures:
@@ -286,3 +290,14 @@ def _strip_html(text: str) -> str:
     for tag in soup(_HTML_CODE_TAGS):
         tag.decompose()
     return soup.get_text(" ")
+
+
+def truncate_at_word(text: str, max_length: int) -> str:
+    """Encurta para exibição sem partir a última palavra ("núcleo celula") e marca o corte com reticências."""
+    if len(text) <= max_length:
+        return text
+    cut = text[: max_length - len(_ELLIPSIS)]
+    last_space = cut.rfind(" ")
+    if last_space >= max_length * _TRUNCATE_MIN_KEEP_RATIO:
+        cut = cut[:last_space]
+    return cut.rstrip(" ,;:.-–—") + _ELLIPSIS

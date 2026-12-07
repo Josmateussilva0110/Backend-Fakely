@@ -43,7 +43,8 @@ export function AnalysisProgress() {
         Analisando a informação
       </h1>
       <p className="mt-1 text-ink-2">
-        {elapsed >= LAST_STEP_START ? "Quase lá, falta pouco" : "A busca nas fontes pode levar alguns segundos"}
+        {/* Prazo concreto em vez de "alguns segundos": a espera pesa menos quando se sabe quanto falta */}
+        {elapsed >= LAST_STEP_START ? "Quase lá, falta pouco" : "Costuma levar de 10 a 20 segundos"}
       </p>
       <div className="mt-6">
         <ProgressBar value={progress} label="Progresso da análise" />
@@ -56,10 +57,14 @@ export function AnalysisProgress() {
             <li
               key={label}
               aria-current={current ? "step" : undefined}
-              className={`flex items-center gap-2 ${done ? "text-ok" : current ? "font-medium text-ink" : "text-ink-3"}`}
+              className={`flex items-center gap-2 transition-colors duration-150 ${done ? "text-ok" : current ? "font-medium text-ink" : "text-ink-3"}`}
             >
               <span className="flex size-4 items-center justify-center" aria-hidden="true">
-                {done ? <Check size={16} strokeWidth={1.5} /> : <span className={`size-1.5 rounded-full ${current ? "bg-accent" : "bg-line-strong"}`} />}
+                {done ? (
+                  <Check size={16} strokeWidth={1.5} className="animate-check-in" />
+                ) : (
+                  <span className={`size-1.5 rounded-full transition-colors duration-150 ${current ? "bg-accent" : "bg-line-strong"}`} />
+                )}
               </span>
               {label}
             </li>

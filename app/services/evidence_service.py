@@ -26,6 +26,7 @@ from app.services.text_processing_service import (
     remove_accents,
     restore_case,
     tokenize,
+    truncate_at_word,
 )
 from app.services.verification_config_service import (
     Verdict,
@@ -621,7 +622,8 @@ class EvidenceService:
             retrieved_via=provider.name,
             title=result.title,
             url=result.url,
-            excerpt=result.excerpt[: self.settings.evidence_excerpt_max_length],
+            # Só o trecho exibido ganha reticências; as premissas do modelo usam o corte simples acima
+            excerpt=truncate_at_word(result.excerpt, self.settings.evidence_excerpt_max_length),
             published_at=result.published_at,
             accessed_at=accessed_at,
             relevance=round(relevance, 3),

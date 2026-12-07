@@ -19,7 +19,11 @@ export const ANALYSIS_STEP_DURATIONS_MS = [1500, 2500, 6000, 6000];
 export const ANALYSIS_PROGRESS_TAU_MS = 8000;
 export const ANALYSIS_TICK_MS = 400;
 export const TOAST_DURATION_MS = 3600;
+// Aviso com "Desfazer": tempo para ler, decidir e tocar no botão
+export const UNDO_TOAST_DURATION_MS = 6000;
 export const TOAST_STAGGER_MS = 700;
+// Saída do aviso (resposta do sistema, mais curta que a entrada); o Toaster passa o valor ao CSS em --toast-exit
+export const TOAST_EXIT_MS = 200;
 export const COPY_FEEDBACK_MS = 1800;
 
 // Análises não mudam depois de criadas: o detalhe pode ficar no cache para sempre
@@ -33,4 +37,6 @@ export const STORAGE_KEYS = {
   history: "fakely:history",
   game: "fakely:game",
   savedBooks: "fakely:saved-books",
+  // sessionStorage: texto ainda não enviado
+  draft: "fakely:draft",
 } as const;

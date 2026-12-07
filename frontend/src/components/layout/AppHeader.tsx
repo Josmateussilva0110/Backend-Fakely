@@ -13,9 +13,10 @@ const SECTION_LINKS = [
   { hash: `#${HOME_SECTIONS.history}`, label: "Histórico" },
 ];
 
+// Conquistas por último: o fim da lista é o que mais se lembra (efeito de posição serial), e ali fica o nível
 const PAGE_LINKS = [
-  { to: ROUTES.achievements, label: "Conquistas", icon: Trophy },
   { to: ROUTES.readings, label: "Leituras", icon: BookOpen },
+  { to: ROUTES.achievements, label: "Conquistas", icon: Trophy },
 ];
 
 const linkClass = "flex h-9 pointer-coarse:h-11 items-center gap-2 rounded-lg px-3 text-sm text-ink-2 transition-colors duration-150 hover:bg-raised hover:text-ink";
@@ -37,7 +38,7 @@ export function AppHeader() {
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [menuOpen]);
-  const xpLabel = `Nível ${levelFor(xp).level} · ${xp} XP`;
+  const level = levelFor(xp).level;
 
   const links = (
     <>
@@ -55,6 +56,14 @@ export function AppHeader() {
         >
           <Icon size={16} strokeWidth={1.5} aria-hidden="true" className="text-ink-3" />
           {label}
+          {/* O nível vive no próprio item: um link a menos no cabeçalho (lei de Hick, navalha de Occam) */}
+          {to === ROUTES.achievements && (
+            <span className="font-mono text-xs text-ink-3 tabular-nums">
+              <span aria-hidden="true">· </span>
+              <span className="sr-only">, </span>
+              nível {level}
+            </span>
+          )}
         </NavLink>
       ))}
     </>
@@ -73,14 +82,6 @@ export function AppHeader() {
         </nav>
 
         <div className="ml-auto flex items-center gap-3 lg:ml-2">
-          <Link
-            to={ROUTES.achievements}
-            onClick={close}
-            className="hidden rounded-md px-2 py-1 font-mono text-xs whitespace-nowrap text-ink-2 tabular-nums transition-colors duration-150 hover:bg-raised hover:text-ink sm:block"
-            title="Ver conquistas"
-          >
-            {xpLabel}
-          </Link>
           <ThemeSwitch />
           <button
             ref={menuButton}
@@ -100,8 +101,6 @@ export function AppHeader() {
         <nav id="mobile-menu" aria-label="Principal" className="animate-enter border-t border-line px-5 py-3 lg:hidden">
           <div className="mx-auto flex max-w-5xl flex-col gap-1">
             {links}
-            {/* No celular o contador sai do cabeçalho para caber o logo, o tema e o menu */}
-            <p className="px-3 pt-2 font-mono text-xs text-ink-3 tabular-nums sm:hidden">{xpLabel}</p>
           </div>
         </nav>
       )}

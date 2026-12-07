@@ -13,6 +13,7 @@ from app.services.text_processing_service import (
     quantities_conflict,
     remove_control_chars,
     restore_case,
+    truncate_at_word,
 )
 
 
@@ -179,3 +180,22 @@ def test_clean_for_analysis_long_text_after_lone_less_than_is_fast():
     started = time.perf_counter()
     assert clean_for_analysis(text) == "<"
     assert time.perf_counter() - started < 1
+
+
+def test_truncate_at_word_keeps_short_text():
+    assert truncate_at_word("Vacinas de mRNA não alteram o DNA", 300) == "Vacinas de mRNA não alteram o DNA"
+
+
+def test_truncate_at_word_cuts_at_last_word_with_ellipsis():
+    text = "Vacinas de mRNA são degradadas pelo organismo em poucos dias e não chegam ao núcleo celular"
+    result = truncate_at_word(text, 85)
+    assert result == "Vacinas de mRNA são degradadas pelo organismo em poucos dias e não chegam ao núcleo…"
+    assert len(result) <= 85
+
+
+def test_truncate_at_word_cuts_long_unbroken_word_in_the_middle():
+    # Um link enorme não tem espaço: recuar até o início dele apagaria quase todo o trecho
+    text = "Leia em https://www.exemplo.example.com.br/" + "a" * 300
+    result = truncate_at_word(text, 100)
+    assert len(result) == 100
+    assert result.endswith("…")

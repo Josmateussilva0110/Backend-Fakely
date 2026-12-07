@@ -6,6 +6,7 @@ import { AnalysisProgress } from "../features/analysis/components/AnalysisProgre
 import { HistoryList } from "../features/analysis/components/HistoryList";
 import { useCreateAnalysis } from "../features/analysis/hooks/useAnalysis";
 import { addToHistory } from "../features/analysis/hooks/useHistory";
+import { clearDraft } from "../features/analysis/lib/draft";
 import { analysisErrorMessage } from "../features/analysis/lib/errors";
 import { searchedSourcesText } from "../features/analysis/lib/factCheckers";
 import { toneOf } from "../features/analysis/lib/labels";
@@ -13,10 +14,9 @@ import type { InputMode } from "../features/analysis/schemas/analysisForm";
 import type { NewsAnalysisCreate } from "../features/analysis/types";
 import { recordAnalysis } from "../features/game/hooks/useGame";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
+import { preloadAnalysisPage } from "../app/preload";
 import { HOME_SECTIONS, ROUTES } from "../config/routes";
 
-// Mesmo import do router: baixar a página de resultado durante a espera faz ela abrir na hora
-const preloadAnalysisPage = () => import("./AnalysisPage");
 
 const STEPS = [
   { title: "Envie o conteúdo", text: "Cole o texto da mensagem ou o link da notícia que você quer conferir." },
@@ -51,6 +51,8 @@ export function HomePage() {
     void preloadAnalysisPage();
     createAnalysis.mutate(payload, {
       onSuccess: (analysis) => {
+        // Enviado com sucesso, o rascunho já cumpriu o papel: a próxima visita começa com o campo vazio
+        clearDraft();
         addToHistory(analysis);
         recordAnalysis(toneOf(analysis.result.classification), mode);
         navigate(ROUTES.analysis(analysis.id));
@@ -109,7 +111,8 @@ export function HomePage() {
                   </span>
                 </span>
               </summary>
-              <p className="mt-2 text-ink-2">{item.answer}</p>
+              {/* Resposta a um clique: só um fade curto, que se repete a cada abertura (group-open) */}
+              <p className="mt-2 text-ink-2 group-open:animate-fade-in">{item.answer}</p>
             </details>
           ))}
         </div>

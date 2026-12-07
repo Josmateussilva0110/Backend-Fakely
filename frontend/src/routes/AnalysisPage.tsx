@@ -1,4 +1,4 @@
-import { RotateCcw } from "lucide-react";
+import { ArrowLeft, RotateCcw } from "lucide-react";
 import { Link, useParams } from "react-router";
 import { buttonClass } from "../components/ui/button";
 import { Spinner } from "../components/ui/Spinner";
@@ -16,6 +16,7 @@ import { ROUTES } from "../config/routes";
 import { PUBLIC_ID_PATTERN } from "../config/constants";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { ReadingSuggestions } from "../features/reading/components/ReadingSuggestions";
+import { NextGoal } from "../features/game/components/NextGoal";
 
 // Só identificadores no formato do back-end viram requisição
 function parseId(value: string | undefined): string | null {
@@ -72,19 +73,41 @@ export function AnalysisPage() {
   const topic = analysis.claim || analysis.news.title || hostnameOf(analysis.news.url) || "";
 
   return (
-    <div className="pt-10">
+    <div className="pt-6">
+      {/* Atalho para recomeçar logo no topo, sem rolar a página inteira (lei de Fitts, distância) */}
+      <Link to={ROUTES.home} className={buttonClass("quiet", "md", "mb-4 -ml-2 px-2")}>
+        <ArrowLeft size={16} strokeWidth={1.5} aria-hidden="true" />
+        Nova análise
+      </Link>
       <VerdictPanel analysis={analysis} />
-      <ClaimBlock analysis={analysis} />
-      <EvidenceSection analysis={analysis} />
-      <VerificationDetails verification={analysis.verification} />
-      {topic && <FactCheckerLinks topic={topic} />}
-      <ReadingSuggestions key={analysis.id} />
-
-      <div className="mt-12 flex flex-wrap justify-center gap-3">
-        {newAnalysisLink}
-        <CopyResultButton analysis={analysis} />
+      {/* Depois do veredito, os blocos entram na ordem de leitura, um passo de atraso cada */}
+      <div style={{ "--stagger": 1 }} className="stagger animate-enter">
+        <ClaimBlock analysis={analysis} />
       </div>
-      <p className="mx-auto mt-6 max-w-2xl text-meta text-ink-3">{analysis.disclaimer}</p>
+      {/* As evidências não ganham entrada própria: os recortes já entram um a um */}
+      <EvidenceSection analysis={analysis} />
+      {/* Depois dos recortes (que começam no passo 2): o último passo do stagger. Tudo daqui para baixo entra junto,
+          senão o fim da página apareceria antes dos blocos de cima, que ainda estão invisíveis esperando a vez */}
+      <div style={{ "--stagger": 6 }} className="stagger animate-enter">
+        <VerificationDetails verification={analysis.verification} />
+        {topic && <FactCheckerLinks topic={topic} />}
+        <ReadingSuggestions key={analysis.id} />
+
+        {/* Fechamento (regra do pico-fim): o que fazer agora e quanto falta para a próxima conquista, num só bloco */}
+        <section aria-labelledby="next-step-title" className="mx-auto mt-12 max-w-xl rounded-2xl border border-line bg-card p-5 text-center shadow-soft sm:p-6">
+          <h2 id="next-step-title" className="font-serif text-title text-ink">
+            E agora?
+          </h2>
+          <p className="mt-1 text-sm text-ink-2">Compartilhe o resultado com quem enviou a mensagem ou confira outra</p>
+          <div className="mt-4 flex flex-wrap justify-center gap-3">
+            <CopyResultButton analysis={analysis} />
+            {newAnalysisLink}
+          </div>
+          {/* Com todas as conquistas concluídas, o bloco (e o divisor) somem */}
+          <NextGoal />
+        </section>
+        <p className="mx-auto mt-6 max-w-2xl text-meta text-ink-3">{analysis.disclaimer}</p>
+      </div>
     </div>
   );
 }

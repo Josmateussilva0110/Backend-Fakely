@@ -10,15 +10,16 @@ const ICONS: Record<AchievementIcon, typeof Sprout> = {
   link: Link2, text: Type, flag: Flag, check: Check, flame: Flame, book: BookOpen,
 };
 
-type Props = { achievement: Achievement; state: GameState };
+type Props = { achievement: Achievement; state: GameState; next?: boolean };
 
-export function AchievementCard({ achievement, state }: Props) {
+export function AchievementCard({ achievement, state, next = false }: Props) {
   const Icon = ICONS[achievement.icon];
   const unlocked = state.achievements.includes(achievement.id);
   const progress = Math.min(achievement.progress(state), achievement.goal);
 
   return (
-    <li className={`flex gap-4 rounded-xl border bg-card p-4 ${unlocked ? "border-ok" : "border-line"}`}>
+    // A próxima conquista se destaca das outras (efeito von Restorff): borda e etiqueta de destaque
+    <li className={`flex gap-4 rounded-xl border bg-card p-4 ${unlocked ? "border-ok" : next ? "border-accent" : "border-line"}`}>
       <span
         aria-hidden="true"
         className={`flex size-11 shrink-0 items-center justify-center rounded-lg ${unlocked ? "bg-ok-bg text-ok" : "bg-raised text-ink-3"}`}
@@ -26,7 +27,10 @@ export function AchievementCard({ achievement, state }: Props) {
         <Icon size={18} strokeWidth={1.5} />
       </span>
       <div className="min-w-0 flex-1">
-        <h3 className="font-medium text-ink">{achievement.title}</h3>
+        <h4 className="flex flex-wrap items-center gap-x-2 font-medium text-ink">
+          {achievement.title}
+          {next && <span className="text-xs font-normal text-accent">Mais perto de concluir</span>}
+        </h4>
         <p className="text-sm text-ink-2">{achievement.description}</p>
         <div className="mt-2">
           <ProgressBar value={progress / achievement.goal} tone={unlocked ? "ok" : "accent"} size="sm" label={`Progresso de ${achievement.title}`} />

@@ -87,8 +87,11 @@
   /* Inline: o --enter-delay de .stagger é lido no próprio elemento, e não no :root (onde não existe).
      O atraso vai dentro do atalho animation, que de outro jeito zeraria animation-delay */
   --animate-enter: enter 400ms cubic-bezier(0.22, 1, 0.36, 1) var(--enter-delay, 0ms) both;
-  /* Entrada dos cards de leitura: mesma curva do site, no limite de duração, quase sem deslocamento */
-  --animate-card-in: card-in 500ms cubic-bezier(0.22, 1, 0.36, 1) var(--enter-delay, 0ms) both;
+  /* Entrada dos cards e recortes: mesma curva do site, no teto de 300 ms da UI, quase sem deslocamento */
+  --animate-card-in: card-in 300ms cubic-bezier(0.22, 1, 0.36, 1) var(--enter-delay, 0ms) both;
+  /* Régua de confiança: cada segmento se preenche depois do anterior; os 300 ms esperam a maior parte
+     da entrada do veredito (enter, 400 ms), para a régua crescer com o painel já no lugar */
+  --animate-meter-fill: meter-fill 200ms cubic-bezier(0.22, 1, 0.36, 1) calc(300ms + var(--enter-delay, 0ms)) both;
 }
 
 @theme {
@@ -114,6 +117,42 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --animate-fade-in: fade-in 200ms var(--ease-out) both;
   --animate-spin-slow: spin 1.2s linear infinite;
+  /* Concluído do passo da análise: o visto cresce um pouco ao aparecer, sinal de que o passo fechou */
+  --animate-check-in: check-in 200ms var(--ease-out) both;
+  /* Barra de carregamento entre páginas: um trecho atravessa a tela enquanto a página carrega.
+     Movimento contínuo, então linear; o trecho nasce e some fora do trilho, sem tranco no reinício */
+  --animate-loading-slide: loading-slide 1.2s linear infinite;
+  /* A barra só aparece se a navegação passar de 150 ms: rotas já baixadas abrem sem piscar a barra */
+  --animate-loading-in: fade-in 150ms var(--ease-out) 150ms both;
+
+  @keyframes check-in {
+    from {
+      opacity: 0;
+      transform: scale(0.9);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes meter-fill {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: none;
+    }
+  }
+
+  @keyframes loading-slide {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(300%);
+    }
+  }
 
   @keyframes card-in {
     from {
@@ -151,6 +190,32 @@
   html {
     scroll-padding-top: 5rem;
     -webkit-text-size-adjust: 100%;
+    /* Sem o flash cinza do toque: cada controle já tem a própria resposta (active:scale, cor) */
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* O iPhone dá zoom (e não volta) em campo com letra menor que 16px; o corpo do texto tem 15px */
+  @media (pointer: coarse) {
+    input,
+    textarea,
+    select {
+      font-size: max(1rem, 16px);
+    }
+  }
+
+  /* Toque responde na hora: sem a espera do toque duplo que daria zoom */
+  a,
+  button,
+  summary,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  /* Segurar o dedo num botão não seleciona o rótulo; o texto da página continua selecionável */
+  button,
+  [role="button"] {
+    user-select: none;
+    -webkit-user-select: none;
   }
 
   /* Telas grandes e TVs: tudo em rem cresce junto (texto, espaços e largura máxima do conteúdo).
@@ -212,14 +277,64 @@
   .toast-dock {
     bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
   }
+
+  /* Aviso: transição (e não keyframe) para a entrada ser interrompida pela saída sem recomeçar do zero.
+     Entra de baixo em 400 ms ease: exceção deliberada à curva única, o ritmo do Sonner, que fica elegante em avisos.
+     Sai mais rápido, porque é resposta do sistema */
+  .toast {
+    --toast-offset: 100%;
+    transition:
+      opacity 400ms ease,
+      transform 400ms ease;
+  }
+
+  .toast[data-leaving] {
+    opacity: 0;
+    transform: translateY(var(--toast-offset));
+    /* --toast-exit vem de TOAST_EXIT_MS (Toaster.tsx): o mesmo tempo que a store espera antes de tirar do DOM */
+    transition-duration: var(--toast-exit);
+    pointer-events: none;
+  }
+
+  .toast[data-leaving] * {
+    pointer-events: none;
+  }
 }
 
+@starting-style {
+  .toast {
+    opacity: 0;
+    transform: translateY(var(--toast-offset));
+  }
+}
+
+/*
+  Movimento reduzido: menos movimento, não zero. Sai o deslocamento (translate, scale, preenchimento),
+  fica a opacidade; as entradas viram um fade curto, sem o atraso do stagger, e o conteúdo aparece de uma vez.
+  Regras fora de @layer: vencem as utilidades do Tailwind sem depender de ordem
+*/
 @media (prefers-reduced-motion: reduce) {
-  *,
+  .animate-enter,
+  .animate-card-in,
+  .animate-meter-fill,
+  .animate-check-in {
+    animation-name: fade-in;
+    animation-duration: 200ms;
+    animation-delay: 0ms;
+  }
+
+  .animate-spin-slow {
+    animation: none;
+  }
+
+  .toast {
+    --toast-offset: 0px;
+  }
+
+  /* Transições de movimento ficam instantâneas; as só de cor (transition-colors) e o aviso, que só desbota, continuam */
+  *:not(.transition-colors, .toast),
   *::before,
   *::after {
-    animation-duration: 1ms !important;
-    animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
   }
 }

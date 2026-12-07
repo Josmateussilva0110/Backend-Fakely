@@ -1,5 +1,5 @@
 // Classes dos botões num só lugar, para <button> e <Link> terem a mesma aparência
-type Variant = "primary" | "secondary" | "quiet";
+type Variant = "primary" | "secondary" | "quiet" | "danger";
 type Size = "md" | "lg";
 
 const base =
@@ -9,6 +9,8 @@ const variants: Record<Variant, string> = {
   primary: "bg-accent text-on-accent hover:bg-accent-hover",
   secondary: "border border-line-strong bg-card text-ink hover:border-ink-3 hover:bg-raised",
   quiet: "text-ink-2 hover:bg-raised hover:text-ink",
+  // Ação que apaga: aparência diferente das neutras, para não ser confundida com elas (lei da semelhança)
+  danger: "text-bad hover:bg-bad-bg",
 };
 
 const sizes: Record<Size, string> = {
