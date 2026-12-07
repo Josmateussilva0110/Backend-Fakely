@@ -6,9 +6,12 @@ const MUTATION_HEADERS = { "Content-Type": "application/json" };
 
 const NETWORK_ERROR_STATUS = 0;
 const TOO_MANY_REQUESTS = 429;
+const SERVICE_UNAVAILABLE = 503;
 
 const NETWORK_ERROR_MESSAGE = "Não foi possível conectar ao servidor. Tente novamente.";
 const TOO_MANY_REQUESTS_MESSAGE = "Muitas requisições em pouco tempo. Aguarde um minuto e tente novamente.";
+// 503 sem corpo JSON (proxy, túnel, Cloud Run): o da API já vem com a mesma ideia no detail
+const SERVICE_UNAVAILABLE_MESSAGE = "Muita gente analisando agora. Tente de novo em alguns segundos.";
 
 type RequestOptions = {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
@@ -67,7 +70,9 @@ export async function parseJsonResponse<T>(response: Response): Promise<ApiRespo
     const message =
       response.status === TOO_MANY_REQUESTS
         ? TOO_MANY_REQUESTS_MESSAGE
-        : (errors[0]?.message ?? errorBody?.detail ?? `Erro ${response.status}`);
+        : (errors[0]?.message ??
+          errorBody?.detail ??
+          (response.status === SERVICE_UNAVAILABLE ? SERVICE_UNAVAILABLE_MESSAGE : `Erro ${response.status}`));
 
     return { success: false, status: response.status, message, errors };
   }

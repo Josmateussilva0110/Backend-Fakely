@@ -28,3 +28,20 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: "s3", icon: "flame", title: "Constância", description: "Analise em 3 dias seguidos", goal: 3, xp: 120, progress: (s) => s.streak },
   { id: "r3", icon: "book", title: "Rato de biblioteca", description: "Marque 3 leituras como lidas", goal: 3, xp: 100, progress: (s) => s.readBooks.length },
 ];
+
+export type AchievementProgress = { achievement: Achievement; progress: number; ratio: number };
+
+/** Progresso de cada conquista ainda não concluída, da mais perto da meta para a mais longe. */
+export function pendingAchievements(state: GameState): AchievementProgress[] {
+  return ACHIEVEMENTS.filter((achievement) => !state.achievements.includes(achievement.id))
+    .map((achievement) => {
+      const progress = Math.min(achievement.progress(state), achievement.goal);
+      return { achievement, progress, ratio: progress / achievement.goal };
+    })
+    // Efeito gradiente de meta: quem está perto de concluir se esforça mais; em empate, a meta menor vem antes
+    .sort((a, b) => b.ratio - a.ratio || a.achievement.goal - b.achievement.goal);
+}
+
+export function nextAchievement(state: GameState): AchievementProgress | null {
+  return pendingAchievements(state)[0] ?? null;
+}

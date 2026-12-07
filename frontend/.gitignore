@@ -9,7 +9,6 @@ lerna-debug.log*
 
 node_modules
 dist
-dist-demo
 dist-ssr
 *.local
 
@@ -28,3 +27,5 @@ dist-ssr
 .env
 .env.*
 !.env.example
+# Modo túnel: só o caminho relativo da API, sem segredo
+!.env.tunnel

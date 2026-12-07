@@ -2,7 +2,7 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <title>Fakely — confira antes de compartilhar</title>
     <meta name="description" content="Cole uma notícia, mensagem ou link e veja se publicações de sites de checagem e veículos jornalísticos sustentam ou contradizem a afirmação." />
     <meta property="og:type" content="website" />
@@ -10,6 +10,9 @@
     <meta property="og:description" content="Veja se a informação que você recebeu é sustentada ou contradita por fontes confiáveis." />
     <meta property="og:locale" content="pt_BR" />
     <meta name="color-scheme" content="light dark" />
+    <!-- Cor da barra de status = fundo do cabeçalho (--card em tailwind.css). Antes do theme.js, que liga a do tema escolhido -->
+    <meta name="theme-color" data-theme="light" media="(prefers-color-scheme: light)" content="#fbfaf7" />
+    <meta name="theme-color" data-theme="dark" media="(prefers-color-scheme: dark)" content="#1e232d" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script src="/theme.js"></script>
   </head>

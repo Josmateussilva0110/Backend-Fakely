@@ -3,9 +3,11 @@
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime
+from threading import BoundedSemaphore
 
-from app.core.cache import ThreadSafeTTLCache, build_cache_key
+from app.core.cache import SingleFlight, ThreadSafeTTLCache, build_cache_key
 from app.core.config import Settings
+from app.core.exceptions import ServiceUnavailableError
 from app.models.news_analysis_model import Classification, Confidence, Intent, VerificationStatus
 from app.services.analysis_rules_service import AnalysisRules
 from app.services.claim_extraction_service import ClaimExtractionService
@@ -19,6 +21,7 @@ from app.services.text_processing_service import clean_for_analysis, describe_st
 
 METHOD_EVIDENCE_RULES = "evidence_rules"
 VERIFICATION_DISABLED_NOTICE = "A busca de evidências está desativada neste ambiente."
+BUSY_MESSAGE = "Muita gente analisando agora. Tente de novo em alguns segundos."
 MULTIPLE_CLAIMS_NOTICE = (
     "O texto parece trazer mais de uma afirmação; cada uma foi verificada e o resultado é o da afirmação "
     "mostrada (uma desmentida já basta). Para ver o detalhe das outras, envie cada uma separadamente."
@@ -87,6 +90,15 @@ class VerificationService:
         )
         # Mesmo conteúdo gera a mesma análise; evita repetir buscas externas
         self.cache = ThreadSafeTTLCache(settings.analysis_cache_max_entries, settings.analysis_cache_ttl_seconds)
+        # Resultado com alguma fonte fora do ar fica pouco tempo (0 desliga): sob carga, evita refazer a análise
+        # a cada pedido, e logo depois volta a tentar a busca completa
+        self.partial_cache = ThreadSafeTTLCache(
+            settings.analysis_cache_max_entries, settings.analysis_cache_partial_ttl_seconds
+        )
+        # Pedidos iguais ao mesmo tempo esperam a primeira análise em vez de repetir buscas e inferências
+        self.in_flight: SingleFlight[VerificationReport] = SingleFlight()
+        # Vagas para análises novas: com a máquina cheia, recusa cedo em vez de deixar a fila crescer
+        self.analysis_slots = BoundedSemaphore(settings.analysis_max_concurrent)
 
     @property
     def search_enabled(self) -> bool:
@@ -109,16 +121,50 @@ class VerificationService:
         text, title = clean_for_analysis(text), clean_for_analysis(title) if title else title
         cache_key = build_cache_key(text, title, url, source, published_at.isoformat() if published_at else None)
         # refresh: reanálise pedida para buscar publicações novas, ignorando o cache
-        cached = None if refresh else self.cache.get(cache_key)
+        if refresh:
+            return self._run_and_cache(cache_key, text, title, url, source, published_at)
+        cached = self._cached(cache_key)
         if cached is not None:
             return cached
 
-        report = self._run(text, title, url, source, published_at)
-        # Não guarda resultado incompleto (fonte fora do ar), para tentar de novo depois
-        if report.verification_status not in (VerificationStatus.PARTIAL, VerificationStatus.FAILED):
-            # O rastreio dos candidatos só serve à avaliação: no cache ocuparia até ~30 KB por análise à toa
-            self.cache.set(cache_key, replace(report, candidate_traces=(), results_below_overlap=0))
+        def compute() -> VerificationReport:
+            # Outra chamada igual pode ter terminado entre a consulta acima e esta
+            return self._cached(cache_key) or self._run_and_cache(cache_key, text, title, url, source, published_at)
+
+        try:
+            return self.in_flight.run(cache_key, compute, self.settings.analysis_wait_timeout_seconds)
+        except TimeoutError:
+            # Só quem esperava a análise igual cai aqui: sem prazo, seguraria uma thread da API por muito tempo
+            raise ServiceUnavailableError(BUSY_MESSAGE) from None
+
+    def _run_and_cache(
+        self,
+        cache_key: str,
+        text: str,
+        title: str | None,
+        url: str | None,
+        source: str | None,
+        published_at: date | None,
+    ) -> VerificationReport:
+        if not self.analysis_slots.acquire(timeout=self.settings.analysis_queue_timeout_seconds):
+            raise ServiceUnavailableError(BUSY_MESSAGE)
+        try:
+            report = self._run(text, title, url, source, published_at)
+        finally:
+            self.analysis_slots.release()
+        # O rastreio dos candidatos só serve à avaliação: no cache ocuparia até ~30 KB por análise à toa
+        slim = replace(report, candidate_traces=(), results_below_overlap=0)
+        # Resultado incompleto (fonte fora do ar) só no cache curto, para tentar de novo logo depois;
+        # com todas as fontes fora do ar, não guarda
+        if report.verification_status == VerificationStatus.PARTIAL:
+            if self.settings.analysis_cache_partial_ttl_seconds:
+                self.partial_cache.set(cache_key, slim)
+        elif report.verification_status != VerificationStatus.FAILED:
+            self.cache.set(cache_key, slim)
         return report
+
+    def _cached(self, cache_key: str) -> VerificationReport | None:
+        return self.cache.get(cache_key) or self.partial_cache.get(cache_key)
 
     def _run(
         self, text: str, title: str | None, url: str | None, source: str | None, published_at: date | None

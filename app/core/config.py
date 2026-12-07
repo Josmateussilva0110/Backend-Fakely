@@ -141,6 +141,19 @@ class Settings(BaseSettings):
 
     analysis_cache_ttl_seconds: int = 3600
     analysis_cache_max_entries: int = 1024
+    # Resultado com alguma fonte fora do ar: por padrão não entra no cache (tenta de novo no próximo pedido).
+    # Numa apresentação, alguns minutos evitam refazer a mesma análise a cada clique; 0 desliga
+    analysis_cache_partial_ttl_seconds: int = Field(0, ge=0)
+    # Análises novas calculadas ao mesmo tempo (resultado do cache não conta). Cada uma faz buscas e usa o
+    # modelo NLI, que atende uma por vez: acima disso a espera só cresce e a tela parece travada.
+    # Igual a verification_concurrent_searches: uma análise a mais esperaria a vez da busca e as fontes
+    # estourariam o tempo (resultado parcial). Textos com várias afirmações ainda buscam as partes em
+    # paralelo (multiple_claims_max_checked), então sob carga esse limite pode ser passado
+    analysis_max_concurrent: int = Field(3, ge=1)
+    # Quanto uma análise nova espera por vaga antes de receber 503 ("tente de novo em instantes")
+    analysis_queue_timeout_seconds: float = Field(10.0, ge=0)
+    # Quanto um pedido igual a outro em andamento espera o resultado dele antes de receber 503
+    analysis_wait_timeout_seconds: float = Field(45.0, gt=0)
 
     @model_validator(mode="after")
     def single_forwarded_ip_source(self) -> "Settings":

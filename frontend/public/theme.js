@@ -8,4 +8,9 @@
     theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   }
   document.documentElement.dataset.theme = theme;
+  // Barra de status do celular no tema escolhido, mesmo quando ele difere do tema do sistema
+  // (a mesma troca está em src/features/theme/useTheme.ts)
+  document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
+    meta.media = meta.dataset.theme === theme ? "all" : "not all";
+  });
 })();

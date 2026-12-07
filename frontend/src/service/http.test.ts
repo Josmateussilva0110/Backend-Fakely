@@ -64,6 +64,16 @@ describe("request", () => {
     });
   });
 
+  it("503 sem corpo JSON (proxy, túnel) ganha mensagem própria; com detail, vale o da API", async () => {
+    fetchMock.mockResolvedValueOnce(new Response("Service Unavailable", { status: 503 }));
+    expect(await request("/news-analyses", { method: "POST", body: {} })).toMatchObject({
+      status: 503,
+      message: "Muita gente analisando agora. Tente de novo em alguns segundos.",
+    });
+    fetchMock.mockResolvedValueOnce(jsonResponse(503, { detail: "Fila cheia." }));
+    expect(await request("/news-analyses", { method: "POST", body: {} })).toMatchObject({ message: "Fila cheia." });
+  });
+
   it("falha de conexão vira status 0 sem lançar exceção", async () => {
     fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
     expect(await request("/news-analyses/x")).toMatchObject({ success: false, status: 0 });

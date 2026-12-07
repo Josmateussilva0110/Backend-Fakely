@@ -48,8 +48,15 @@ export function addToHistory(analysis: NewsAnalysis) {
   historyStore.set((current) => [entry, ...current.filter((item) => item.id !== entry.id)].slice(0, HISTORY_LIMIT));
 }
 
-export function clearHistory() {
+/** Apaga e devolve o que havia, para o "Desfazer" poder restaurar. */
+export function clearHistory(): HistoryEntry[] {
+  const previous = historyStore.get();
   historyStore.set([]);
+  return previous;
+}
+
+export function restoreHistory(entries: HistoryEntry[]) {
+  historyStore.set(entries);
 }
 
 export function useHistory() {
