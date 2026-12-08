@@ -6,7 +6,7 @@ const base =
   "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-[background-color,border-color,color,transform] duration-150 ease-out active:scale-98 disabled:pointer-events-none disabled:opacity-60";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-accent text-on-accent hover:bg-accent-hover",
+  primary: "bg-primary text-on-primary hover:bg-primary-hover",
   secondary: "border border-line-strong bg-card text-ink hover:border-ink-3 hover:bg-raised",
   quiet: "text-ink-2 hover:bg-raised hover:text-ink",
   // Ação que apaga: aparência diferente das neutras, para não ser confundida com elas (lei da semelhança)

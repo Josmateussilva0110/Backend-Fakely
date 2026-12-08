@@ -20,7 +20,10 @@
   --ink-3: #5c6579;
   --accent: #34508f;
   --accent-hover: #3d5ba0;
-  --on-accent: #ffffff;
+  /* Botão principal: no claro é o próprio acento */
+  --primary: var(--accent);
+  --primary-hover: var(--accent-hover);
+  --on-primary: #ffffff;
   --ok: #2a7a4b;
   --ok-bg: #eaf3ec;
   --mid: #8a5d14;
@@ -47,7 +50,11 @@
   --ink-3: #98a3bb;
   --accent: #8fb0ff;
   --accent-hover: #a9c2ff;
-  --on-accent: #0b1220;
+  /* Botão principal no escuro: papel quase branco com texto da página (16:1), legível de longe na TV;
+     o azul fica para links, seleção e progresso */
+  --primary: var(--ink);
+  --primary-hover: #ffffff;
+  --on-primary: var(--page);
   --ok: #5fd39b;
   --ok-bg: #1d3229;
   --mid: #f0c060;
@@ -73,7 +80,9 @@
   --color-ink-3: var(--ink-3);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
-  --color-on-accent: var(--on-accent);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
   --color-ok: var(--ok);
   --color-ok-bg: var(--ok-bg);
   --color-mid: var(--mid);
